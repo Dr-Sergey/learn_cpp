@@ -43,6 +43,33 @@ The crucial difference from placement new is that `start_lifetime_as` does not c
 | Storage must have `sizeof(T)` bytes | Buffer must be large enough |
 | Not for non-trivial types | Can't use with `std::string`, `std::vector`, etc. |
 
+### C++20: Implicit Object Creation
+
+C++20 resolved this for the most common cases by specifying that certain operations - `malloc`, `operator new`, `memcpy`, and `memmove` - **implicitly create objects** of implicit-lifetime types in the destination storage. If `Header` is an implicit-lifetime type (trivially copyable, trivially destructible), you now have a well-defined object after the allocation.
+
+```cpp
+#include <cstdlib>
+#include <cstring>
+
+// C++20: malloc, operator new, memcpy, and memmove
+// implicitly create objects of implicit-lifetime types.
+
+void parse_c20(size_t size) {
+    void* storage = std::malloc(size);
+    // malloc implicitly creates objects of implicit-lifetime types
+    auto* header = static_cast<Header*>(storage);
+    // OK in C++20: Header is implicit-lifetime, malloc creates it
+    // (Header must be trivially copyable and trivially destructible)
+}
+
+// Implicit-lifetime types:
+// - Scalar types (int, double, pointers)
+// - Arrays of implicit-lifetime types
+// - Aggregates of implicit-lifetime types with trivial destructor
+```
+
+Notice the `static_cast` from `void*`: because `malloc` implicitly created the object, no `reinterpret_cast` punning is involved. Implicit creation covers freshly allocated or copied-into storage. For bytes that already sit in a buffer, such as data from a network receive, `std::start_lifetime_as` above is the tool.
+
 ---
 
 ## Self-Assessment

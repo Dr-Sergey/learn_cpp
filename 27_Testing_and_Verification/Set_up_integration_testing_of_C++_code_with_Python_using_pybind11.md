@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on **embedding Python inside a C++ test harness** and deciding **when Python integration tests complement C++ unit tests**. (See also file #767 for writing pybind11 bindings and testing from the pytest side.)
+This file focuses on **embedding Python inside a C++ test harness** and deciding **when Python integration tests complement C++ unit tests**.
 
 The key thing to understand upfront is that there are two directions you can go. You can call C++ from Python (build an extension module, import it in pytest), or you can call Python from C++ (embed the Python interpreter inside your C++ test executable). Each direction has different use cases, and knowing which one fits your situation saves a lot of confusion.
 

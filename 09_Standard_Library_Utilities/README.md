@@ -2,7 +2,7 @@
 
 Utility types and functions: tuple, pair, chrono, formatting, string operations, and more.
 
-**Topics:** 37
+**Topics:** 35
 
 ## Contents
 
@@ -15,7 +15,6 @@ Utility types and functions: tuple, pair, chrono, formatting, string operations,
 - [Use std::byteswap (C++23) and std::endian for portable endianness handling](Use_stdbyteswap_C++23_and_stdendian_for_portable_endianness_handling.md)
 - [Use std::chrono calendar and timezone features (C++20)](Use_stdstdchrono_calendar_and_timezone_features_Cpp20.md)
 - [Use std::chrono for time measurement and duration arithmetic](Use_stdchrono_for_time_measurement_and_duration_arithmetic.md)
-- [Use std::copyable_function (C++26) vs std::move_only_function (C++23) vs std::function](Use_stdstdcopyable_function_Cpp26_vs_stdstdmove_only_function_Cpp23_vs_stdstdfun.md)
 - [Use std::expected vs std::optional decision matrix](Use_stdstdexpected_vs_stdstdoptional_decision_matrix.md)
 - [Use std::filesystem for portable file system operations (C++17)](Use_stdfilesystem_for_portable_file_system_operations_C++17.md)
 - [Use std::format (C++20) for type-safe string formatting](Use_stdformat_C++20_for_type-safe_string_formatting.md)
@@ -36,7 +35,6 @@ Utility types and functions: tuple, pair, chrono, formatting, string operations,
 - [Use std::spanstream (C++23) for in-memory I/O on raw buffers](Use_stdspanstream_C++23_for_in-memory_IO_on_raw_buffers.md)
 - [Use std::ssize (C++20) to get a signed size from a container](Use_stdssize_C++20_to_get_a_signed_size_from_a_container.md)
 - [Use std::stacktrace (C++23) for diagnostic stack capture](Use_stdstacktrace_C++23_for_diagnostic_stack_capture.md)
-- [Use std::string's from_chars and to_chars for locale-independent conversion](Use_stdstrings_from_chars_and_to_chars_for_locale-independent_conversion.md)
 - [Use std::strong_ordering, weak_ordering, partial_ordering as <=> return types](Use_stdstrong_ordering_weak_ordering_partial_ordering_as_return_types.md)
 - [Use std::tie for lexicographic comparison of multiple struct members](Use_stdtie_for_lexicographic_comparison_of_multiple_struct_members.md)
 - [Use std::to_chars and std::from_chars for allocation-free conversions](Use_stdto_chars_and_stdfrom_chars_for_allocation-free_conversions.md)

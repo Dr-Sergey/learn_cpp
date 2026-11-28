@@ -106,7 +106,7 @@ The dispatch mechanism is one of Highway's most practically useful features. It 
 // Step 2: HWY_DYNAMIC_DISPATCH(FuncName)
 //   First call: detects CPU with CPUID, selects best target
 //   All calls: returns function pointer (resolved, no branch)
-//   Equivalent to ifunc (see #725) but portable!
+//   Same idea as GCC's ifunc dispatch, but portable!
 //
 // Build flags:
 //   g++ -O2 -mavx2      -> enables SSE4 + AVX2 targets

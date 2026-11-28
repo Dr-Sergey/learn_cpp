@@ -228,5 +228,5 @@ The `COUNT` sentinel pattern is worth understanding: by placing a `COUNT` enumer
 - **`constexpr` + `noexcept`:** usable in every evaluation context including `static_assert`, template arguments, and `consteval` functions.
 - **Works with unscoped enums too:** although less commonly needed since unscoped enums implicitly convert to integers, `to_underlying` still guarantees the *exact* underlying type rather than a potentially widened `int`.
 - **Migration tip:** search your codebase for `static_cast<.*underlying_type` - every hit is a candidate for replacement with `std::to_underlying`.
-- **Compiler support (as of 2025):** GCC 13+, Clang 16+, MSVC 19.34+ (VS 2022 17.4+).
+- **Library support:** libstdc++ since GCC 11 (with `-std=c++2b`), libc++ 13, and the MSVC STL in VS 2022 17.0. Test `__cpp_lib_to_underlying >= 202102L` rather than compiler versions.
 - **Pair with `std::format`:** `std::to_underlying` feeds directly into format specifiers - `std::format("{}", std::to_underlying(e))` - useful for logging and diagnostics.

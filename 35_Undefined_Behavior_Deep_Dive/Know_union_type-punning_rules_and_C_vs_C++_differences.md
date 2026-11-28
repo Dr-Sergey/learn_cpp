@@ -10,7 +10,7 @@
 
 Unions in C and C++ share the same syntax but have **fundamentally different type-punning rules**. In C (C99+), reading from a union member that was not the most recently written is explicitly defined behavior (with some constraints). In C++, this is **undefined behavior** - only the "active member" may be read. This difference is the single most common source of cross-language UB in codebases that mix C and C++ headers.
 
-The reason this trips people up is that code using union type-punning very often works correctly in practice - MSVC is permissive about it, GCC and Clang allow it in C mode, and even in C++ mode the compiler may happen to generate the code you expected at lower optimization levels. The bug surfaces when you upgrade the compiler, enable higher optimizations, or move to a stricter build environment.
+The reason this trips people up is that code using union type-punning very often works correctly in practice. GCC's manual explicitly allows it as an extension, even with `-fstrict-aliasing`, as long as the access goes through the union type, and Clang and MSVC behave the same way. But the C++ standard still makes it undefined, so other compilers, tools and contexts are free to break it - most visibly constant evaluation, where reading an inactive member is a hard error (clang: "read of member 'i' of union with active member 'f' is not allowed in a constant expression"). Code that relies on the extension is also not portable to compilers that do not offer it.
 
 | Feature | C99/C11/C23 | C++17/C++20/C++23 |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Union memory layout:
     └──────────────────────────┘
 ```
 
-In modern C++, the correct alternatives are `std::bit_cast` (C++20), `std::memcpy`, or placement new with `std::start_lifetime_as` (C++23). Using unions for type punning in C++ should be considered a legacy practice.
+In modern C++, the correct alternatives are `std::bit_cast` (C++20), `std::memcpy`, or `std::start_lifetime_as` (C++23) to reinterpret existing bytes as an object. Using unions for type punning in C++ should be considered a legacy practice.
 
 ---
 
@@ -321,4 +321,4 @@ The `bit_cast` approach is the cleanest for reinterpreting types because it is `
 - `std::variant` is the idiomatic C++ replacement for tagged unions, with full type safety and compile-time exhaustive visitation.
 - `std::bit_cast` is the only way to do type-punning at compile time in C++ (constexpr contexts).
 - When wrapping C APIs that use union type-punning, isolate the union access in C translation units compiled as C, or use `std::memcpy` in the C++ wrapper.
-- MSVC is more permissive than GCC/Clang regarding union type-punning in practice, but the code is still technically UB.
+- GCC documents union type-punning as a supported extension (access through the union type), and Clang and MSVC behave the same in practice, but the code is still UB under the C++ standard: it fails in `constexpr` code and is not portable to compilers without the extension.

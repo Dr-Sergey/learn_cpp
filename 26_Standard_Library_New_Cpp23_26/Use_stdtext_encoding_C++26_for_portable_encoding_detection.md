@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on the **compile-time vs runtime encoding distinction** and building a portable UTF-8 input handler. (See also file #762 for core `std::text_encoding` API and Windows-specific examples.)
+This file focuses on the **compile-time vs runtime encoding distinction** and building a portable UTF-8 input handler.
 
 ### Two Encodings in Every Program
 

@@ -44,6 +44,16 @@ The C++26 callable type hierarchy, from most restrictive to most permissive:
 +--------------------------------------+
 ```
 
+### Comparison Table
+
+| Feature | `std::function` | `move_only_function` | `copyable_function` |
+| --- | --- | --- | --- |
+| Standard | C++11 | C++23 | C++26 |
+| Copyable | Yes (required) | No | Yes |
+| Move-only callables | No | Yes | No |
+| const-correctness | Bug (`const` calls non-const) | Correct | Correct |
+| noexcept in signature | No | Yes | Yes |
+
 ---
 
 ## Self-Assessment

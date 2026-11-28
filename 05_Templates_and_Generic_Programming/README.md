@@ -2,7 +2,7 @@
 
 Templates are one of C++'s most powerful - and most intimidating - features. Once it clicks, though, you'll find yourself reaching for them constantly. This section covers everything from basic function templates to SFINAE, concepts, variadic packs, and template metaprogramming.
 
-**Topics:** 38
+**Topics:** 36
 
 ## Contents
 
@@ -40,9 +40,7 @@ Templates are one of C++'s most powerful - and most intimidating - features. Onc
 - [Write a Generic scope_exit RAII Guard Using Templates and Lambdas](Write_a_generic_scope_exit_RAII_guard_using_templates_and_lambdas.md)
 - [Write a Type List and Implement Compile-Time Operations on It](Write_a_type_list_and_implement_compile-time_operations_on_it.md)
 - [Write Expression Templates to Defer Computation and Eliminate Temporaries](Write_expression_templates_to_defer_computation_and_eliminate_temporaries.md)
-- [Write Expression Templates to Eliminate Temporaries in Arithmetic Chains](Write_expression_templates_to_eliminate_temporaries_in_arithmetic_chains.md)
 - [Write Function Templates with Multiple Type Parameters](Write_function_templates_with_multiple_type_parameters.md)
-- [Write Recursive Type Lists and Compile-Time Type Manipulation](Write_recursive_type_lists_and_compile-time_type_manipulation.md)
 - [Write Type-Erased Wrappers Using Templates](Write_type-erased_wrappers_using_templates.md)
 
 ## Notes

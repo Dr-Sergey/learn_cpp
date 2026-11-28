@@ -41,17 +41,28 @@ switch (color) {
 
 ### Q1: How does `std::unreachable()` eliminate generated code in an exhaustive switch
 
-The way the optimizer uses this hint is concrete: without `unreachable()`, the compiler must generate a fallback path in case `d` holds an out-of-range value. With it, the compiler knows only four cases are possible and can produce a simple jump table with no defensive branch. Notice that `unreachable()` goes *after* the switch, not inside `default:` - this preserves `-Wswitch` warnings if you add a new enumerator without a case:
+An `enum class` variable can hold any value of its underlying type, not just the named enumerators, so a switch over the four directions does not cover every possible `d`. What the compiler generates depends on what you write after the switch. Notice that `unreachable()` goes *after* the switch, not inside `default:` - this preserves `-Wswitch` warnings if you add a new enumerator without a case:
 
 ```cpp
-#include <utility>
 #include <cstdint>
+#include <iostream>
 #include <string_view>
+#include <utility>
 
 enum class Direction : uint8_t { North, South, East, West };
 
-// Without unreachable: compiler generates a fallback path for default
-// With unreachable: compiler knows all cases are covered -> tighter codegen
+// Defensive version: a real fallback for out-of-range values
+constexpr std::string_view to_string_or_unknown(Direction d) {
+    switch (d) {
+        case Direction::North: return "North";
+        case Direction::South: return "South";
+        case Direction::East:  return "East";
+        case Direction::West:  return "West";
+    }
+    return "?";
+}
+
+// Hinted version: out-of-range values are declared impossible
 constexpr std::string_view to_string(Direction d) {
     switch (d) {
         case Direction::North: return "North";
@@ -59,21 +70,22 @@ constexpr std::string_view to_string(Direction d) {
         case Direction::East:  return "East";
         case Direction::West:  return "West";
     }
-    std::unreachable();  // provably dead if Direction has only 4 enumerators
+    std::unreachable();  // provably dead if Direction only ever holds its 4 enumerators
 }
 
-// Compiler explorer comparison (x86-64, -O2):
-// Without unreachable:  generates a "mov eax, 0" fallback + conditional jumps
-// With unreachable:     generates a simple jump table, no fallback
+// What clang 19 -O2 generates on x86-64 (both become lookups in a table of strings):
+//   to_string_or_unknown:  cmpb $3, %dl ; ja <return "?"> ; two table loads ; ret
+//   to_string:             two table loads ; ret   (no range check at all)
 
 static_assert(to_string(Direction::North) == "North");
 static_assert(to_string(Direction::West)  == "West");
 
 int main() {
-    // All four calls resolve at compile time with constexpr
-    return to_string(Direction::East).size();  // returns 4
+    std::cout << to_string(Direction::East) << '\n';   // Output: East
 }
 ```
+
+The hint removed the range check and the fallback. What about simply writing nothing after the switch? Falling off the end of a non-void function is itself undefined behavior, so the optimizer treats that path as unreachable already: clang 19 compiles that version to exactly the same code as `to_string`. The difference is in the source. Falling off the end looks like a mistake and GCC warns about it (`control reaches end of non-void function [-Wreturn-type]`), while `std::unreachable()` says the path is impossible *on purpose* and keeps the build warning-free.
 
 The placement outside the switch body rather than in `default:` is the key ergonomic detail. Putting it in `default: std::unreachable()` would suppress the compiler warning when a new enumerator is added. Placing it after the switch keeps that warning alive, so you get the optimization hint *and* the safety net.
 
@@ -144,25 +156,34 @@ The `consteval` case is a particularly nice safety property: in constant evaluat
 The reason this trips people up is that `std::unreachable()` looks like it might be a useful error-handling tool - "if we get here something went wrong, so mark it unreachable." That thinking is backwards and dangerous. A user passing invalid input *can* reach that path, and the result is silent UB, not a helpful crash. The rule is: only use it when the *logic of the program* (not user behavior) makes the path impossible:
 
 ```cpp
-#include <utility>
-#include <cstdint>
-#include <vector>
-#include <numeric>
+#include <cstddef>
 #include <iostream>
+#include <utility>
+#include <vector>
 
-// VALID USE: value known to be in range
-// After validation at system boundary, hint the optimizer
-uint32_t fast_lookup(const uint32_t* table, uint32_t index) {
-    // Caller guarantees index < 256 (validated at API boundary)
-    if (index >= 256) std::unreachable();
-    return table[index];  // compiler omits bounds check
+// VALID USE: a precondition the whole program maintains.
+// Every buffer in this program is allocated with a size rounded up to a
+// multiple of 8, so n % 8 != 0 never happens.
+void scale_padded(float* p, std::size_t n, float k) {
+    if (n % 8 != 0) std::unreachable();
+    for (std::size_t i = 0; i < n; ++i) p[i] *= k;
 }
+// clang 19 -O2, x86-64: without the hint, the loop compiles to a check for
+// small n, a vector loop doing 8 floats per iteration, and a scalar loop for
+// the leftover 1-7 elements. With the hint, only the vector loop remains.
 
-// VALID USE: division where denominator is provably nonzero
-int fast_div(int num, int denom) {
-    if (denom == 0) std::unreachable();
-    return num / denom;  // compiler omits zero-check on some architectures
+// VALID USE: an impossible case, proven by the type.
+// For an unsigned value, x % 3 is always 0, 1 or 2.
+int classify_mod3(unsigned value) {
+    switch (value % 3) {
+        case 0: return 0;
+        case 1: return 1;
+        case 2: return 2;
+    }
+    std::unreachable();
 }
+// With an int parameter this would be a BUG: integer division truncates toward
+// zero, so -17 % 3 == -2, and a negative argument would reach std::unreachable().
 
 // DANGEROUS: DO NOT use unreachable as error handling
 // int parse_int(std::string_view s) {
@@ -171,42 +192,29 @@ int fast_div(int num, int denom) {
 //     return *result;
 // }
 
-// VALID USE: eliminate impossible modular arithmetic outcomes
-int classify_mod3(int value) {
-    switch (value % 3) {
-        case 0: return 0;
-        case 1: return 1;
-        case 2: return 2;
-        // Mathematically, x%3 can only be 0,1,2 for non-negative x
-        // For negative x, implementation-defined but still in {-2,-1,0,1,2}
-    }
+// Portable hint for pre-C++23 compilers. Give it your own name: adding
+// declarations to namespace std is undefined behavior.
+[[noreturn]] inline void unreachable_hint() {
+#if defined(__cpp_lib_unreachable)
     std::unreachable();
-}
-
-// Portable polyfill for pre-C++23
-#if __cplusplus < 202302L
-namespace std {
-    [[noreturn]] inline void unreachable() {
-#if defined(__GNUC__) || defined(__clang__)
-        __builtin_unreachable();
+#elif defined(__GNUC__) || defined(__clang__)
+    __builtin_unreachable();
 #elif defined(_MSC_VER)
-        __assume(false);
+    __assume(false);
 #endif
-    }
 }
-#endif
 
 int main() {
-    uint32_t table[256];
-    std::iota(std::begin(table), std::end(table), 0);
-
-    std::cout << fast_lookup(table, 42) << '\n';   // 42
-    std::cout << fast_div(100, 7) << '\n';          // 14
-    std::cout << classify_mod3(17) << '\n';         // 2
+    std::vector<float> buf(16, 1.5f);                 // padded to a multiple of 8
+    scale_padded(buf.data(), buf.size(), 2.0f);
+    std::cout << buf[15] << '\n';                     // Output: 3
+    std::cout << classify_mod3(17) << '\n';           // Output: 2
 }
 ```
 
-The commented-out dangerous example is the most important part of this question. The distinction between "validated at API boundary" (safe) and "comes from user input" (not safe) is what separates a valid use of `std::unreachable()` from a latent UB bug waiting to surface.
+The commented-out dangerous example is the most important part of this question. The distinction between "guaranteed by the program's own invariants" (safe) and "comes from user input" (not safe) is what separates a valid use of `std::unreachable()` from a latent UB bug waiting to surface. The `classify_mod3` comment shows how thin that line can be: the same function with `int` instead of `unsigned` looks just as obviously correct, and is not.
+
+Two hints that look plausible do nothing. `if (denom == 0) std::unreachable();` before a division gains nothing, because compilers never insert a division-by-zero check in the first place. And an index hint before `p[i]` on a raw pointer removes no bounds check, because there is none to remove.
 
 ---
 

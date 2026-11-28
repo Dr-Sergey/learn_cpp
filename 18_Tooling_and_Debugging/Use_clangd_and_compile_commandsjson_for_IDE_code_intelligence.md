@@ -25,6 +25,17 @@ Editor (VS Code/Vim/Emacs)
   ]
 ```
 
+### Generation Methods
+
+The right method depends on your build system. CMake is the simplest case - it can generate the file directly. If you are working with an older project that uses Make or autotools, Bear is the tool for the job:
+
+| Method | Works With | Command |
+| --- | --- | --- |
+| CMake | CMake projects | `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` |
+| Bear | Make, autotools, any build | `bear -- make` |
+| compdb | Ninja | `ninja -t compdb` |
+| intercept-build | Any build system | `intercept-build make` |
+
 ---
 
 ## Self-Assessment

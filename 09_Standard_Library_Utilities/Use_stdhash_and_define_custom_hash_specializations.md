@@ -266,7 +266,7 @@ int main() {
         max_bucket = std::max(max_bucket, bad_map.bucket_size(i));
     }
     std::cout << "bad hash largest bucket: " << max_bucket << " elements\n";
-    // Output: bad hash largest bucket: 10000 elements (ALL in one bucket!)
+    // Output: bad hash largest bucket: 10000 elements   <- ALL in one bucket!
 
     max_bucket = 0;
     for (size_t i = 0; i < good_map.bucket_count(); ++i) {

@@ -2,18 +2,16 @@
 
 STL containers (vector, map, set, unordered_map, etc.), their properties, performance characteristics, and correct usage.
 
-**Topics:** 32
+**Topics:** 28
 
 ## Contents
 
 - [Implement a custom container satisfying std::ranges::range](Implement_a_custom_container_satisfying_stdstdrangesstdrange.md)
-- [Know how std::unordered_map handles load factor and rehashing](Know_how_stdunordered_map_handles_load_factor_and_rehashing.md)
 - [Know how to implement a custom iterator satisfying std::random_access_iterator](Know_how_to_implement_a_custom_iterator_satisfying_stdrandom_access_iterator.md)
 - [Know std::bitset for fixed-size bit manipulation](Know_stdbitset_for_fixed-size_bit_manipulation.md)
 - [Know std::deque internals and when to prefer it over vector](Know_stddeque_internals_and_when_to_prefer_it_over_vector.md)
 - [Know std::hive (C++26) for stable-address, high-throughput element storage](Know_stdhive_C++26_for_stable-address_high-throughput_element_storage.md)
 - [Know std::inplace_vector (C++26) for fixed-capacity, stack-allocated vectors](Know_stdinplace_vector_C++26_for_fixed-capacity_stack-allocated_vectors.md)
-- [Know std::vector resize-and-overwrite-style patterns for avoiding double-initialization](Know_stdstdvector_resize_and_overwrite-style_patterns_for_avoiding_double-initia.md)
 - [Know the time complexity guarantees of all standard containers](Know_the_time_complexity_guarantees_of_all_standard_containers.md)
 - [Know when to use std::forward_list over std::list](Know_when_to_use_stdforward_list_over_stdlist.md)
 - [Understand flat_map and flat_set (C++23) and when they beat std::map](Understand_flat_map_and_flat_set_C++23_and_when_they_beat_stdmap.md)
@@ -26,7 +24,6 @@ STL containers (vector, map, set, unordered_map, etc.), their properties, perfor
 - [Use node-based containers (map, set) with merge and extract (C++17)](Use_node-based_containers_map_set_with_merge_and_extract_C++17.md)
 - [Use priority_queue, stack, and queue as container adaptors](Use_priority_queue_stack_and_queue_as_container_adaptors.md)
 - [Use std::array for fixed-size stack-allocated arrays](Use_stdarray_for_fixed-size_stack-allocated_arrays.md)
-- [Use std::flat_set (C++23) for sorted unique storage with better cache behavior](Use_stdflat_set_C++23_for_sorted_unique_storage_with_better_cache_behavior.md)
 - [Use std::list only when stable iterators are required](Use_stdlist_only_when_stable_iterators_are_required.md)
 - [Use std::list::splice for O(1) node transfers between lists](Use_stdlistsplice_for_O1_node_transfers_between_lists.md)
 - [Use std::mdspan layouts for stride-based memory access patterns](Use_stdmdspan_layouts_for_stride-based_memory_access_patterns.md)
@@ -36,7 +33,6 @@ STL containers (vector, map, set, unordered_map, etc.), their properties, perfor
 - [Use std::string_view to avoid unnecessary string copies in APIs](Use_stdstring_view_to_avoid_unnecessary_string_copies_in_APIs.md)
 - [Use std::vector correctly: reserve, emplace_back, and iterator invalidation](Use_stdvector_correctly_reserve_emplace_back_and_iterator_invalidation.md)
 - [Use transparent comparators for heterogeneous lookup in ordered containers](Use_transparent_comparators_for_heterogeneous_lookup_in_ordered_containers.md)
-- [Use transparent comparators with heterogeneous lookup (C++14)](Use_transparent_comparators_with_heterogeneous_lookup_C++14.md)
 - [Use try_emplace and insert_or_assign (C++17) for map operations](Use_try_emplace_and_insert_or_assign_C++17_for_map_operations.md)
 
 ## Notes

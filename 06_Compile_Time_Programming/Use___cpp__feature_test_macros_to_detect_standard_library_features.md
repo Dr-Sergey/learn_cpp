@@ -144,14 +144,14 @@ int main() {
 }
 ```
 
-**Expected output (C++20 compiler with ranges support):**
+**Output** (clang 19 with `-std=c++23` and the MSVC STL; the values are the version of each feature the implementation supports, so other compilers and modes print other numbers):
 
 ```text
 === Feature Detection Report ===
-__cpp_lib_ranges = 201911
-__cpp_lib_format = 202110
+__cpp_lib_ranges = 202406
+__cpp_lib_format = 202304
 __cpp_concepts = 202002
-__cpp_constexpr = 202207
+__cpp_constexpr = 202211
 
 === Conditional Code Path ===
 Using std::ranges (available):

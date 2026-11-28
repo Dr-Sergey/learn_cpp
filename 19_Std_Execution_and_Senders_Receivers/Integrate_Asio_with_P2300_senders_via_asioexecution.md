@@ -1,7 +1,7 @@
 # Integrate Asio with P2300 senders via asio::execution
 
 **Category:** Std Execution and Senders Receivers  
-**Standard:** C++20  
+**Standard:** C++26  
 **Reference:** <https://think-async.com/Asio/>  
 
 ---

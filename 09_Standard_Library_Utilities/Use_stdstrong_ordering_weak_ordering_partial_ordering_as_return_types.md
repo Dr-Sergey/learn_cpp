@@ -310,7 +310,7 @@ int main() {
     for (auto& [x, y, z] : points)
         std::cout << "(" << x << "," << y << "," << z << ") ";
     std::cout << "\n";
-    // Output: (1,2,3) (1,2,4) (3,2,1) - sorted lexicographically
+    // Output: (1,2,3) (1,2,4) (3,2,1)   <- sorted lexicographically
 
     std::vector<Point> v{{5,1,0}, {1,2,3}, {3,3,3}};
     std::sort(v.begin(), v.end()); // uses operator<

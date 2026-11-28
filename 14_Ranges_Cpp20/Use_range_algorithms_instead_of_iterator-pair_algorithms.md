@@ -86,7 +86,7 @@ int main() {
 // Expected output:
 // Classic: 1 2 5 8 9
 // Ranges:  1 2 5 8 9
-// Partial: 9 7 1 3 5 8 6 4 2
+// Partial: 9 7 1 3 5 6 8 4 2      <- only elements 2..6 were sorted
 ```
 
 The partial-sort example shows that `std::ranges::sort` still accepts an iterator pair when you need it - you just wrap the pair in a `subrange`. You get the safety and clarity of ranges while keeping the flexibility of manual slicing.

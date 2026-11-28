@@ -57,6 +57,7 @@ Here's a side-by-side implementation with a benchmark. Pay attention to what the
 
 **Answer:**
 
+<!-- compile: flags -O2 -->
 ```cpp
 #include <vector>
 #include <chrono>
@@ -184,12 +185,14 @@ int main() {
 }
 ```
 
-**Typical results (1M particles, release build):**
+**Measured results** (1M particles, 100 iterations, `-O2`, x86-64 desktop):
 
-- Position update: SOA 1.5-3x faster (less cache waste, better vectorization)
-- Single-field scan: SOA 3-8x faster (loads only needed data)
+| Benchmark | clang 19 (Windows) | GCC 11 (Linux) |
+| --- | --- | --- |
+| Position update | AOS 985 ms, SOA 595 ms: **1.7x** | AOS 1641 ms, SOA 857 ms: **1.9x** |
+| Single-field scan | AOS 472 ms, SOA 153 ms: **3.1x** | AOS 837 ms, SOA 273 ms: **3.1x** |
 
-The single-field scan shows the most dramatic gap because the AOS loop loads the full 40-byte struct per particle but uses only 4 bytes. The SOA version loads nothing it doesn't need.
+The single-field scan shows the most dramatic gap because the AOS loop loads the full 40-byte struct per particle but uses only 4 bytes. The SOA version loads nothing it doesn't need. The gap is 3x rather than the 10x that the 40-to-4-byte ratio suggests, because the SOA scan stops being limited by memory: it takes about 1.5 ns per element, which is the latency of a chain of dependent float additions (each `s += x[i]` waits for the previous one). Summing into several independent accumulators, or compiling with `-ffast-math` so the compiler may reorder the additions and vectorize, would widen the gap further.
 
 ### Q2: Design a C++ class wrapper that provides OOP ergonomics over an SOA layout
 

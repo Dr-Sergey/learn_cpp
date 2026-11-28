@@ -67,11 +67,12 @@ int main() {
     process_data();
     log("program ended");
 }
-// Output:
-// main.cpp:16 [int main()] program started
-// main.cpp:11 [void process_data()] starting processing
-// main.cpp:13 [void process_data()] processing complete
-// main.cpp:18 [int main()] program ended
+// Output with GCC, compiled as `g++ main.cpp` (file_name() is the path the compiler
+// was given, and MSVC spells functions as `int main(void)`):
+// main.cpp:20 [int main()] program started
+// main.cpp:14 [void process_data()] starting processing
+// main.cpp:16 [void process_data()] processing complete
+// main.cpp:22 [int main()] program ended
 ```
 
 Each log line tells you exactly which function called it and which line. No macros, no manual file/line passing.
@@ -111,8 +112,10 @@ int main() {
     log_debug("initializing");
     log_error("disk full");
 }
-// [DEBUG] main.cpp:27 (int main()) initializing
-// [ERROR] main.cpp:28 (int main()) disk full
+// Output with GCC, compiled as `g++ main.cpp` (file_name() is the path the compiler
+// was given, and MSVC spells functions as `int main(void)`):
+// [DEBUG] main.cpp:28 (int main()) initializing
+// [ERROR] main.cpp:29 (int main()) disk full
 ```
 
 ---
@@ -172,11 +175,12 @@ int main() {
     connect_database();
     Logger::warn("retrying in 5 seconds");
 }
-// Output:
-// 14:30:00 [INFO] main.cpp:40 int main() - application starting
-// 14:30:00 [INFO] main.cpp:35 void connect_database() - connecting to database
-// 14:30:00 [ERROR] main.cpp:37 void connect_database() - connection refused
-// 14:30:00 [WARN] main.cpp:42 int main() - retrying in 5 seconds
+// Sample output with GCC, compiled as `g++ main.cpp` (the time is the current
+// time; MSVC prints the full path and `int main(void)`):
+// 16:30:21 [INFO] main.cpp:45 int main() - application starting
+// 16:30:21 [INFO] main.cpp:39 void connect_database() - connecting to database
+// 16:30:21 [ERROR] main.cpp:41 void connect_database() - connection refused
+// 16:30:21 [WARN] main.cpp:47 int main() - retrying in 5 seconds
 ```
 
 Each `Logger::info/warn/error` method takes `std::source_location` as a default parameter. When called, `current()` captures the caller's file, line, and function. The private `print` method receives the already-captured location - it does not re-capture. No macros needed, fully type-safe, zero runtime overhead.
@@ -214,11 +218,12 @@ void caller_function() {                   // line 19 (example)
 int main() {
     caller_function();
 }
-// Output:
-// BAD: main.cpp:7 void bad_log(const char*) — hello from caller
-//   ^ Reports bad_log's OWN line 7 — useless for debugging!
-// GOOD: main.cpp:21 void caller_function() — hello from caller
-//   ^ Reports the actual call site — line 21 in caller_function
+// Output with GCC, compiled as `g++ main.cpp` (file_name() is the path the compiler
+// was given, and MSVC spells functions as `int main(void)`):
+// BAD: main.cpp:6 void bad_log(const char*) - hello from caller
+//   ^ Reports bad_log's OWN line 6: useless for debugging!
+// GOOD: main.cpp:21 void caller_function() - hello from caller
+//   ^ Reports the actual call site: line 21 in caller_function
 ```
 
 `source_location::current()` captures the location where it's *evaluated*. Inside a function body, that's the function itself. As a default parameter, it's evaluated at the *call site*. This is why the default-parameter pattern is essential - it's the only way to capture caller information without macros.

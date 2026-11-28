@@ -195,7 +195,7 @@ int main() {
 // Expected output:
 // Color: Blue
 // All colors: Red Green Blue Yellow
-//
+
 // For production use, consider magic_enum library:
 // auto name = magic_enum::enum_name(Color::Blue);  // "Blue"
 // auto val  = magic_enum::enum_cast<Color>("Blue"); // Color::Blue

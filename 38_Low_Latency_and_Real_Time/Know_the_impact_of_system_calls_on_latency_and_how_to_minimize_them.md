@@ -12,7 +12,7 @@
 
 A system call is not just a function call - it involves privilege level transition. The CPU has to switch from user mode (ring 3) to kernel mode (ring 0), which means saving your registers, switching the page table, executing the kernel handler, and then reversing all of that on the way back out. This is not optional overhead - the hardware enforces it.
 
-```cpp
+```text
 User Space                                    Kernel Space
 ┌──────────────┐  SYSCALL instruction  ┌──────────────────┐
 │ Application  │ ─── (~100-200 ns) ──> │                  │
@@ -23,11 +23,11 @@ User Space                                    Kernel Space
 │              │ <── (~100-200 ns) ─── │                  │
 └──────────────┘  SYSRET instruction   └──────────────────┘
 
-Minimum syscall overhead: ~200-400 ns (x86-64, Linux)
-With Spectre mitigations: ~800-1500 ns (!!)
+Minimum syscall overhead: ~50-150 ns on current hardware without KPTI
+With KPTI (Meltdown-affected CPUs):  several hundred ns
 ```
 
-The Spectre mitigation numbers deserve attention. Post-2018, most production Linux systems run with KPTI and retpolines enabled, which more than doubles or triples the cost of every syscall. Code that was marginal before may be completely unusable after enabling mitigations. This makes syscall elimination even more valuable now than it was five years ago.
+The mitigation numbers deserve attention. Since 2018, CPUs affected by Meltdown run Linux with KPTI (kernel page-table isolation), which switches page tables on every kernel entry and exit and can multiply the cost of a cheap syscall. Newer CPUs that are not affected by Meltdown (recent Intel generations and all AMD CPUs) run without KPTI, but other Spectre-class mitigations still add some cost. The cost varies so much between machines that the only reliable number is the one you measure, which is what the next example does.
 
 ### Measuring System Call Costs
 
@@ -35,6 +35,7 @@ Before optimizing, measure. Here's a simple benchmark to see what syscalls actua
 
 ```cpp
 #include <chrono>
+#include <cstdio>
 #include <unistd.h>
 #include <sys/syscall.h>
 
@@ -43,24 +44,26 @@ void measure_syscall_overhead() {
 
     auto start = std::chrono::high_resolution_clock::now();
     for (int i = 0; i < ITERATIONS; ++i) {
-        // getpid() is one of the fastest syscalls (vDSO-cached)
+        // getpid() is a real syscall that does almost no work, so this measures
+        // the raw cost of entering and leaving the kernel
         syscall(SYS_getpid);
     }
     auto end = std::chrono::high_resolution_clock::now();
 
     auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
     printf("Average syscall: %ld ns\n", ns / ITERATIONS);
-    // Typical result: 200-800 ns depending on CPU and mitigations
+    // Typical result: 50-500 ns depending on CPU, mitigations and virtualization
+    // (measured: 344 ns in a WSL2 virtual machine on an x86-64 desktop)
 }
 ```
 
-Note that `getpid()` is one of the fastest possible syscalls because it's typically implemented via the vDSO (see below). This gives you a lower bound. Real syscalls like `read()` and `write()` will be slower.
+Note that `getpid()` is a real system call, not a vDSO function: glibc cached the PID in user space until version 2.25 (2017), but no longer does. That is exactly why it is the standard probe for syscall overhead - the kernel does almost nothing, so you measure the transition itself. This gives you a lower bound. Real syscalls like `read()` and `write()` will be slower.
 
 ### Common Syscalls and Their Latency
 
 | Syscall | Typical latency | Notes |
 | --- | --- | --- |
-| `getpid()` | ~0 ns (vDSO) | Cached in user space |
+| `getpid()` | ~50-400 ns | A real syscall with almost no work: the cost of the transition itself |
 | `clock_gettime()` | ~20-50 ns (vDSO) | No kernel transition |
 | `gettimeofday()` | ~20-50 ns (vDSO) | Same mechanism |
 | `read()` (cache hit) | ~200-1000 ns | Page cache hit |
@@ -247,15 +250,15 @@ The hot path's `log()` call is now just a few memory writes - no kernel involvem
 
 Spectre mitigations (KPTI/KAISER, retpolines, IBRS) add overhead to every kernel entry/exit:
 
-- **KPTI** flushes the TLB on user<->kernel transitions (~200-400 ns added)
+- **KPTI** (only on Meltdown-affected CPUs) switches page tables on every user<->kernel transition. With PCID support the TLB is not flushed, but the switch still costs on the order of 100 ns per round trip, and more without PCID
 - **Retpolines** prevent speculative execution through indirect branches
 - **IBRS/STIBP** restrict branch prediction across privilege boundaries
 
-A syscall that cost ~200 ns pre-Spectre may now cost ~800-1500 ns. This makes syscall elimination even more important for low-latency applications. Reducing from 10 syscalls to 1 on a mitigated system saves ~10 µs.
+On an affected machine, a syscall that cost ~100 ns before the mitigations can cost several times that afterwards. This makes syscall elimination even more important for low-latency applications: removing nine of ten syscalls from a hot path saves microseconds per operation.
 
 ### Q2: What is vDSO and which syscalls benefit from it
 
-vDSO (Virtual Dynamic Shared Object) is a small shared library that the kernel maps into every process's address space. Certain "read-only" syscalls are implemented entirely in user space via vDSO, avoiding the kernel transition. On Linux: `clock_gettime`, `gettimeofday`, `getcpu`, and `time`. These complete in ~20-50 ns instead of ~200-800 ns. The kernel updates the vDSO data via shared memory.
+vDSO (Virtual Dynamic Shared Object) is a small shared library that the kernel maps into every process's address space. Certain "read-only" syscalls are implemented entirely in user space via vDSO, avoiding the kernel transition. On Linux: `clock_gettime`, `gettimeofday`, `getcpu`, and `time`. These complete in ~20-50 ns instead of several hundred: measured in WSL2, `clock_gettime(CLOCK_MONOTONIC)` took 46 ns through the vDSO and 426 ns when forced through `syscall(SYS_clock_gettime, ...)`. The kernel updates the vDSO data via shared memory.
 
 ### Q3: How do you achieve zero-syscall I/O
 

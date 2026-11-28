@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on the **practical usage patterns** and **migration from clone-based idioms** to `std::indirect<T>` and `std::polymorphic<Base>`. (See also file #576 for core API overview and comparisons.)
+This file focuses on the **practical usage patterns** and **migration from clone-based idioms** to `std::indirect<T>` and `std::polymorphic<Base>`.
 
 ### The Clone Problem
 

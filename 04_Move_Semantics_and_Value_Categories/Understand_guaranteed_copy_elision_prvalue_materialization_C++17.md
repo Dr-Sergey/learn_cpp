@@ -71,15 +71,15 @@ int main() {
 
     std::cout << "1. Direct initialization from prvalue:\n";
     Widget w1 = Widget{42};
-    // Output: only "Constructor(42)" -- no copy or move
+    // Prints only "Constructor(42)": no copy or move
 
     std::cout << "\n2. Function returning prvalue:\n";
     Widget w2 = make_widget(100);
-    // Output: only "Constructor(100)" -- guaranteed, not just optimized
+    // Prints only "Constructor(100)": guaranteed, not just optimized
 
     std::cout << "\n3. Chained prvalue functions:\n";
     Widget w3 = make_double(50);
-    // Output: only "Constructor(100)" -- still no copy/move
+    // Prints only "Constructor(100)": still no copy or move
 
     std::cout << "\n4. Prvalue as function argument:\n";
     auto show = [](Widget w) {

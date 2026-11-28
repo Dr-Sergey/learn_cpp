@@ -203,59 +203,57 @@ int main() {
 
 **Answer:**
 
-This is the canonical "store buffer reordering" bug. Program order says `x` is stored before `y`, but relaxed ordering means another thread is allowed to observe `y==1` before `x==1`. On x86 this particular pattern doesn't manifest because of x86's strong memory model, but it's still undefined behavior and *will* fail on ARM:
+This is the *message passing* pattern: one thread writes data (`x`) and then sets a flag (`y`), and another waits for the flag and then reads the data. Program order says `x` is stored before `y`, but with relaxed ordering another thread is allowed to observe `y==1` and still read `x==0`.
+
+This is not undefined behavior. Atomics never race, so every outcome here is well defined. The surprising outcome is simply *permitted*, which makes the code incorrect. Whether you see it depends on the hardware and the compiler. x86 keeps stores in order and loads in order, so on x86 the CPU never produces it, although the compiler is still allowed to reorder the relaxed operations. ARM and POWER can produce it in hardware:
 
 ```cpp
 #include <atomic>
-#include <thread>
 #include <iostream>
+#include <thread>
 
-// THE BUG: Relaxed stores can be observed in ANY order by other threads
+// THE BUG: relaxed operations give no ordering between different atomics
 
 std::atomic<int> x{0}, y{0};
 
-// Thread 1: stores x then y
+// Thread 1: writes the data, then sets the flag
 void writer() {
     x.store(1, std::memory_order_relaxed);
     y.store(1, std::memory_order_relaxed);
-    // With relaxed: the CPU/compiler may reorder these stores
-    // Other threads might see y==1 BEFORE x==1
+    // Relaxed: the compiler and CPU may let other threads see these
+    // two stores in either order
 }
 
-// Thread 2: reads y then x
-void reader() {
+// Thread 2: waits for the flag, then reads the data
+int reader() {
     while (y.load(std::memory_order_relaxed) != 1) {}
-    // y is 1 - but can x still be 0?
-    int xval = x.load(std::memory_order_relaxed);
-
-    if (xval == 0) {
-        // BUG! We see y=1 (set after x=1 in program order)
-        // but x=0 (the store to x hasn't propagated yet)
-        std::cout << "BUG: y=1 but x=" << xval << "!\n";
-    } else {
-        std::cout << "OK: y=1 and x=" << xval << "\n";
-    }
+    return x.load(std::memory_order_relaxed);    // can still be 0
 }
 
 int main() {
-    // Run many times to give the reordering a chance to show up
-    // (each trial starts two threads and prints one line)
-    for (int trial = 0; trial < 1'000; ++trial) {
+    constexpr int TRIALS = 500;
+    int stale = 0;
+    for (int trial = 0; trial < TRIALS; ++trial) {
         x.store(0, std::memory_order_relaxed);
         y.store(0, std::memory_order_relaxed);
 
+        int seen = -1;
+        std::thread t2([&] { seen = reader(); });
         std::thread t1(writer);
-        std::thread t2(reader);
         t1.join();
         t2.join();
+        if (seen == 0) ++stale;
     }
-    // On ARM/POWER, you may see "BUG" lines
-    // On x86, stores are ordered (TSO), so the bug won't manifest
-    // but the code is STILL INCORRECT per the C++ standard
+    std::cout << "saw y==1 but x==0 in " << stale << " of " << TRIALS << " trials\n";
+    // Output on x86-64:
+    // saw y==1 but x==0 in 0 of 500 trials
 
-    // === FIX: use release/acquire ===
-    // writer:  x.store(1, release); y.store(1, release);
-    // reader:  while(y.load(acquire)!=1){} -> x.load(acquire) guaranteed 1
+    // On ARM or POWER, a nonzero count is possible. Zero on x86 does not
+    // make the code correct: the standard allows the stale read.
+
+    // === FIX: release on the flag store, acquire on the flag load ===
+    // writer:  x.store(1, relaxed); y.store(1, release);
+    // reader:  while (y.load(acquire) != 1) {}  ->  x.load(relaxed) is guaranteed 1
     //
     // Or simpler: use seq_cst (the default)
 }
@@ -263,9 +261,9 @@ int main() {
 
 **Why this happens:**
 
-- `relaxed` only guarantees atomicity (no torn reads), NOT ordering between different atomics.
-- On weakly-ordered CPUs (ARM, POWER), stores to `x` and `y` can become visible to other cores in any order.
-- The fix is `release` on the writer's stores and `acquire` on the reader's loads - this creates a happens-before chain.
+- `relaxed` only guarantees atomicity (no torn reads) and a single order of changes to *each* atomic. It gives no ordering between different atomics.
+- On weakly-ordered CPUs (ARM, POWER), the stores to `x` and `y` can become visible to other cores in either order, and the loads can be satisfied out of order.
+- The fix is a `release` store to the flag and an `acquire` load of it. When the acquire load reads the value the release store wrote, everything the writer did before the release *happens before* everything the reader does after the acquire, so the plain read of `x` must see 1. The data accesses themselves can stay relaxed, or even be non-atomic.
 
 ---
 

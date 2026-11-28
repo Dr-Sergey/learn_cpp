@@ -110,7 +110,7 @@ int main() {
 // Expected output:
 // Removed: x
 // Base pointer bypassed the delete!
-//
+
 // LESSON: = delete on a non-virtual function in derived class
 // only affects calls through the derived type.
 // Base pointer/reference still sees the base version.

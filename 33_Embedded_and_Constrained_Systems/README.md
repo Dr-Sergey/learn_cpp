@@ -2,7 +2,7 @@
 
 C++ development for bare-metal, RTOS, and resource-constrained environments: freestanding implementations, no-heap strategies, ISR patterns, MISRA/AUTOSAR compliance, and hardware abstractions.
 
-**Topics:** 18
+**Topics:** 17
 
 ## Contents
 
@@ -11,7 +11,6 @@ C++ development for bare-metal, RTOS, and resource-constrained environments: fre
 - [Design bootloader and firmware update architecture in C++](Design_bootloader_and_firmware_update_architecture_in_Cpp.md)
 - [Design Hardware Register Abstractions with volatile and MMIO](Design_hardware_register_abstractions_with_volatile_and_MMIO.md)
 - [Design Interrupt-Safe C++ Patterns for ISR Contexts](Design_interrupt-safe_C++_patterns_for_ISR_contexts.md)
-- [Develop with -fno-exceptions and -fno-rtti Constraints](Develop_with_fno-exceptions_and_fno-rtti_constraints.md)
 - [Handle Real-Time Scheduling and Priority Inversion in C++](Handle_real-time_scheduling_and_priority_inversion_in_C++.md)
 - [Implement Fixed-Point Arithmetic Without Floating Point](Implement_fixed-point_arithmetic_without_floating_point.md)
 - [Implement power management and low-power modes from C++](Implement_power_management_and_low-power_modes_from_Cpp.md)

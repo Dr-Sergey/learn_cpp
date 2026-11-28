@@ -276,8 +276,13 @@ int main() {
 
     // Client code sees Calculator interface - doesn't know it's remote
     Calculator& calc = proxy;
-    std::cout << "3 + 4 = " << calc.add(3, 4) << '\n';
-    std::cout << "5 * 6 = " << calc.multiply(5, 6) << '\n';
+    // Call first, print second: in `std::cout << "3 + 4 = " << calc.add(3, 4)`
+    // C++17 evaluates left to right, so "3 + 4 = " would be printed before
+    // the proxy's own log lines, splitting the line in two.
+    double sum = calc.add(3, 4);
+    std::cout << "3 + 4 = " << sum << '\n';
+    double product = calc.multiply(5, 6);
+    std::cout << "5 * 6 = " << product << '\n';
     // Output:
     //   [Remote] Sending: add 3 4
     //   [Remote] Received: 7.000000

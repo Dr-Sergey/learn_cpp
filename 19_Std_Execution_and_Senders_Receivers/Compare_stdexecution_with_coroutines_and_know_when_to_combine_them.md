@@ -1,7 +1,7 @@
 # Compare std::execution with coroutines and know when to combine them
 
 **Category:** Std Execution and Senders Receivers  
-**Standard:** C++20  
+**Standard:** C++26  
 **Reference:** <https://en.cppreference.com/w/cpp/execution>  
 
 ---
@@ -17,7 +17,7 @@ Coroutines (C++20) and senders/receivers (P2300/C++26) are complementary async m
 | Allocation | Coroutine frame (heap by default) | Operation states (often stack) |
 | Cancellation | Manual (stop_token wiring) | Built-in (stopped channel) |
 | Composition | Sequential by default | Parallel fan-out (when_all) |
-| Structured concurrency | Library-provided | First-class (async_scope) |
+| Structured concurrency | Library-provided | First-class (`counting_scope` + `spawn`) |
 | Best for | Sequential async logic | Parallel pipelines, scheduler control |
 
 Here is what each model looks like at a glance, side by side:
@@ -104,7 +104,7 @@ Use **senders** when:
 
 - You need **parallel fan-out**: `when_all(s1, s2, s3)` launches concurrently.
 - You want **scheduler control**: `starts_on(gpu_sched, work)` runs on GPU.
-- You need **structured concurrency**: `async_scope` ensures child tasks complete.
+- You need **structured concurrency**: a `counting_scope` with `spawn` ensures child tasks complete before the scope is joined.
 - No dynamic allocation is needed (operation states can live on the stack).
 
 Use **coroutines** when:

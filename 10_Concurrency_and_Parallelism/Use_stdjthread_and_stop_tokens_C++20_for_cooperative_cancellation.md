@@ -205,7 +205,7 @@ int main() {
         //   3. Destructor calls join()
     }
 
-    // Output:
+    // Possible output (how many readings fit before the stop depends on timing):
     // --- Manual stop ---
     // Sensor 1: reading #1
     // Sensor 1: reading #2
@@ -285,17 +285,16 @@ void child_task(std::stop_token stoken) {
 }
 
 void parent_task(std::stop_token parent_token) {
-    std::stop_source child_source;
-
-    // Propagate parent cancellation to child
-    std::stop_callback propagate(parent_token, [&child_source] {
-        std::cout << "  Propagating stop to child...\n";
-        child_source.request_stop();
-    });
-
     std::jthread child(child_task);
-    // Connect child to child_source (not parent)
-    // But via stop_callback, parent stop -> child stop
+
+    // Propagate parent cancellation to child. The child's token comes from
+    // the child jthread's OWN stop source, so that is the one to signal: a
+    // separate std::stop_source would never reach child_task.
+    // Declared after `child`, so it is destroyed (deregistered) first.
+    std::stop_callback propagate(parent_token, [&child] {
+        std::cout << "  Propagating stop to child...\n";
+        child.request_stop();
+    });
 
     std::this_thread::sleep_for(std::chrono::milliseconds(350));
     // If parent is stopped, propagate callback fires -> child stops

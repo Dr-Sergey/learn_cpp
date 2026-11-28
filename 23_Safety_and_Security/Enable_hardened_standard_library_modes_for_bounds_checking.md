@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic covers libstdc++ debug mode and libc++ hardening for bounds checking - complementing #650 (debug builds focus) and #735 (iterator validity checks).
+This topic covers libstdc++ debug mode and libc++ hardening for bounds checking.
 
 There is a spectrum of protection you can apply to your C++ standard library containers, ranging from zero overhead with zero safety to full iterator tracking at the cost of significant slowdown. The right choice depends on whether you are running a debug build, a CI test build, or a production binary handling untrusted input. The key insight is that the "hardened" modes (fast and assertions) are cheap enough for production - you are paying 1-5% to eliminate an entire class of vulnerabilities.
 
@@ -168,8 +168,8 @@ The right mental model is: start with `_GLIBCXX_DEBUG` in your day-to-day develo
 
 ## Notes
 
-- Complementary to #650 (debug build focus) and #735 (iterator validity).
 - `_GLIBCXX_DEBUG` changes ABI! Don't mix debug/release object files.
 - `_GLIBCXX_ASSERTIONS` does NOT change ABI - safe for partial adoption.
+- C++26 standardizes the idea as *standard library hardening* (P3471): on a hardened implementation, violating selected preconditions (out-of-range `operator[]`, `front()` on an empty container, and similar) is a contract violation rather than UB. libstdc++ and libc++ map it onto the modes above, and the MSVC STL has `_MSVC_STL_HARDENING`.
 - MSVC: `/sdl` enables bounds checking for `std::vector::operator[]` in debug mode.
 - Consider AddressSanitizer (`-fsanitize=address`) alongside hardened STL for testing.

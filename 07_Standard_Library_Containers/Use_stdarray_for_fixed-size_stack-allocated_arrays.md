@@ -144,7 +144,7 @@ int main() {
         std::array<int, 5> arr2 = arr;  // Just works!
         arr2[0] = 999;
         std::cout << "arr[0]=" << arr[0] << " arr2[0]=" << arr2[0] << "\n";
-        // Output: arr[0]=10 arr2[0]=999 (independent copies)
+        // Output: arr[0]=10 arr2[0]=999   <- independent copies
 
         // Solution 4: Comparable
         std::array<int, 5> arr3 = {10, 20, 30, 40, 50};

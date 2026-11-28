@@ -263,12 +263,16 @@ int main() {
     while (auto* n = stack.pop()) {
         std::cout << "Popped: " << n->data << "\n";
     }
-    // Output: Popped: 1, 2, 3
+    // Output:
+    //   Popped: 1
+    //   Popped: 2
+    //   Popped: 3
 
     delete[] nodes;
 
     // NOTE: On 64-bit systems, you can also pack the tag into
-    // unused high bits of the pointer (x86-64 uses only 48 bits):
+    // unused high bits of the pointer (x86-64 user-space addresses use 48 bits
+    // with 4-level paging; 5-level paging extends that to 57, so check first):
     //
     //   uintptr_t tagged = (uintptr_t)ptr | (tag << 48);
     //   T* real_ptr = (T*)(tagged & 0x0000FFFFFFFFFFFF);

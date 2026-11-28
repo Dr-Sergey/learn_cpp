@@ -271,7 +271,7 @@ int main() {
 //     Entry("key1", "val1")              <- strings were copied into Entry
 //   CORRECT (with forward) - rvalue strings get MOVED:
 //     Entry("key2", "val2")              <- strings were moved into Entry
-//   With lvalues (both behave the same):
+//   With lvalues (both behave the same - lvalue -> copy):
 //     Entry("key3", "val3")              <- strings were copied (correct for lvalues)
 ```
 

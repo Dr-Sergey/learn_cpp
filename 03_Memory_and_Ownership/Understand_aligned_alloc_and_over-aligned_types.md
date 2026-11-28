@@ -95,7 +95,7 @@ int main() {
     std::cout << "=== Alignment verification ===\n";
     std::cout << "alignof(float):        " << alignof(float) << "\n";         // 4
     std::cout << "alignof(double):       " << alignof(double) << "\n";        // 8
-    std::cout << "alignof(max_align_t):  " << alignof(std::max_align_t) << "\n"; // 16
+    std::cout << "alignof(max_align_t):  " << alignof(std::max_align_t) << "\n"; // 16 on x86-64 Linux, 8 on Windows
     std::cout << "alignof(AVXVector):    " << alignof(AVXVector) << "\n";     // 32
     std::cout << "alignof(CacheLineData):" << alignof(CacheLineData) << "\n"; // 64
 
@@ -124,7 +124,7 @@ int main() {
 }
 ```
 
-**Output:**
+**Output** (x86-64 Linux; on Windows `alignof(max_align_t)` is 8, and the addresses differ on every run):
 
 ```text
 === Alignment verification ===

@@ -184,6 +184,6 @@ Here is why the reflection approach wins on every dimension that matters for lon
 
 ## Notes
 
-- C++26 reflection is not yet available in production compilers as of early 2026 - EDG and experimental Clang branches have partial support.
+- Compiler support: GCC 16 (released April 2026) implements C++26 reflection with `-std=c++26 -freflection`. Clang and MSVC support was still in progress in late 2026; the Bloomberg `clang-p2996` fork on Compiler Explorer is the usual way to try it with Clang.
 - Libraries like **glaze** and **Boost.Describe** provide similar functionality today using C++20 techniques.
 - Reflection-based serialization generates optimal code: the compiler unrolls the member loop at compile time.

@@ -106,7 +106,7 @@ This example doesn't produce fancy output - its value is in the comments, which 
 
 int main() {
     // === UNSTRUCTURED LOGGING ===
-    // Output:
+    // A typical unstructured log looks like this:
     // "2024-01-15 User alice failed login from 192.168.1.1 (attempt 3)"
     // "2024-01-15 User bob logged in from 10.0.0.1"
     // "2024-01-15 Connection to db.example.com:5432 timed out after 30s"

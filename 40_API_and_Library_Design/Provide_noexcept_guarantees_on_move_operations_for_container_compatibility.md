@@ -90,33 +90,74 @@ This is the correct approach for any generic container or wrapper: let the `noex
 
 ### Q1: How does std::move_if_noexcept work
 
-`std::move_if_noexcept` is how the standard library implements the "move only if safe" decision. The logic is straightforward - if the type can be moved without throwing, move it; if it might throw, copy it instead:
+`std::move_if_noexcept` is how the standard library implements the "move only if safe" decision. It does not move or copy anything itself: like `std::move`, it is a cast, and the only question is which reference type it returns:
 
 ```cpp
-// Simplified implementation:
+#include <type_traits>
+
+// The standard definition (namespace std):
 template<typename T>
-auto move_if_noexcept(T& x) noexcept {
-    if constexpr (std::is_nothrow_move_constructible_v<T>)
-        return std::move(x);  // Move - safe, no exceptions
-    else
-        return x;             // Copy - safe, strong guarantee
+constexpr std::conditional_t<
+    !std::is_nothrow_move_constructible_v<T> && std::is_copy_constructible_v<T>,
+    const T&,     // the move might throw and a copy is possible: copy
+    T&&>          // otherwise: move
+move_if_noexcept(T& x) noexcept {
+    return std::move(x);
 }
 ```
 
-`std::vector` calls something equivalent to this on each element during reallocation. The `noexcept` status of your type's move constructor is what flips that branch.
+Note the second condition. If the type *cannot* be copied, a throwing move is still used, because there is no alternative; such a type simply loses the strong exception guarantee. `std::vector` calls this on each element during reallocation, so the `noexcept` on your move constructor is what flips the choice from copy to move.
 
 ### Q2: Show the performance impact with a benchmark
 
-The performance gap comes entirely from the cost difference between moving and copying heap-allocated data:
+The gap comes from the cost difference between moving a `std::string` (copying three pointers) and copying it (allocating and copying its buffer). Like every benchmark, this one only means something with optimization on:
 
+<!-- compile: flags -O2 -->
 ```cpp
-// With noexcept move: vector reallocation is O(n) moves ~= O(n) pointer swaps
-// Without noexcept move: vector reallocation is O(n) copies ~= O(n) string copies
-// For std::string of 1KB: moves are ~100x faster than copies
-// For a vector growing to 10000 elements: total difference is ~10ms vs ~1s
+#include <chrono>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+// Same data, same code - only the noexcept on the move constructor differs
+struct Slow {
+    std::string payload;
+    explicit Slow(std::string s) : payload(std::move(s)) {}
+    Slow(const Slow&) = default;
+    Slow(Slow&& other) : payload(std::move(other.payload)) {}            // may throw
+};
+struct Fast {
+    std::string payload;
+    explicit Fast(std::string s) : payload(std::move(s)) {}
+    Fast(const Fast&) = default;
+    Fast(Fast&& other) noexcept : payload(std::move(other.payload)) {}   // promises not to
+};
+
+template <typename T>
+double fill_ms(int n) {
+    const std::string kilobyte(1024, 'x');
+    auto start = std::chrono::steady_clock::now();
+    std::vector<T> v;                      // no reserve(): every growth reallocates
+    for (int i = 0; i < n; ++i) v.emplace_back(kilobyte);
+    auto end = std::chrono::steady_clock::now();
+    return std::chrono::duration<double, std::milli>(end - start).count();
+}
+
+int main() {
+    constexpr int N = 100'000;
+    fill_ms<Fast>(N);                      // warm up the allocator
+    double slow = fill_ms<Slow>(N);
+    double fast = fill_ms<Fast>(N);
+    std::cout << "Slow (copies on growth): " << slow << " ms\n";
+    std::cout << "Fast (moves on growth):  " << fast << " ms\n";
+    std::cout << "ratio: " << slow / fast << "x\n";
+}
 ```
 
-For small types that fit in a few registers, the difference is negligible. For types with heap-allocated members (strings, vectors, unique_ptr-wrapped data), the gap can be enormous.
+Measured with 100,000 one-kilobyte strings at `-O2`: 454 ms vs 77 ms (5.9x) with clang 19 and the MSVC STL, and 382 ms vs 140 ms (2.7x) with GCC 11 and libstdc++. The ratio is far below the 100x that comparing a single move with a single copy would suggest, because the vector reallocates only about 17 times with libstdc++'s doubling, or about 30 with MSVC's 1.5x growth, and every element still has to be constructed once in either version. It is still a free speedup from one keyword, and it grows with the size of what each element owns.
+
+For small types that fit in a few registers, the difference is negligible. For types with heap-allocated members (strings, vectors, unique_ptr-wrapped data), it is real and easy to avoid.
 
 ### Q3: What about swap
 

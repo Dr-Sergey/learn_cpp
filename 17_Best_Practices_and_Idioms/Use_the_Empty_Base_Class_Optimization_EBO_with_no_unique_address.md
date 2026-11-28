@@ -180,7 +180,10 @@ int main() {
     std::unique_ptr<int, CustomDeleter> p4(new int(5), CustomDeleter{1});
     std::cout << "unique_ptr<int, CustomDeleter> size: " << sizeof(p4) << '\n';  // 16
 }
-// Expected output:
+// Expected output with GCC or Clang on Linux/macOS. On Windows, MSVC and
+// clang-cl ignore the standard [[no_unique_address]] (changing layout would
+// break their ABI) and print "empty + int: 8"; spell it
+// [[msvc::no_unique_address]] there to get 4.
 // both empty: 2
 // empty + int: 4
 // int + int: 8

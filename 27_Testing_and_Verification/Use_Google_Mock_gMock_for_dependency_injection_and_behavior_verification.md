@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on the **dependency injection pattern** with gMock - designing classes so mock objects can replace real dependencies, and verifying that the system interacts correctly with them. (See file #584 for MOCK_METHOD syntax, ON_CALL basics, and test double taxonomy.)
+This file focuses on the **dependency injection pattern** with gMock - designing classes so mock objects can replace real dependencies, and verifying that the system interacts correctly with them.
 
 The whole point of dependency injection in testable code is that your class should not decide which implementation of a dependency to use. It should receive the dependency from the outside. When it receives an interface rather than a concrete type, you can hand it a mock in tests and a real implementation in production - the class never knows the difference.
 

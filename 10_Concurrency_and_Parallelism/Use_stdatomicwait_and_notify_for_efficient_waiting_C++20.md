@@ -182,7 +182,7 @@ int main() {
         std::cout << "Total woken: " << woken.load() << "\n";
     }
 
-    // Output:
+    // Possible output (which waiter wakes, and in what order, varies by run):
     // === notify_one ===
     //   Waiter 2 woke up
     // Woken after notify_one: 1

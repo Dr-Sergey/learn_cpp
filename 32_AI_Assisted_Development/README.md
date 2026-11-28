@@ -2,7 +2,7 @@
 
 Best practices for leveraging LLMs and AI assistants in C++ development: prompt engineering, code generation, review, refactoring, testing, and architecture design with AI tools.
 
-**Topics:** 22
+**Topics:** 20
 
 ## Contents
 
@@ -10,12 +10,10 @@ Best practices for leveraging LLMs and AI assistants in C++ development: prompt 
 - [Apply AI tools to migrate C++ codebases between standards (C++14 to C++20)](Apply_AI_tools_to_migrate_C++_codebases_between_standards_C++14_to_C++20.md)
 - [Apply AI-assisted code review to catch subtle C++ bugs](Apply_AI-assisted_code_review_to_catch_subtle_C++_bugs.md)
 - [Apply AI-assisted debugging - explaining crash dumps and undefined behavior](Apply_AI-assisted_debugging_-_explaining_crash_dumps_and_undefined_behavior.md)
-- [Best practices for prompt engineering when working with C++ and LLMs](Best_practices_for_prompt_engineering_when_working_with_C++_and_LLMs.md)
 - [Design effective prompts for C++ code - context, constraints, and examples](Design_effective_prompts_for_C++_code_-_context_constraints_and_examples.md)
 - [Generate API documentation and usage examples with AI tools](Generate_API_documentation_and_usage_examples_with_AI_tools.md)
 - [Generate boilerplate code - serialization, operators, constructors with AI](Generate_boilerplate_code_-_serialization_operators_constructors_with_AI.md)
 - [Leverage AI for embedded C++ - register maps, HAL code, and drivers](Leverage_AI_for_embedded_C++_-_register_maps_HAL_code_and_drivers.md)
-- [Leverage AI for refactoring legacy C++ code to modern standards](Leverage_AI_for_refactoring_legacy_C++_code_to_modern_standards.md)
 - [Leverage AI to generate property-based tests and fuzzing harnesses](Leverage_AI_to_generate_property-based_tests_and_fuzzing_harnesses.md)
 - [Leverage LLMs for design pattern suggestions in C++ projects](Leverage_LLMs_for_design_pattern_suggestions_in_C++_projects.md)
 - [Use AI assistants for CMake and build system configuration](Use_AI_assistants_for_CMake_and_build_system_configuration.md)

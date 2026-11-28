@@ -138,7 +138,7 @@ int main() {
     // Logger<ConsoleOutput, FullTimestamp> != Logger<FileOutput, ShortTimestamp>
     static_assert(!std::is_same_v<decltype(prod_logger), decltype(simple_logger)>);
 }
-// Expected output (timestamps will vary):
+// Sample output (the timestamps are the current time):
 //   [2024-01-15 14:30:00] Application started
 //   [2024-01-15 14:30:00] Processing request #42
 //   Simple message without timestamp

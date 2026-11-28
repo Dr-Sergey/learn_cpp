@@ -237,10 +237,10 @@ int main() {
     logger->log("INFO: user logged in");  // filtered out (no "ERROR")
     logger->log("ERROR: timeout");        // passes filter
 }
-// Expected output (console):
+// Sample output (console; the timestamp is the current time):
 //   [CONSOLE] [2024-01-15 14:30] ERROR: disk full
 //   [CONSOLE] [2024-01-15 14:30] ERROR: timeout
-// app.log also contains the same two lines
+// (app.log also contains the same two lines)
 ```
 
 **Decorator chaining order matters:**

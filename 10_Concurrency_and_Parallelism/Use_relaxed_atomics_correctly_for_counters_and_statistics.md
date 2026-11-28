@@ -111,7 +111,7 @@ int main() {
     stats.print_stats();
     std::cout << "Time: " << ms << " ms\n";
     // Output:
-    // Page views: 8000000    (exact - fetch_add is atomic)
+    // Page views: 8000000    <- exact: fetch_add is atomic
     // API calls:  800000
     // Errors:     80000
     // Bytes sent: 2048000000

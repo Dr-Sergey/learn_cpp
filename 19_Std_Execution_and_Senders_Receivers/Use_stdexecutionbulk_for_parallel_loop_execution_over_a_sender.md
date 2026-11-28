@@ -1,7 +1,7 @@
 # Use std::execution::bulk for parallel loop execution over a sender
 
 **Category:** Std Execution and Senders Receivers  
-**Standard:** C++11  
+**Standard:** C++26  
 **Reference:** <https://en.cppreference.com/w/cpp/execution>  
 
 ---

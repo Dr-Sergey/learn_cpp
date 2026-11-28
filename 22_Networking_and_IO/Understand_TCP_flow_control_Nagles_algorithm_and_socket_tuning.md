@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-TCP flow control and socket tuning are the dials that determine whether your application uses the network efficiently or leaves performance on the table. This topic covers the three most impactful options: `TCP_NODELAY` for eliminating latency on request-response protocols, `SO_SNDBUF`/`SO_RCVBUF` for maximizing throughput on fat-pipe links, and `TCP_CORK` for batching writes into full-sized segments. These complement the Nagle + delayed ACK interaction covered in #554.
+TCP flow control and socket tuning are the dials that determine whether your application uses the network efficiently or leaves performance on the table. This topic covers the three most impactful options: `TCP_NODELAY` for eliminating latency on request-response protocols, `SO_SNDBUF`/`SO_RCVBUF` for maximizing throughput on fat-pipe links, and `TCP_CORK` for batching writes into full-sized segments.
 
 Here is a quick conceptual summary before diving into the code:
 
@@ -236,7 +236,6 @@ The golden rule here is: reach for `writev` when all your data is ready at once,
 
 ## Notes
 
-- Complementary to #554 (Nagle + delayed ACK 200ms spike).
 - TCP_NODELAY and TCP_CORK are mutually exclusive on Linux.
 - `SO_SNDBUF`/`SO_RCVBUF` should be set BEFORE `connect()`/`listen()` for best effect.
 - Linux auto-tuning (tcp_wmem/tcp_rmem) usually does a good job; only override for WAN.

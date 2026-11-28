@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on how `std::format`'s compile-time format string validation immunizes code against format string attacks, the vararg audit check in clang-tidy, and automated migration from `printf` to `std::format`/`std::print`. It complements #561 (attack demonstration and printf audit).
+This topic focuses on how `std::format`'s compile-time format string validation immunizes code against format string attacks, the vararg audit check in clang-tidy, and automated migration from `printf` to `std::format`/`std::print`.
 
 The key insight here is architectural: `printf` and `std::format` have fundamentally different designs, and the design of `std::format` makes an entire class of vulnerabilities structurally impossible.
 

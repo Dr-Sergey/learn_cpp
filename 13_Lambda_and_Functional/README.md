@@ -2,7 +2,7 @@
 
 Lambda expressions, captures, generic lambdas, std::function, and functional programming patterns in C++.
 
-**Topics:** 21
+**Topics:** 20
 
 ## Contents
 
@@ -19,7 +19,6 @@ Lambda expressions, captures, generic lambdas, std::function, and functional pro
 - [Use std::invoke for generic callable invocation](Use_stdinvoke_for_generic_callable_invocation.md)
 - [Use std::not_fn (C++17) to negate predicates](Use_stdnot_fn_C++17_to_negate_predicates.md)
 - [Use std::ranges::views::adjacent and adjacent_transform (C++23)](Use_stdrangesviewsadjacent_and_adjacent_transform_C++23.md)
-- [Use std::ranges::views::transform with a projection to avoid intermediate lambdas](Use_stdrangesviewstransform_with_a_projection_to_avoid_intermediate_lambdas.md)
 - [Write a memoization wrapper using templates and std::unordered_map](Write_a_memoization_wrapper_using_templates_and_stdunordered_map.md)
 - [Write a trampoline for mutual recursion between lambdas without std::function](Write_a_trampoline_for_mutual_recursion_between_lambdas_without_stdfunction.md)
 - [Write generic lambdas and understand their template mechanics (C++14)](Write_generic_lambdas_and_understand_their_template_mechanics_C++14.md)
@@ -32,9 +31,9 @@ Lambda expressions, captures, generic lambdas, std::function, and functional pro
 
 - Lambdas are syntactic sugar for unnamed function objects — the compiler generates a closure class
 - Capture by value [=] copies; capture by reference [&] aliases — beware dangling references
-- Generic lambdas (uto parameters) are template function objects since C++14
+- Generic lambdas (`auto` parameters) are template function objects since C++14
 - mutable lambdas can modify by-value captures — without it, operator() is const
-- std::function type-erases callables but has overhead — prefer templates or uto when possible
+- std::function type-erases callables but has overhead — prefer templates or `auto` when possible
 - Immediately-invoked lambda expressions (IILE) are useful for complex initialization of const variables
 - C++20 lambdas can be used in unevaluated contexts and have template parameter lists
 - std::invoke calls any callable uniformly — works with functions, lambdas, and member pointers
@@ -55,4 +54,4 @@ Lambda expressions, captures, generic lambdas, std::function, and functional pro
 - Borrowed ranges ensure iterators remain valid even after the range is destroyed
 - Projections in range algorithms eliminate the need for custom comparators in most cases
 - std::views::chunk and std::views::slide (C++23) enable windowed processing patterns
-- Custom views require implementing egin(), end(), and satisfying range concepts
+- Custom views require implementing `begin()`, `end()`, and satisfying range concepts

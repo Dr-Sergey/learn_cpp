@@ -105,7 +105,7 @@ int main() {
     // Run the DRF version many times to confirm the invariant.
     // (Each iteration starts two threads, so keep the count moderate.)
     int both_zero = 0;
-    constexpr int ITERS = 100'000;
+    constexpr int ITERS = 5'000;
 
     for (int i = 0; i < ITERS; ++i) {
         drf::x = 0;
@@ -124,7 +124,7 @@ int main() {
 
     std::cout << "DRF version: r1==0 && r2==0 occurred "
               << both_zero << " / " << ITERS << " times\n";
-    // Expected: 0 / 100000
+    // Expected: 0 / 5000
     return 0;
 }
 ```
@@ -214,7 +214,7 @@ void thread_b() {
 
 int main() {
     int both_zero = 0;
-    constexpr int ITERS = 100'000;
+    constexpr int ITERS = 5'000;
 
     for (int i = 0; i < ITERS; ++i) {
         x.store(0, std::memory_order_relaxed);

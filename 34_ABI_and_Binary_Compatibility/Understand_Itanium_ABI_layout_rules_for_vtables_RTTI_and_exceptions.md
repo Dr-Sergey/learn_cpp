@@ -184,7 +184,7 @@ int main() {
 
 ### Q3: Decode the LSDA (Language-Specific Data Area) for a function with multiple catch handlers and understand exception dispatch
 
-The LSDA is the data structure the runtime reads to figure out which catch handler - if any - matches a thrown exception. The reason this trips people up is that the type matching does not happen in simple top-to-bottom order in the source; it uses a pre-built action table that encodes the type filters in reverse order from how the type table is indexed. Phase 1 reads the LSDA to decide whether this stack frame can handle the exception; phase 2 actually runs the landing pad code. The comment block inside the code shows the conceptual layout the compiler generates for this exact function.
+The LSDA is the data structure the runtime reads to figure out which catch handler - if any - matches a thrown exception. The reason this trips people up is the encoding, not the semantics: the handlers are still tried in source order, top to bottom, and the first match wins, but the compiler encodes that order as a chain of action-table records whose type filters index the type table *backwards* from its end. Phase 1 reads the LSDA to decide whether this stack frame can handle the exception; phase 2 actually runs the landing pad code. The comment block inside the code shows the conceptual layout the compiler generates for this exact function.
 
 ```cpp
 #include <cstdio>
@@ -260,9 +260,9 @@ int main() {
 }
 ```
 
-Watch what happens: even though `TimeoutError` derives from `NetworkError`, the runtime correctly dispatches to the most-derived handler first, because the action table checks `TimeoutError` before `NetworkError`. If you ever see a base-class handler catching a derived exception unexpectedly, the issue is usually in the catch ordering in source, not in the LSDA itself.
+Watch what happens: `TimeoutError` derives from `NetworkError`, and it reaches the `TimeoutError` handler because that handler comes first in the source, so its record comes first in the action chain. The runtime does not look for the most-derived match; it takes the first one. Swap the two `catch` clauses and the `NetworkError` handler would catch timeouts too (GCC warns about that with `-Wexceptions`). If you ever see a base-class handler catching a derived exception unexpectedly, the issue is the catch ordering in source, not the LSDA.
 
-**Output:**
+**Output** (GCC or Clang on Linux; `what()` strings are implementation-defined, and MSVC prints `bad allocation` for `std::bad_alloc`):
 
 ```text
 Request type 1: Generic: std::bad_alloc

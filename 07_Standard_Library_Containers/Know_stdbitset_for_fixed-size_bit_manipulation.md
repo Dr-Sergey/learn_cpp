@@ -65,7 +65,7 @@ int main() {
 
     // Query
     std::cout << "a.count() = " << a.count() << "\n";   // Output: a.count() = 4
-    std::cout << "a.test(7) = " << a.test(7) << "\n";   // Output: a.test(7) = 1 (MSB)
+    std::cout << "a.test(7) = " << a.test(7) << "\n";   // Output: a.test(7) = 1   <- bit 7 is the MSB
     std::cout << "a.any()   = " << a.any() << "\n";     // Output: a.any()   = 1
 
     // Conversion

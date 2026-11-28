@@ -186,7 +186,7 @@ int main() {
 // Expected output:
 // Valid elements: 1 2 3 4 6 7 8 9 10
 // After erase: 1 2 3 4 6 7 8 9 10
-// Odd partition: (odd numbers in unspecified order)
+// Odd partition: 5 3 7 1 9   <- order within a partition is unspecified
 ```
 
 The structured bindings `auto [tail_begin, tail_end] = removed` are directly unpacking the `subrange`'s begin and end. This replaces the old erase-remove idiom `v.erase(std::remove(v.begin(), v.end(), 5), v.end())` with code that names each piece. Many ranges algorithms - `partition`, `remove`, `unique`, `equal_range` - return subranges for exactly this reason.

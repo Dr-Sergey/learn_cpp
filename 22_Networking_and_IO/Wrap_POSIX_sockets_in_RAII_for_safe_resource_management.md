@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on move-only semantics, socket options, and EINTR handling in RAII socket wrappers - complementing #726 (basic RAII + TCP client + leak prevention) and #638 (TCP server with unique_ptr).
+This topic focuses on move-only semantics, socket options, and EINTR handling in RAII socket wrappers.
 
 Move-only ownership is the right model for file descriptors because a descriptor is a unique kernel resource - there is no meaningful way to "copy" it. Deleting the copy operations enforces this in the type system, so the compiler will tell you immediately if you accidentally try to duplicate a socket. The EINTR retry pattern is a separate concern: the OS delivers a signal to your thread, the blocked syscall returns early with `EINTR`, and you need to retry the call because the I/O did not actually complete.
 
@@ -43,7 +43,7 @@ Here is a reference table for the most useful socket options you will set in pra
 
 ### Q1: Move-only RAII Socket class
 
-This design is slightly more sophisticated than the basic version in #726. It uses a private tag type to distinguish the "adopt existing fd" constructor from the "create new socket" constructor, which avoids the ambiguity of having two `int`-taking constructors.
+This design is slightly more sophisticated than a minimal wrapper. It uses a private tag type to distinguish the "adopt existing fd" constructor from the "create new socket" constructor, which avoids the ambiguity of having two `int`-taking constructors.
 
 <!-- compile: needs POSIX header `sys/socket.h` -->
 ```cpp
@@ -296,7 +296,6 @@ The reason `accept` needs explicit EINTR handling even with `SA_RESTART` is that
 
 ## Notes
 
-- Complementary to #726 (basic RAII + TCP client) and #638 (TCP server with unique_ptr).
 - Always handle EINTR in production code, especially on servers with signal handlers.
 - `SO_REUSEADDR` is essential for servers: without it, bind() fails for ~60s after restart (TIME_WAIT).
 - TCP_NODELAY is critical for interactive protocols (SSH, HTTP/2); harmful for bulk transfers.

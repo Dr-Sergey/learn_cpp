@@ -110,8 +110,8 @@ int main() {
 }
 // Expected output:
 // By name: Alice Bob Charlie Diana
-// By age:  Alice Diana Charlie Bob
-// By salary (desc): Diana Alice Charlie Bob
+// By age:  Alice(25) Diana(28) Charlie(30) Bob(35)
+// By salary (desc): Diana(91000) Alice(82000) Charlie(75000) Bob(68000)
 // Highest paid: Diana
 ```
 

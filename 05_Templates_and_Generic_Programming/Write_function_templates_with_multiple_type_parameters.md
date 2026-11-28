@@ -228,6 +228,7 @@ Explicit arguments give you two things: they resolve ambiguity when the compiler
 #include <iostream>
 #include <string>
 #include <type_traits>
+#include <typeinfo>
 
 template <typename T, typename U>
 void show_types(T a, U b) {
@@ -281,7 +282,7 @@ int main() {
 }
 ```
 
-**Expected output:**
+**Expected output** with GCC or Clang on Linux, which print mangled `typeid` names (`i` = int, `d` = double, `PKc` = const char\*, `c` = char). MSVC prints `int`, `double`, `char const * __ptr64` and `char` instead:
 
 ```text
 === Deduced ===

@@ -233,7 +233,7 @@ void naive_rotate(std::vector<int>& v, int k) {
 
 int main() {
     constexpr int N = 100'000;
-    constexpr int K = 30'000;
+    constexpr int K = 3'000;
 
     // === Benchmark naive O(n*K) ===
     std::vector<int> v1(N);
@@ -277,7 +277,7 @@ int main() {
 }
 ```
 
-The three-reverses insight is genuinely elegant: each reverse is O(n), you do three of them, and the constant factor is small enough that the total beats 30,000 single-element shifts by a large margin.
+The three-reverses insight is genuinely elegant: each reverse is O(n), you do three of them, and the constant factor is small enough that the total beats 3,000 single-element shifts by a large margin.
 
 ---
 

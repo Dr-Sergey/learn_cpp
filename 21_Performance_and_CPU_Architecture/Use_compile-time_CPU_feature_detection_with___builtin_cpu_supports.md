@@ -194,5 +194,5 @@ int main() {
 - Call `__builtin_cpu_init()` before first use of `__builtin_cpu_supports()` (GCC).
 - `target_clones` is the easiest approach - just annotate the function, compiler does the rest.
 - `ifunc` gives manual control over dispatch logic (useful for complex decisions).
-- For portable code: use Highway or `std::experimental::simd` which handle dispatch internally.
+- For portable code: use Highway, which handles runtime dispatch internally, or `std::simd` (C++26, `std::experimental::simd` in GCC today) for compile-time-width portability.
 - `-march=native` compiles for the build machine only (not portable).

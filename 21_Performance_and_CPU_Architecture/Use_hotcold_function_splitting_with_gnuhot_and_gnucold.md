@@ -211,7 +211,6 @@ The "use both together" recommendation is the practical takeaway. Explicit `[[gn
 
 ## Notes
 
-- `[[gnu::hot]]` + `[[gnu::cold]]` are complementary to #628 (splitting technique) and #546 (attribute basics).
 - Compile with `-ffunction-sections -Wl,--sort-section=name` for best section grouping.
 - `readelf -S <binary> | grep text` shows section layout.
 - GCC also supports `__attribute__((hot))` / `__attribute__((cold))` (older syntax).

@@ -181,7 +181,7 @@ int main() {
     // Node 1: dist=4  path: 0 -> 1
     // Node 2: dist=6  path: 0 -> 1 -> 2
     // Node 3: dist=2  path: 0 -> 3
-    // Node 4: dist=5  path: 0 -> 3 -> 4  (or 0->1->4)
+    // Node 4: dist=5  path: 0 -> 3 -> 4   <- 0 -> 1 -> 4 is equally short
     // Node 5: dist=9  path: 0 -> 1 -> 2 -> 5
 
     return 0;

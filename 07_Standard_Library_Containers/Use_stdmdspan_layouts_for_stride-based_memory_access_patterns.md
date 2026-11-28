@@ -122,7 +122,7 @@ int main() {
     // 1   2   3   4
     // 5   6   7   8
     // 9   10  11  12
-    // m[i, j] = data[i*4 + j]
+    // (m[i, j] = data[i*4 + j])
 
     // === Column-major view (layout_left) over SAME buffer ===
     std::mdspan<int, std::extents<size_t, 3, 4>, std::layout_left> col_major(data.data());
@@ -138,7 +138,7 @@ int main() {
     // 1   4   7   10
     // 2   5   8   11
     // 3   6   9   12
-    // m[i, j] = data[j*3 + i]
+    // (m[i, j] = data[j*3 + i])
 
     // === Verify element access ===
     std::cout << "\nElement (1,2):\n";
@@ -257,10 +257,10 @@ int main() {
         std::cout << "\n";
     }
     // Output:
-    // Block 0: 0 1 4 5     (top-left 2x2 block)
-    // Block 1: 2 3 6 7     (top-right 2x2 block)
-    // Block 2: 8 9 12 13   (bottom-left 2x2 block)
-    // Block 3: 10 11 14 15 (bottom-right 2x2 block)
+    // Block 0: 0 1 4 5      <- top-left 2x2 block
+    // Block 1: 2 3 6 7      <- top-right 2x2 block
+    // Block 2: 8 9 12 13    <- bottom-left 2x2 block
+    // Block 3: 10 11 14 15  <- bottom-right 2x2 block
 
     // === Cache benefit ===
     // When processing block (0,0), elements [0,1,4,5] are contiguous in memory

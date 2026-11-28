@@ -285,25 +285,21 @@ int main() {
     }
 
     /*
-    Expected results (8 cores):
-    ┌──────────────────┬──────────┬─────────────────────────┐
-    │ Method           │ Time     │ Reads/sec               │
-    ├──────────────────┼──────────┼─────────────────────────┤
-    │ shared_mutex     │ ~500 ms  │ ~16M/s (cache-line bounce)│
-    │ std::rcu         │ ~50 ms   │ ~160M/s (no contention)  │
-    └──────────────────┴──────────┴─────────────────────────┘
-
-    RCU is ~10x faster for read-dominated workloads because:
+    What to expect (not measured here: no standard library ships <rcu> yet).
+    The shared_mutex version stops scaling as readers are added, because
+    every lock_shared()/unlock_shared() is an atomic read-modify-write on the
+    same cache line, which bounces between all reading cores. The RCU read
+    side writes no shared memory at all, so its throughput grows with the
+    number of cores. The gap widens with more readers and shorter reads:
 
     1. No atomic read-modify-write on the read side
     2. No cache-line bouncing between cores
     3. Readers never wait for writers or other readers
-
     */
 }
 ```
 
-The ~10x throughput difference at 8 cores for a 99% read workload is the practical reason to reach for RCU. If your read-to-write ratio is more balanced (say, 80:20), a `shared_mutex` is simpler and the performance difference shrinks significantly.
+That difference in scaling for a 99% read workload is the practical reason to reach for RCU; measure it on your own core count, since it is small with two readers and large with thirty-two. If your read-to-write ratio is more balanced (say, 80:20), a `shared_mutex` is simpler and the performance difference shrinks significantly.
 
 ---
 

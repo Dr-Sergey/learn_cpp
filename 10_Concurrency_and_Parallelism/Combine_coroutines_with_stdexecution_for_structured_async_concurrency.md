@@ -370,7 +370,7 @@ void print_decision_matrix() {
     std::cout << "| Reusable async pipeline           | Senders          | "
               << "Zero-alloc composition |\n";
     std::cout << "| Fan-out / fan-in parallelism      | Senders          | "
-              << "when_all / when_any |\n";
+              << "when_all |\n";
     std::cout << "| Sequential async with branching   | Coroutines       | "
               << "Natural syntax |\n";
     std::cout << "| Retry loops with backoff          | Coroutines       | "

@@ -89,7 +89,7 @@ int main() {
     int result = fut.get(); // immediate - already ready
     std::cout << "Result: " << result << "\n";
 
-    // Output:
+    // Possible output (how many polls time out depends on scheduling):
     // Poll 1: TIMEOUT (still working...)
     // Poll 2: TIMEOUT (still working...)
     // Poll 3: TIMEOUT (still working...)

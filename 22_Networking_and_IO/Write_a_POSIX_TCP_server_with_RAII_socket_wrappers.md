@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on building a complete TCP echo server using `unique_ptr` with custom deleters for RAII - complementing #726 (basic RAII class + TCP client) and #549 (move-only + socket options + EINTR).
+This topic focuses on building a complete TCP echo server using `unique_ptr` with custom deleters for RAII.
 
 The `unique_ptr` with a custom deleter is an alternative to writing a full Socket class. It is lighter - you do not need to define a class at all - but slightly awkward because `unique_ptr<int, Closer>` stores a pointer to an int, which means a heap allocation for each descriptor. For a server socket or a handful of client sockets that is fine. For a server managing thousands of connections you would prefer a dedicated class. Both approaches are worth knowing.
 
@@ -245,8 +245,7 @@ The `close` note at the end is genuinely tricky. On Linux, if `close` returns `E
 
 ## Notes
 
-- Complementary to #726 (RAII Socket class + TCP client) and #549 (move-only + socket options).
-- `unique_ptr<int, Closer>` is a valid RAII pattern but slightly awkward (heap-allocates int). A dedicated Socket class (see #726, #549) is cleaner.
+- `unique_ptr<int, Closer>` is a valid RAII pattern but slightly awkward (heap-allocates int). A dedicated move-only Socket class is cleaner.
 - SO_REUSEADDR is mandatory for server sockets that restart frequently.
-- For concurrent clients: fork(), threads, or epoll (see #639, #555).
+- For concurrent clients: fork(), threads, or an epoll event loop.
 - close() on Linux: do NOT retry on EINTR (the fd is already released).

@@ -272,19 +272,19 @@ public:
 
     // Thread-safe read via atomic pointer swap
     std::shared_ptr<const Config> get() const {
-        return std::atomic_load(&config_);
+        return config_.load();
     }
 
 private:
     void reload() {
         auto new_config = std::make_shared<Config>();
         new_config->load_file(path_);
-        std::atomic_store(&config_, new_config);
+        config_.store(std::move(new_config));
         std::cout << "Config reloaded: " << path_ << "\n";
     }
 
     std::string path_;
-    std::shared_ptr<Config> config_;
+    std::atomic<std::shared_ptr<const Config>> config_;   // C++20
     FileWatcher watcher_;
 };
 
@@ -294,7 +294,7 @@ private:
 // int port = cfg->get_int("server.port");
 ```
 
-The `std::atomic_load` and `std::atomic_store` with `shared_ptr` is the key thread-safety mechanism here. Any thread that calls `get()` gets a `shared_ptr` snapshot - the config object it points to will not be destroyed while that snapshot is alive, even if `reload()` runs concurrently and replaces the pointer. This is a standard lock-free config swap pattern.
+`std::atomic<std::shared_ptr<const Config>>` (C++20) is the key thread-safety mechanism here. Any thread that calls `get()` gets a `shared_ptr` snapshot - the config object it points to will not be destroyed while that snapshot is alive, even if `reload()` runs concurrently and replaces the pointer. This is the standard config swap pattern. It is thread-safe but usually not lock-free: the MSVC STL reports `is_lock_free() == false`, and libstdc++ also guards the pointer with an internal lock. That is fine for configuration, which is read often but swapped rarely. Before C++20 the same pattern used the free functions `std::atomic_load(&ptr)` and `std::atomic_store(&ptr, p)` on a plain `shared_ptr`; they are deprecated in C++20 and removed in C++26.
 
 ---
 
@@ -304,6 +304,6 @@ The `std::atomic_load` and `std::atomic_store` with `shared_ptr` is the key thre
 - On Linux, you can `dlopen` the same path after rebuilding and the kernel loads the new file automatically.
 - On Windows, the OS locks `.dll` files that are loaded, so you must copy the DLL to a temporary path before loading it.
 - **File watching** is the simplest form of hot-reload and covers config files, Lua scripts, and shader files with very low risk.
-- `std::atomic_store` and `std::atomic_load` with `shared_ptr` enable lock-free config swaps between the file-watcher thread and reader threads.
+- `std::atomic<std::shared_ptr<T>>` makes config swaps between the file-watcher thread and reader threads safe without a mutex in your code (the implementation may still lock internally).
 - For game development, hot-reload can save hours of iteration time per day - changing game logic without restarting a level is a significant productivity improvement.
 - Production servers can use config hot-reload to adjust log levels, feature flags, and rate limits without any service downtime.

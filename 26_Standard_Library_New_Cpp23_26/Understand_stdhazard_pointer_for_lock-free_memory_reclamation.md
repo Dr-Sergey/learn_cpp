@@ -40,6 +40,33 @@ The reason step 2 (verify) exists is subtle but critical. There is a window betw
 | `obj->retire()` | Schedule deferred reclamation of `obj` |
 | `std::hazard_pointer_obj_base<T>` | CRTP base; adds `retire()` to your node |
 
+### The Reclamation Problem
+
+Without a reclamation scheme, one thread can free a node while another is still reading it:
+
+```text
+Thread A: pop() → reads node X → gets node X's data
+Thread B: pop() → removes node X → deletes node X
+Thread A: accesses node X → USE-AFTER-FREE! 💥
+
+Timeline:
+  Thread A:  read X ──────── use X.data
+  Thread B:       remove X ── delete X
+                              ↑
+                        crash/corruption
+```
+
+### Hazard Pointers vs RCU
+
+| Feature | Hazard Pointers | RCU (Read-Copy-Update) |
+| --- | --- | --- |
+| Read overhead | Set/clear per-pointer protection | Enter/exit read-side critical section |
+| Write overhead | Scan all hazard pointers before reclaim | Wait for grace period |
+| Memory bound | O(threads × pointers_per_thread) | Unbounded during grace period |
+| Latency | Deterministic reclamation | Batched/deferred |
+| Best for | Few shared pointers, frequent updates | Read-mostly data structures |
+| Origin | Maged Michael (2004) | Linux kernel (2002) |
+
 ---
 
 ## Self-Assessment
@@ -279,8 +306,8 @@ The reason hazard pointers give bounded memory usage is that the number of defer
 
 ## Notes
 
-- `std::hazard_pointer` is expected in C++26; currently available in Folly (`folly::hazard_pointer`) and libcds.
+- `std::hazard_pointer` is in C++26 (P2530, voted in November 2023, header `<hazard_pointer>`, feature macro `__cpp_lib_hazard_pointer`). Until your standard library ships it, Folly's `folly::hazard_pointer`, the implementation the proposal was based on, and libcds provide the same technique.
 - Each thread typically needs 1-2 hazard pointer slots per concurrent operation.
-- Hazard pointers were patent-encumbered (IBM patent expired approximately 2024); the standard sidesteps historical concerns.
+- Hazard pointers were once covered by an IBM patent, which has since expired, so the technique is free to implement.
 - Combine with `std::atomic<std::shared_ptr<T>>` for simpler cases where performance is less critical.
-- The standard also proposes `std::rcu` (Read-Copy-Update) as a complementary mechanism for read-heavy workloads.
+- C++26 also adds `std::rcu` (Read-Copy-Update, `<rcu>`, P2545) as a complementary mechanism for read-heavy workloads.

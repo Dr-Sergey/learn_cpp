@@ -166,7 +166,7 @@ int main() {
             unbounded.push(i); // never blocks
     });
     std::thread slow_consumer([&] {
-        for (int i = 0; i < 1000; ++i) {
+        for (int i = 0; i < 100; ++i) {
             unbounded.pop();
             std::this_thread::sleep_for(std::chrono::microseconds(10));
         }
@@ -174,10 +174,13 @@ int main() {
 
     fast_producer.join();
     std::cout << "Unbounded queue size: " << unbounded.size() << "\n";
-    // Output: ~99000 - almost everything buffered in memory!
+    // Prints a number close to 100000: almost everything is buffered in memory.
     // In production: OOM killer would eventually terminate the process
 
-    slow_consumer.detach(); // let it drain (simplified for demo)
+    // Join, never detach: a detached consumer would keep using `unbounded`
+    // after main returns and destroys it (undefined behavior; it crashed
+    // the program now and then on a loaded machine).
+    slow_consumer.join();
 
     // --- Bounded (backpressure): memory stays constant ---
     // Using the BoundedQueue from Q1 with capacity 100:

@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on wrapping liburing in C++ RAII and understanding the SQ/CQ ring buffer model - complementing #640 (basic setup + polling) and #728 (batch submission + SQPOLL).
+This topic focuses on wrapping liburing in C++ RAII and understanding the SQ/CQ ring buffer model.
 
 The key insight behind io_uring is that traditional system calls like `read()` and `write()` each require a full round-trip into the kernel - your thread stops, the CPU switches to kernel mode, the kernel does the work, and then control returns to you. For a server handling tens of thousands of I/O operations per second, those context switches add up fast. io_uring eliminates most of them by giving user space and the kernel a shared chunk of memory they both read and write directly.
 
@@ -239,7 +239,6 @@ The io_uring path goes from syscall count scaling linearly with active connectio
 
 ## Notes
 
-- Complementary to #640 (basic io_uring) and #728 (batch + SQPOLL).
 - liburing header: `#include <liburing.h>`, link with `-luring`.
 - Registered buffers (`io_uring_register_buffers`) avoid per-I/O get_user_pages.
 - Registered files (`io_uring_register_files`) avoid per-I/O fget/fput.

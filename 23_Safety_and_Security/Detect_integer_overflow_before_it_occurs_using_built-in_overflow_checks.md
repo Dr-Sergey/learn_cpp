@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on building safe arithmetic wrappers using overflow builtins - complementing #733 (compile-time detection, UBSan, compiler UB exploitation).
+This topic focuses on building safe arithmetic wrappers using overflow builtins.
 
 The overflow builtins are one of the most practical tools in the C++ safety toolkit. The reason they are so appealing is the cost: you get genuine overflow detection for a single extra CPU instruction. The processor's overflow flag is set by the ALU on every arithmetic operation anyway - the builtin just reads it. Here is the mental model for what `__builtin_add_overflow` actually does:
 
@@ -34,7 +34,7 @@ The builtins work for any integer type, and the type of the output pointer deter
 | `__builtin_sub_overflow(a, b, &r)` | Subtraction | GCC 5+, Clang 3.8+ |
 | `__builtin_mul_overflow(a, b, &r)` | Multiplication | GCC 5+, Clang 3.8+ |
 | `_addcarry_u64` (MSVC) | Addition + carry | MSVC (intrinsic) |
-| `std::add_overflow` (C++26) | Addition | C++26 standard |
+| `ckd_add(&r, a, b)` | Addition (also `ckd_sub`, `ckd_mul`) | C++26 / C23 `<stdckdint.h>` |
 
 ---
 
@@ -238,7 +238,6 @@ Strategy 5 in the output - the pre-condition math approach - works for simple ca
 
 ## Notes
 
-- Complementary to #733 (UBSan, constexpr detection, compiler exploitation examples).
 - MSVC doesn't have `__builtin_*_overflow`. Use `_addcarry_u64` or SafeInt library.
 - Microsoft's SafeInt library: `safeint.h` in Windows SDK.
 - Rust equivalent: `.checked_add()`, `.wrapping_add()`, `.saturating_add()` - explicit choice.

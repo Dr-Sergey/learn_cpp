@@ -203,17 +203,20 @@ int main() {
     //   perf stat -e branches,branch-misses ./unsorted
     //   perf stat -e branches,branch-misses ./sorted
     //
-    // Expected output:
+    // Measured wall-clock times (x86-64 desktop, -O2, whole program; both
+    // print Sum: 95709993700):
+    //   g++ 11, Linux (WSL2):   unsorted 3.8 s   sorted 0.9 s
+    //   clang 19, Windows:      unsorted 4.0 s   sorted 1.6 s
+    // The sorted time includes sorting 10 million ints, so the loop itself
+    // speeds up even more than these totals suggest.
     //
-    // UNSORTED:
-    //   1,000,000,000  branches
-    //     250,000,000  branch-misses   # 25.00%   <-- BAD!
-    //   Time: ~8.5 sec
-    //
-    // SORTED:
-    //   1,000,000,000  branches
-    //         100,000  branch-misses   # 0.01%    <-- GOOD!
-    //   Time: ~2.1 sec
+    // What perf stat shows: the loop executes 1,000,000,000 data-dependent
+    // `x >= 128` branches (plus the loop branches). Unsorted, each one is a
+    // coin flip, so the predictor misses about half of them. Sorted, the
+    // outcome changes once per pass over the data, so it almost never misses.
+    // (The volatile sum keeps the branch. Make sum a plain long long and both
+    // GCC 11 and clang 19 at -O2 compile the `if` to branch-free code: the
+    // unsorted run then takes 0.8-1.0 s, no slower than the sorted one.)
     //
     // Key perf stat counters for branch analysis:
     //   perf stat -e branches,branch-misses,\

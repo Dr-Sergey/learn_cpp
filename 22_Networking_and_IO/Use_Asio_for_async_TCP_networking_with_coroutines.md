@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-To write correct and efficient Asio programs, you need to understand two things well: how the `io_context` event loop actually works, and how to implement timeouts using `steady_timer`. This topic focuses on those mechanics, complementing #643 (client + error handling) and #729 (server + thread pool).
+To write correct and efficient Asio programs, you need to understand two things well: how the `io_context` event loop actually works, and how to implement timeouts using `steady_timer`. This topic focuses on those mechanics.
 
 The `io_context` is the heart of everything. Without it, no async work gets done at all. Here is what the loop is doing internally at each iteration:
 
@@ -246,7 +246,6 @@ The key insight in the timeout pattern is that closing the socket is what causes
 
 ## Notes
 
-- Complementary to #643 (client + error handling) and #729 (server + thread pool).
 - `io_context::run()` must be called to actually execute any async work.
 - `make_work_guard(io)` prevents run() from returning when all work is done (use for servers).
 - Timeout pattern: start timer + async op; whichever completes first cancels the other.

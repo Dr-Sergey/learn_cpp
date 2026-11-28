@@ -308,5 +308,4 @@ int main() {
 - **No null terminator:** Neither function reads or writes `'\0'`. The range is always `[first, last)`.
 - **Buffer sizing:** For integers, `std::numeric_limits<T>::digits10 + 2` chars suffice. For doubles, 24 chars is safe for most cases; 64 is conservative.
 - **`chars_format`:** For floating-point: `scientific`, `fixed`, `hex`, `general` (default = shortest round-trip).
-- **Use case overlap with item #364:** This topic focuses on allocation-free aspects and performance comparison; item #364 focuses on locale-independence.
 - Compile with `-std=c++17 -Wall -Wextra`.

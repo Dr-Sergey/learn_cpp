@@ -22,6 +22,20 @@ The checks are organized into named categories, which makes it easy to enable on
 | `performance-*` | Performance improvements | `unnecessary-copy-initialization`, `move-const-arg` |
 | `cppcoreguidelines-*` | C++ Core Guidelines | `avoid-goto`, `owning-memory` |
 
+### Tool Comparison
+
+The two tools are genuinely complementary - they use different internal representations and catch different categories of problems. Running both together is better than either alone.
+
+| Feature | clang-tidy | cppcheck | clang static analyzer |
+| --- | --- | --- | --- |
+| **Based on** | Clang AST | Own parser | Clang CFG |
+| **Checks** | 400+ (style, bugs, modernize, performance) | 100+ (bugs, undefined behavior) | Deep path-sensitive analysis |
+| **Auto-fix** | Yes (`--fix`) | No | No |
+| **Speed** | Moderate (needs compile_commands.json) | Fast (standalone) | Slow (symbolic execution) |
+| **False positives** | Low-moderate | Low | Very low |
+| **C++ standard** | Full C++23 via Clang | Good C++20 support | Full via Clang |
+| **Configuration** | `.clang-tidy` file | `cppcheck` flags/suppressions | `scan-build` wrapper |
+
 ---
 
 ## Self-Assessment

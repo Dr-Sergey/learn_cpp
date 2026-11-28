@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-The **singleton pattern** ensures only one instance of a class ever exists. In single-threaded code that is trivial to implement. In multithreaded code, it requires care: if ten threads all call `getInstance()` simultaneously before the instance exists, you need to guarantee that exactly one of them creates it, the others wait, and all of them get the same object. C++11 provides two clean solutions for this: `std::call_once` and function-local statics (Meyer's Singleton). Both are correct and both are safe.
+The **singleton pattern** ensures only one instance of a class ever exists. In single-threaded code that is trivial to implement. In multithreaded code, it requires care: if ten threads all call `getInstance()` simultaneously before the instance exists, you need to guarantee that exactly one of them creates it, the others wait, and all of them get the same object. C++11 provides two clean solutions for this: `std::call_once` and function-local statics (Meyers' Singleton). Both are correct and both are safe.
 
 Before C++11, people tried to solve this with "double-checked locking," which turned out to be broken in subtle ways. Understanding why it was broken helps explain why the C++11 solutions work.
 
@@ -57,6 +57,105 @@ int main() {
 ```
 
 No matter how many threads call `getInstance()` at the same time, "Database initialized" prints exactly once.
+
+### Advanced call_once Patterns
+
+The two patterns below address situations where Meyers' Singleton is not quite enough. The first shows how to pass runtime arguments to a singleton constructor - the key detail is that the first caller's arguments win. The second shows that `call_once` has automatic retry-on-exception semantics built in:
+
+```cpp
+#include <mutex>
+#include <memory>
+#include <string>
+#include <iostream>
+#include <thread>
+#include <vector>
+#include <stdexcept>
+
+// === Pattern 1: Parameterized singleton initialization ===
+// (First caller's arguments "win" - subsequent calls use the same instance)
+
+class ConfigManager {
+    std::string config_path_;
+    int verbosity_;
+
+    ConfigManager(std::string path, int verbosity)
+        : config_path_(std::move(path)), verbosity_(verbosity)
+    {
+        std::cout << "ConfigManager(" << config_path_ << ", " << verbosity_ << ")\n";
+    }
+
+public:
+    static ConfigManager& getInstance(const std::string& path = "", int verbosity = 0) {
+        static std::once_flag flag;
+        static std::unique_ptr<ConfigManager> instance;
+
+        std::call_once(flag, [&] {
+            instance.reset(new ConfigManager(path, verbosity));
+        });
+
+        return *instance;
+    }
+
+    void print() const {
+        std::cout << "Config: " << config_path_ << " (v=" << verbosity_ << ")\n";
+    }
+};
+
+// === Pattern 2: Exception recovery with call_once ===
+class NetworkClient {
+    static std::once_flag flag_;
+    static std::unique_ptr<NetworkClient> instance_;
+    static int attempt_;
+
+    NetworkClient(int attempt) {
+        if (attempt < 3) throw std::runtime_error("Connection failed");
+        std::cout << "Connected on attempt " << attempt << "\n";
+    }
+
+public:
+    static NetworkClient& getInstance() {
+        std::call_once(flag_, [] {
+            // If this throws, the flag is NOT set - next caller retries!
+            instance_.reset(new NetworkClient(attempt_++));
+        });
+        return *instance_;
+    }
+};
+std::once_flag NetworkClient::flag_;
+std::unique_ptr<NetworkClient> NetworkClient::instance_;
+int NetworkClient::attempt_ = 1;
+
+int main() {
+    // Parameterized init - first caller sets the config
+    auto& config = ConfigManager::getInstance("/etc/app.conf", 3);
+    config.print();
+    // Output: ConfigManager(/etc/app.conf, 3)
+    //         Config: /etc/app.conf (v=3)
+
+    // Second call - same instance, arguments ignored
+    auto& config2 = ConfigManager::getInstance("other.conf", 0);
+    config2.print();
+    // The first call's arguments persisted:
+    // Output: Config: /etc/app.conf (v=3)
+
+    // Exception recovery
+    for (int i = 0; i < 5; ++i) {
+        try {
+            auto& client = NetworkClient::getInstance();
+            (void)client;
+            break;
+        } catch (const std::runtime_error& e) {
+            std::cout << "Attempt failed: " << e.what() << "\n";
+        }
+    }
+    // Output:
+    // Attempt failed: Connection failed
+    // Attempt failed: Connection failed
+    // Connected on attempt 3
+}
+```
+
+The exception recovery behavior is particularly useful: if your initialization code can fail transiently (a network connection, a file that has not appeared yet), `call_once` gives you automatic retry without any extra state tracking.
 
 ---
 
@@ -186,7 +285,7 @@ int main() {
     // The C++11 CORRECT alternatives:
 
     // Option 1: std::call_once (explicit, clear)
-    // Option 2: Meyer's Singleton (simplest):
+    // Option 2: Meyers' Singleton (simplest):
     struct GoodSingleton {
         static GoodSingleton& getInstance() {
             static GoodSingleton instance; // thread-safe since C++11!
@@ -200,7 +299,7 @@ int main() {
 
     auto& s = GoodSingleton::getInstance();
     (void)s;
-    std::cout << "Use Meyer's Singleton or std::call_once\n";
+    std::cout << "Use Meyers' Singleton or std::call_once\n";
 }
 ```
 
@@ -237,7 +336,7 @@ public:
 std::once_flag CallOnceSingleton::flag_;
 CallOnceSingleton* CallOnceSingleton::instance_ = nullptr;
 
-// === Approach 2: Meyer's Singleton (function-local static) ===
+// === Approach 2: Meyers' Singleton (function-local static) ===
 class MeyersSingleton {
     MeyersSingleton() = default;
 public:
@@ -273,7 +372,7 @@ int main() {
 
     // COMPARISON:
     // +----------------+------------------+--------------------+
-    // |                | std::call_once   | Meyer's Singleton  |
+    // |                | std::call_once   | Meyers' Singleton  |
     // +----------------+------------------+--------------------+
     // | Lines of code  | More (flag+ptr)  | 1 line             |
     // | Thread safety  | Yes              | Yes (C++11)        |
@@ -285,7 +384,7 @@ int main() {
     // +----------------+------------------+--------------------+
 
     // RECOMMENDATION:
-    // Use Meyer's Singleton (function-local static) by default.
+    // Use Meyers' Singleton (function-local static) by default.
     // Use call_once when:
     //   - Initialization arguments come from runtime (not hardcoded)
     //   - You need to initialize non-local resources (global arrays, etc.)
@@ -293,7 +392,7 @@ int main() {
 }
 ```
 
-Both approaches compile to an atomic load plus branch on the fast path. The difference is negligible in practice. Prefer Meyer's Singleton for simplicity - it is literally one line. Use `call_once` when you need runtime arguments or non-local initialization.
+Both approaches compile to an atomic load plus branch on the fast path. The difference is negligible in practice. Prefer Meyers' Singleton for simplicity - it is literally one line. Use `call_once` when you need runtime arguments or non-local initialization.
 
 ---
 
@@ -301,6 +400,6 @@ Both approaches compile to an atomic load plus branch on the fast path. The diff
 
 - Exception behavior: If the callable passed to `call_once` throws, the flag remains unset. The next thread calling `call_once` will retry - giving you automatic retry semantics for transient failures without any extra machinery.
 - `once_flag` is not copyable or movable. It must be a static or global variable.
-- Destruction order: Meyer's Singleton is destroyed in reverse construction order during program exit via `atexit`. `call_once` with `new` has no automatic destruction - this is intentional for singletons that must outlive `main`.
+- Destruction order: Meyers' Singleton is destroyed in reverse construction order during program exit via `atexit`. `call_once` with `new` has no automatic destruction - this is intentional for singletons that must outlive `main`.
 - Performance: Both paths compile to an atomic load plus branch on the fast path. The difference is negligible.
 - Compile with `-std=c++11 -pthread`.

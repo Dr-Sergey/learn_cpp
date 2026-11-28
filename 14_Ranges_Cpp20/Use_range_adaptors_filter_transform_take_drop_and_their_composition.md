@@ -129,7 +129,7 @@ int main() {
 // Before iteration: filter=0 transform=0
 // 4 16
 // After iteration: filter=6 transform=2
-//
+
 // (Why 6 and not 4? After handing out the second element, take still
 // advances the underlying iterator once, and the filter scans on - past 5
 // to 6 - before take notices that its count has run out. Lazy does not

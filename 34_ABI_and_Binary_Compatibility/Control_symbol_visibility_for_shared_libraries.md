@@ -21,20 +21,17 @@ Here is a summary of the four visibility levels available on GCC/Clang and what 
 | `internal`      | `visibility("internal")`        | Like hidden + cannot be called even via pointer from outside (rare) |
 | `protected`     | `visibility("protected")`       | Exported but cannot be preempted by another DSO |
 
-To make the practical impact concrete, here is what the symbol count and load performance typically look like once you apply `-fvisibility=hidden` and annotate your public API:
+To make the practical impact concrete, here is a measurement. A generated library with 2,000 internal helper functions and 20 public API functions (marked `__attribute__((visibility("default")))`) was built with `g++ 11 -O2 -fPIC -shared`, once as is and once with `-fvisibility=hidden -fvisibility-inlines-hidden`:
 
-```cpp
-// Typical symbol counts for a large library:
-//
-//   Default visibility (all exported):    ~12,000 symbols
-//   With -fvisibility=hidden + macros:    ~800 symbols
-//
-//   Load time improvement:  ~40% faster
-//   Library size reduction: ~15-20%
-//   Fewer ODR violation risks across DSOs
+```text
+                          default visibility   -fvisibility=hidden
+exported symbols (nm -D)        2,022                    20
+.dynsym + .dynstr             79,000 bytes            2,760 bytes
+dynamic relocations               121                    19
+file size                     745,376 bytes          535,880 bytes  (-28%)
 ```
 
-Those numbers are not just aesthetics. Fewer exported symbols mean the dynamic linker has less work to do at startup, and it means fewer opportunities for **symbol interposition** - a subtle bug where a user accidentally defines a function with the same name as an internal library function, causing the linker to redirect calls. With hidden visibility, internal symbols cannot be interposed.
+The file shrinks by more than the symbol tables alone. Once the helpers cannot be interposed by another library, the compiler may inline them into their callers and drop the out-of-line copies, and calls between them no longer go through the PLT. Those numbers are not just aesthetics. Fewer exported symbols mean the dynamic linker has less work to do at startup, and it means fewer opportunities for **symbol interposition** - a subtle bug where a user accidentally defines a function with the same name as an internal library function, causing the linker to redirect calls. With hidden visibility, internal symbols cannot be interposed.
 
 ---
 

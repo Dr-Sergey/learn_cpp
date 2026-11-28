@@ -183,7 +183,7 @@ int main() {
 // Expected output:
 // Result: 25
 // (inner returns 10, middle returns 20, outer returns 25)
-// Stack never grew beyond 1 active coroutine frame
+// (the stack never grew beyond 1 active coroutine frame)
 ```
 
 The whole chain - three coroutines deep - completes with a constant stack depth. `sync_get()` does a single `resume()`, and from there the symmetric-transfer machinery takes over.

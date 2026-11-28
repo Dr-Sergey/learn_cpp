@@ -172,7 +172,7 @@ int main() {
 
 **Answer:**
 
-The reason this is so dangerous is a combination of two weaknesses: the seed space is tiny (attackers can enumerate all possibilities in under a millisecond), and mt19937 is entirely deterministic - find the seed and you know every past and future output:
+The reason this is so dangerous is a combination of two weaknesses: the seed space is tiny (an hour's worth of possible seeds takes about 5 ms to try on one core), and mt19937 is entirely deterministic - find the seed and you know every past and future output:
 
 ```cpp
 #include <random>
@@ -195,7 +195,7 @@ int main() {
     // 1. LOW ENTROPY: time(NULL) has ~30 bits of entropy
     //    - Attacker knows the approximate time (+/-1 hour at most)
     //    - That's only 3600 possible seeds
-    //    - A modern CPU can test ALL of them in < 1 millisecond
+    //    - Trying all of them took 5 ms on one core (clang -O2, measured)
     //
     // 2. PREDICTABLE: mt19937 is deterministic given the seed
     //    - Same seed -> same sequence, always
@@ -205,7 +205,7 @@ int main() {
     //    - Seeding with one 32-bit value initializes the full state
     //      via a deterministic expansion function
     //    - Only 2^32 possible initial states (out of 2^19968)
-    //    - Attacker can enumerate ALL 2^32 possibilities in hours
+    //    - At ~1.3 us per seed, ALL 2^32 take about 1.5 hours on one core
 
     // Attack demonstration
 
@@ -238,7 +238,7 @@ int main() {
     //   - High-volume: use OS CSPRNG (BCryptGenRandom, getrandom())
     //   - If you must use mt19937 for non-crypto: seed it properly (Q3)
 
-    // Output:
+    // Sample output (the seed is the current time, so every number changes):
     // time(NULL) seed: 1705312845
     // First output: 2947381056
     // Attacker found seed: 1705312845
@@ -340,7 +340,7 @@ int main() {
     std::uniform_real_distribution<double> uniform(0.0, 1.0);
     std::cout << "Random double: " << uniform(gen) << "\n";
 
-    // Output (different each run):
+    // Sample output (random: every run differs):
     // Bad seed (single rd()): 1234567890
     // Well-seeded mt19937:
     //   3847291056

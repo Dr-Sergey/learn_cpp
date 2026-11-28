@@ -2,7 +2,7 @@
 
 Writing portable C++ across operating systems and compilers: platform abstraction layers, endianness handling, filesystem differences, Unicode, SIMD portability, feature detection, and compiler extension management.
 
-**Topics:** 14
+**Topics:** 16
 
 ## Contents
 
@@ -12,9 +12,11 @@ Writing portable C++ across operating systems and compilers: platform abstractio
 - [Detect and Adapt to Library Availability Differences](Detect_and_adapt_to_library_availability_differences.md)
 - [Handle DLL and SO loading differences: LoadLibrary vs dlopen](Handle_DLL_and_SO_loading_differences_LoadLibrary_vs_dlopen.md)
 - [Handle Endianness Detection and Byte Swapping Portably](Handle_endianness_detection_and_byte_swapping_portably.md)
+- [Handle POSIX signals safely with async-signal-safe code](Handle_POSIX_signals_safely_with_async-signal-safe_code.md)
 - [Handle Unicode and Text Encoding Across Platforms](Handle_Unicode_and_text_encoding_across_platforms.md)
 - [Handle wchar_t size differences between Windows and Linux](Handle_wchar_t_size_differences_between_Windows_and_Linux.md)
 - [Manage Filesystem Path Differences Across Windows and POSIX](Manage_filesystem_path_differences_across_Windows_and_POSIX.md)
+- [Spawn child processes portably and capture their output](Spawn_child_processes_portably_and_capture_their_output.md)
 - [Understand Threading Model Differences and std::thread Portability](Understand_threading_model_differences_and_stdthread_portability.md)
 - [Use CMake toolchain files and presets for multi-platform builds](Use_CMake_toolchain_files_and_presets_for_multi-platform_builds.md)
 - [Use Compiler-Specific Extensions Safely with Abstraction Macros](Use_compiler-specific_extensions_safely_with_abstraction_macros.md)

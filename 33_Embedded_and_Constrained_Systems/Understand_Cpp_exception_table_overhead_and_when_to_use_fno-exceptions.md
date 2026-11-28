@@ -51,23 +51,23 @@ arm-none-eabi-size with_exc.elf no_exc.elf
 arm-none-eabi-objdump -h with_exc.elf | grep -E "exidx|extab|eh_frame"
 ```
 
-Typical results on a medium-sized project (~50 KB code):
+As a small, measured example: two functions that own an object with a destructor, compiled by clang 19 with `--target=thumbv7m-none-eabi -O2`:
 
-| Build | .text | .ARM.exidx | .ARM.extab | Total flash |
-| --- | --- | --- | --- | --- |
-| With exceptions | 48 KB | 8 KB | 3 KB | 62 KB |
-| Without exceptions | 45 KB | 0 | 0 | 48 KB |
+| Build | .text | .ARM.extab | .ARM.exidx |
+| --- | --- | --- | --- |
+| `-fexceptions` | 94 bytes | 48 bytes | 16 bytes |
+| `-fno-exceptions` | 74 bytes | 0 | 16 bytes |
 
-That is a **23% reduction** from disabling exceptions. On a device with 64 KB of flash, that difference can determine whether your firmware fits at all.
+Two things happen. The landing pads that run destructors during unwinding disappear from `.text` (here a fifth of the code), and the extended unwind tables in `.ARM.extab` go away. The index `.ARM.exidx` stayed: clang still emits one 8-byte entry per function, marked `EXIDX_CANTUNWIND`, even with `-fno-unwind-tables`. The proportions in a real firmware image depend on how many functions own objects with destructors, so measure your own build as shown above. Savings of 10-25% of flash are commonly reported, and on a device with 64 KB of flash that can decide whether the image fits.
 
 ### What `-fno-exceptions` Does
 
-When you pass this flag, four things change:
+When you pass this flag, three things change, and one thing people expect to change does not:
 
 1. **Disables `throw` and `try`/`catch`** - using them is a compile error.
-2. **Removes unwind tables** - no `.ARM.exidx` / `.eh_frame` sections.
+2. **Removes landing pads and most unwind data** - the cleanup code for unwinding and the `.ARM.extab` / `.eh_frame` tables. An index of `EXIDX_CANTUNWIND` entries may remain in `.ARM.exidx`, depending on the toolchain.
 3. **Changes `std::terminate` behavior** - throwing (e.g., from `std::optional::value()`) calls `std::abort()` directly.
-4. **Enables `operator new` to return null** - unless you link `--specs=nosys.specs` or use your own `operator new`.
+4. **Does not change `operator new`.** The library's `operator new` still throws `std::bad_alloc` when allocation fails, and with no handler anywhere that ends in `std::terminate()`. If you need allocation failure as a value you can test, use `new (std::nothrow) T` or provide your own `operator new`.
 
 ### What Breaks Without Exceptions
 

@@ -172,7 +172,7 @@ int main() {
     // Bitwise: meaningful - set bit 3
     flags = flags | std::byte{0b0000'1000};
     std::cout << "after set: " << std::to_integer<int>(flags) << "\n";
-    // Output: after set: 173  (0b1010'1101)
+    // Output: after set: 173   <- 0b1010'1101
 
     // These correctly do NOT compile:
     // flags + std::byte{1};       // Error
@@ -260,7 +260,7 @@ int main() {
     std::span<std::byte> writable = std::as_writable_bytes(data_span);
     writable[0] = std::byte{0xFF};  // modify first byte of data[0]
     std::cout << "data[0] after byte edit: " << data[0] << "\n";
-    // Output: data[0] after byte edit: 255 (on little-endian)
+    // Output: data[0] after byte edit: 255   <- on a little-endian machine
 }
 ```
 

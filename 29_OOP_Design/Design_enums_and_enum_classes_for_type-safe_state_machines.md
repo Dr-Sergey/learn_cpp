@@ -237,7 +237,9 @@ void check_access(Permission perms) {
 int main() {
     auto user_perms = Permission::Read | Permission::Write;
     check_access(user_perms);
-    // Output: Can read\nCan write
+    // Output:
+    //   Can read
+    //   Can write
 
     // This does NOT compile (type-safe!):
     // int x = user_perms;         // ERROR: no implicit conversion

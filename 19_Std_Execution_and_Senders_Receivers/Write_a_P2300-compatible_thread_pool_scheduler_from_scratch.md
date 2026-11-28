@@ -1,7 +1,7 @@
 # Write a P2300-compatible thread pool scheduler from scratch
 
 **Category:** Std Execution and Senders Receivers  
-**Standard:** C++11  
+**Standard:** C++26  
 **Reference:** <https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2300r7.html>  
 
 ---

@@ -46,7 +46,7 @@ The thread safety row is often overlooked: a `constexpr` table requires no locki
 
 ### Q1: Generate a compile-time sine table as `constexpr std::array<double, 360>`
 
-`std::sin` is not `constexpr`, so you can't call it during constant evaluation. The workaround is to implement a compile-time approximation using Taylor series. This is a good exercise in `constexpr` math - the Taylor series converges quickly enough for 15 terms to give floating-point accuracy across the full range.
+Up to C++23, `std::sin` is not `constexpr`, so you can't call it during constant evaluation. (C++26 makes most of `<cmath>` `constexpr`, including `sin` and `cos`, via P1383; check `__cpp_lib_constexpr_cmath >= 202306L`, since library support is still arriving.) The workaround is to implement a compile-time approximation using Taylor series. This is a good exercise in `constexpr` math - the Taylor series converges quickly enough for 15 terms to give floating-point accuracy across the full range.
 
 ```cpp
 #include <iostream>
@@ -140,10 +140,10 @@ sin(300°) =  -0.866025
 sin(330°) =  -0.500000
 
 === Accuracy vs std::sin ===
-Max error: 1.110223e-016
+Max error: 6.245005e-16
 ```
 
-That max error is essentially machine epsilon, so the Taylor series approximation is indistinguishable from the runtime `std::sin`.
+The largest error is less than three times machine epsilon (2.2e-16), a few units in the last place, so for table purposes the Taylor series approximation is indistinguishable from the runtime `std::sin` (glibc and the Windows UCRT gave the same maximum here).
 
 ### Q2: Verify entries with `static_assert` at compile time
 

@@ -74,7 +74,7 @@ int main() {
 
 **Answer:**
 
-The example below makes the priority rule tangible. Notice that `d{}` (empty braces) also calls the `initializer_list` constructor - with an empty list. That's the correct behavior, but it can be surprising if you expected the default constructor to run:
+The example below makes the priority rule tangible. Notice that `d{}` (empty braces) also calls the `initializer_list` constructor - with an empty list - but only because `Container` has no default constructor. Empty braces are the one exception to the priority rule: if the class has a default constructor, `T{}` value-initializes and calls it, never the `initializer_list` constructor. That is why `std::vector<int> v{};` is simply an empty vector built by the default constructor:
 
 ```cpp
 #include <initializer_list>
@@ -113,7 +113,7 @@ int main() {
     // Output: init_list ctor: { 5 10 } (2 elements)
 
     std::cout << "d{}:\n";
-    Container d{};            // Default? No — empty init_list!
+    Container d{};            // No default ctor here, so: empty init_list
     // Output: init_list ctor: { } (0 elements)
 
     // To force the (int, int) constructor with braces, you'd need to
@@ -122,7 +122,7 @@ int main() {
 ```
 
 **Why init_list takes priority:**
-The C++ standard (§12.6.2) specifies that if a class has an `initializer_list` constructor and the initializer is a braced-init-list, the `initializer_list` overload is **always considered first** before any other constructors. Only if `initializer_list` conversion fails does the compiler fall back to other constructors.
+The C++ standard ([over.match.list]) specifies that if a class has an `initializer_list` constructor and the initializer is a braced-init-list, the `initializer_list` overload is **always considered first** before any other constructors (the one exception: empty braces with a default constructor available mean value-initialization). Only if `initializer_list` conversion fails does the compiler fall back to other constructors.
 
 This is a deliberate design: `std::vector<int> v{10, 20}` creates a 2-element vector `{10, 20}`, not a 10-element vector filled with `20`.
 
@@ -175,7 +175,7 @@ int main() {
     // Output shows:
     //   ctor: a
     //   ctor: b
-    //   COPY: a   (copied from init_list, NOT moved!)
+    //   COPY: a   <- copied from the init_list, NOT moved
     //   COPY: b
 
     std::cout << "\nSize: " << v.size() << "\n";

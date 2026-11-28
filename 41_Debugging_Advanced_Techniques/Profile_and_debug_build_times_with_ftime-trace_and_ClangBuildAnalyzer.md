@@ -47,18 +47,52 @@ ClangBuildAnalyzer --stop build/ capture.bin
 
 # Analyze:
 ClangBuildAnalyzer --analyze capture.bin
-
-# Output shows:
-# Top 10 slowest headers to parse:
-#   236ms  /usr/include/c++/12/iostream
-#   189ms  /usr/include/c++/12/vector
-#
-# Top 10 slowest template instantiations:
-#   450ms  std::vector<std::string>::push_back
-#   380ms  std::map<std::string, std::vector<int>>::insert
 ```
 
-When you see `std::vector<std::string>::push_back` taking 450ms summed across all files, that's a signal that many translation units are independently instantiating the same template. That's exactly what `extern template` is designed to fix.
+The report lists the most expensive headers, template instantiations and functions, each summed over every translation unit that paid for them, with the number of files involved. A template that appears with a large total and a large file count is being instantiated independently in many translation units, which is exactly what `extern template` (or moving the code out of the header) fixes.
+
+For a single file, the trace is plain JSON, so a few lines of Python give the same kind of ranking. Header parsing is recorded as begin/end event pairs, and instantiations as complete events with a duration:
+
+```python
+"""Summarize a clang -ftime-trace JSON file: slowest headers and template instantiations."""
+import collections
+import json
+import sys
+
+events = json.load(open(sys.argv[1]))["traceEvents"]
+totals = collections.defaultdict(collections.Counter)
+open_sources = {}                       # header parsing is recorded as begin/end pairs
+for e in events:
+    name, phase = e.get("name"), e.get("ph")
+    if name == "Source" and phase == "b":
+        open_sources[e["id"]] = (e["ts"], e["args"]["detail"])
+    elif name == "Source" and phase == "e" and e["id"] in open_sources:
+        start, header = open_sources.pop(e["id"])
+        totals["Source"][header] += (e["ts"] - start) / 1000     # microseconds -> ms
+    elif phase == "X" and name in ("InstantiateClass", "InstantiateFunction"):
+        totals[name][e["args"]["detail"]] += e["dur"] / 1000
+
+for kind, label in [("Source", "headers (including what they include)"),
+                    ("InstantiateFunction", "function template instantiations")]:
+    print(f"Top 3 slowest {label}:")
+    for name, ms in totals[kind].most_common(3):
+        print(f"  {ms:7.1f} ms  {name[-60:]}")
+```
+
+Run on one translation unit that includes `<iostream>`, `<map>`, `<regex>`, `<string>` and `<vector>` and calls `std::regex_match` (clang 19 with the MSVC STL, `-std=c++20 -c -ftime-trace`):
+
+```text
+Top 3 slowest headers (including what they include):
+    935.7 ms  io\2022\Community\VC\Tools\MSVC\14.44.35207\include\iostream
+    927.2 ms  dio\2022\Community\VC\Tools\MSVC\14.44.35207\include\istream
+    921.9 ms  mmunity\VC\Tools\MSVC\14.44.35207\include\__msvc_ostream.hpp
+Top 3 slowest function template instantiations:
+     57.2 ms  std::regex_match<char, std::regex_traits<char>>
+     53.2 ms  const char *>>, char, std::regex_traits<char>, const char *>
+     49.5 ms  har *>::_Match<std::allocator<std::sub_match<const char *>>>
+```
+
+The header times are inclusive: `<iostream>` was included first, so its 936 ms contains `<istream>`, `<ostream>` and most of the library's common internals. The whole compile took 1.7 s, of which 1.5 s was the frontend, and one call to `std::regex_match` cost about 50 ms per instantiation. In a large code base, the same `<regex>` instantiations in fifty files are 50 x 50 ms of repeated work, which is the pattern ClangBuildAnalyzer's totals make visible.
 
 ### CMake Integration
 

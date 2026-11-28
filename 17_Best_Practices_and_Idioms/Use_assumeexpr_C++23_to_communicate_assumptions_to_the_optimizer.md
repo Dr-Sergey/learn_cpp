@@ -39,6 +39,7 @@ The most direct way to understand what `[[assume]]` buys you is to look at the a
 
 ```cpp
 #include <cstddef>
+#include <cstdint>
 #include <iostream>
 
 // Without assume: compiler must handle n == 0 case
@@ -65,7 +66,8 @@ void multiply(float* data, int n) {
     [[assume(reinterpret_cast<uintptr_t>(data) % 32 == 0)]];  // 32-byte aligned
     for (int i = 0; i < n; ++i)
         data[i] *= 2.0f;
-    // Compiler generates fully unrolled AVX code, no scalar cleanup
+    // clang 19 -O2: a single SSE loop, 8 floats per iteration with aligned
+    // loads (movaps), no n == 0 check and no scalar cleanup loop
 }
 
 int main() {
@@ -74,10 +76,10 @@ int main() {
 }
 // Expected output:
 // Sum: 15
-//
-// Assembly comparison (godbolt.org with -O2 -std=c++23):
-// without assume: includes "test edi, edi; jle .return_zero"
-// with assume:    no zero-check, jumps straight to loop
+
+// Assembly comparison (clang 19, -O2 -std=c++23, x86-64):
+// without assume: starts with test n, n / jle (skip the loop when n <= 0)
+// with assume:    no zero-check, goes straight to the loop
 ```
 
 Notice that the runtime output is identical - the difference only shows up in the generated assembly. Paste both versions into Compiler Explorer with `-O2 -std=c++23` and compare the instruction counts.

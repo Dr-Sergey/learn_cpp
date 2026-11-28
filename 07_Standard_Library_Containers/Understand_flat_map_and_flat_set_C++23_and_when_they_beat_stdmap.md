@@ -117,6 +117,7 @@ The `keys()` and `values()` accessors are unique to `flat_map` - they give you d
 
 This example simulates a `flat_map` with a sorted vector so you can benchmark the difference in pre-C++23 environments. The important thing to watch is the lookup time, not the build time:
 
+<!-- compile: flags -O2 -->
 ```cpp
 #include <iostream>
 #include <map>
@@ -201,33 +202,33 @@ int main() {
         auto dur = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
         std::cout << "flat_map (vec)  " << LOOKUPS << " lookups: " << dur.count() << " us\n";
     }
-    // Expected: flat_map 2-5x faster for N=10,000
 
     std::cout << "\nWhy flat_map wins:\n";
     std::cout << "  std::map: each node is a separate allocation.\n";
-    std::cout << "    Binary search traverses nodes scattered in memory.\n";
-    std::cout << "    Each comparison = pointer dereference = potential cache miss.\n";
+    std::cout << "    The search walks nodes scattered in memory.\n";
+    std::cout << "    Each step = dependent pointer load = potential cache miss.\n";
     std::cout << "  flat_map: keys stored contiguously in a sorted vector.\n";
-    std::cout << "    Binary search accesses sequential memory locations.\n";
-    std::cout << "    CPU prefetcher can predict access patterns.\n";
-    std::cout << "    Fewer cache misses per lookup.\n";
+    std::cout << "    The next probe's address is computed, not loaded.\n";
+    std::cout << "    The first probes hit the same few cache lines every time.\n";
+    std::cout << "    Fewer cache misses per lookup, and no 40-byte nodes.\n";
 
     return 0;
 }
 ```
 
-At N=10,000, you should see `flat_map` win by a factor of 2-5x. The gap narrows as N grows and the dataset stops fitting in L1/L2 cache.
+Built with `-O2`, `flat_map` wins at N=10,000 by about 2x on a typical desktop (Q2 measures this across sizes). Unoptimized builds are not worth timing: at `-O0` the two are within 10% of each other, because the iterator and comparator calls that `-O2` inlines away dominate both.
 
 **Explanation:**
 
-- **`std::map`:** Implemented as a red-black tree. Each node is a separate heap allocation at a random memory address. During `find()`, each comparison requires following a pointer to a child node -> potential L1/L2 cache miss.
-- **`flat_map`:** Keys are stored in a sorted `std::vector`. Binary search accesses elements at `data[mid]`, `data[mid/2]`, etc. - all within the same contiguous array. The CPU prefetcher can predict and preload these locations.
-- For `N < 100K`, the cache advantage of contiguous storage typically outweighs the O(n) insertion cost, making flat_map 2-5x faster for lookups.
+- **`std::map`:** Implemented as a red-black tree. Each node is a separate heap allocation at a random memory address. During `find()`, each step must load a child pointer before it knows where to go next, so cache misses serialize.
+- **`flat_map`:** Keys are stored in a sorted `std::vector`. Binary search jumps around (`data[mid]`, then a quarter, then an eighth...), so it is *not* a prefetcher-friendly pattern. It still wins: the next address is computed rather than loaded, the first few probes land on the same cache lines on every lookup and stay hot, and the elements are much smaller than tree nodes.
+- The cost is on the write side: an insert into the middle shifts the elements after it, O(n). That is why flat_map suits data that is built once, or in bulk, and then queried many times.
 
 ### Q2: Show the performance crossover point between flat_map and std::map for lookup-heavy workloads
 
-The crossover is the key design question: at what N does `std::map` catch up? The answer depends on key size, value size, and how often you insert vs. look up. This benchmark sweeps across multiple sizes to give you a feel for the curve:
+The crossover is the key design question: at what N does `std::map` catch up? The answer depends on key size, value size, and how often you insert vs. look up. This benchmark sweeps across multiple sizes to give you a feel for the curve. Benchmarks only mean something with optimization on, so this one is built with `-O2`:
 
+<!-- compile: flags -O2 -->
 ```cpp
 #include <iostream>
 #include <map>
@@ -272,36 +273,27 @@ void benchmark_size(int N) {
     // time - O(N^2) work that takes minutes at the larger sizes below.
     for (int k = 0; k < N; ++k) fm.sorted_insert(k, k);
 
-    constexpr int REPS = 10;
-    int lookups = std::max(100'000, N * 10);
+    constexpr int LOOKUPS = 1'000'000;
     std::uniform_int_distribution<int> dist(0, N - 1);
-    std::vector<int> lk(lookups);
+    std::vector<int> lk(LOOKUPS);
     for (auto& k : lk) k = dist(rng);
 
-    // Benchmark map
-    auto t_map = [&] {
-        auto start = std::chrono::high_resolution_clock::now();
-        for (int r = 0; r < REPS; ++r)
-            for (int k : lk) m.find(k);
-        auto end = std::chrono::high_resolution_clock::now();
-        return std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
-    }();
+    // Count the hits and print them: a lookup whose result is never used is
+    // dead code, and at -O2 the compiler deletes the whole loop.
+    long hits = 0;
+    auto time_ns = [&](auto&& find) {
+        auto start = std::chrono::steady_clock::now();
+        for (int k : lk) hits += find(k);
+        auto end = std::chrono::steady_clock::now();
+        return std::chrono::duration<double, std::nano>(end - start).count() / LOOKUPS;
+    };
+    double t_map  = time_ns([&](int k) { return m.find(k) != m.end(); });
+    double t_flat = time_ns([&](int k) { return fm.find(k); });
 
-    // Benchmark flat_map
-    auto t_flat = [&] {
-        auto start = std::chrono::high_resolution_clock::now();
-        for (int r = 0; r < REPS; ++r)
-            for (int k : lk) fm.find(k);
-        auto end = std::chrono::high_resolution_clock::now();
-        return std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
-    }();
-
-    double ratio = static_cast<double>(t_map) / t_flat;
-    std::cout << "N=" << N
-              << "\tmap: " << t_map << " us"
-              << "\tflat: " << t_flat << " us"
-              << "\tratio: " << ratio << "x"
-              << (ratio > 1.0 ? " (flat wins)" : " (map wins)") << "\n";
+    std::cout << "N=" << N << "\tmap: " << t_map << " ns\tflat: " << t_flat << " ns\t"
+              << (t_flat < t_map ? "flat" : "map") << " wins by "
+              << std::max(t_map, t_flat) / std::min(t_map, t_flat) << "x"
+              << "\t(hits: " << hits << ")\n";
 }
 
 int main() {
@@ -309,13 +301,6 @@ int main() {
     for (int n : {100, 500, 1000, 5000, 10'000, 50'000, 100'000, 500'000}) {
         benchmark_size(n);
     }
-    // Expected pattern:
-    // N=100:    flat wins by 5-10x
-    // N=1000:   flat wins by 3-5x
-    // N=10000:  flat wins by 2-3x
-    // N=100000: flat wins by 1.5-2x
-    // N=500000: roughly equal or map starts winning
-    // (exact crossover depends on key/value size and hardware)
 
     std::cout << "\nCrossover factors:\n";
     std::cout << "  - Key size: larger keys shift crossover to smaller N\n";
@@ -327,15 +312,22 @@ int main() {
 }
 ```
 
-On modern desktop hardware you'll typically see the crossover for lookup-only workloads somewhere around N=500K. If you mix in frequent inserts, the crossover drops dramatically - sometimes as low as N=1K-10K.
+Sample output (clang 19 `-O2`, x86-64 desktop; timings vary by machine):
 
-**How it works:**
+```text
+N=100       map: 16.4 ns   flat: 9.9 ns    flat wins by 1.7x
+N=1000      map: 29.0 ns   flat: 11.4 ns   flat wins by 2.5x
+N=10000     map: 48.4 ns   flat: 23.4 ns   flat wins by 2.1x
+N=100000    map: 110.0 ns  flat: 36.0 ns   flat wins by 3.1x
+N=500000    map: 280.3 ns  flat: 68.5 ns   flat wins by 4.1x
+```
 
-- For **small N** (< 1K), flat_map dominates: the entire sorted array fits in L1/L2 cache.
-- For **medium N** (1K-100K), flat_map still wins: binary search on contiguous data beats tree pointer chasing.
-- For **large N** (> 100K-500K), the advantage narrows. At some point, the O(n) insertion cost of flat_map makes it impractical if insertions are frequent.
-- The **crossover point for lookups alone** is typically around 500K-1M elements on modern hardware.
-- The **crossover for insert-heavy workloads** is much lower (around 1K-10K).
+For lookups alone there is **no crossover**: the sorted array wins at every size, and its lead *grows* with N. Both containers do O(log N) comparisons, but they pay very differently for them:
+
+- For **small N**, both fit in cache, and flat_map wins by having no pointer loads and better branch behaviour.
+- For **large N**, every `std::map` step is a dependent load from a node somewhere on the heap, so each level of the tree can be a cache miss. The binary search's first few probes hit the same few cache lines on every lookup, so they stay hot, and only the last few levels miss.
+
+The crossover that matters in practice comes from **insertions**. A random insert into a flat_map shifts half the array, O(N), against O(log N) for the tree. With a mix of lookups and inserts, `std::map` starts winning once N is large enough and inserts are frequent enough that the shifting dominates, often in the low thousands of elements for insert-heavy workloads. Measure with your own mix. The usual flat_map pattern is "build once (or in bulk), then query many times".
 
 ### Q3: Explain the invalidation rules for flat_map iterators after insertions
 

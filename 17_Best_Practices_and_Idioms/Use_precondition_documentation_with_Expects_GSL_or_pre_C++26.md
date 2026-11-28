@@ -166,23 +166,26 @@ int factorial(int n)
 // The contract attributes are:
 // pre(expr)      - precondition (caller's responsibility)
 // post(r: expr)  - postcondition (r is the return value)
-// assert(expr)   - assertion (mid-function check)
+// contract_assert(expr) - assertion statement inside a function body
 ```
 
-The reason this is better than the macro approach is that the compiler understands the contracts natively. It can use them as optimizer hints (like `[[assume]]`), pass them to static analysis tools, and handle violations through a customizable handler rather than a hard-coded `abort()`.
+The reason this is better than the macro approach is that the compiler understands the contracts natively. It shows them as part of the function's interface, passes them to static analysis tools, and handles violations through a customizable handler rather than a hard-coded `abort()`. It does not treat them as optimizer assumptions: an ignored contract has no effect on code generation, so switching checks off can never introduce undefined behaviour.
 
-**Three contract levels:**
+**Four evaluation semantics:**
 
-| Level | Enforcement | Use case |
+| Semantic | Enforcement | Use case |
 | --- | --- | --- |
-| `default` | Check in debug | Normal preconditions |
-| `audit` | Check only with extra flag | Expensive checks |
-| `axiom` | Never checked | Documentation only |
+| `ignore` | Not checked | Release builds where every cycle counts |
+| `observe` | Checked; violation is reported, execution continues | Rolling contracts out on existing code |
+| `enforce` | Checked; violation is reported, then the program terminates | Development, CI, safety-critical builds |
+| `quick_enforce` | Checked; terminates immediately, no handler call | Hardened production builds |
+
+The `default`/`audit`/`axiom` levels you may see in older material came from the earlier C++20 contracts design (P0542), which was removed before C++20 shipped. They are not part of C++26.
 
 **Benefits over `assert`/`Expects`:**
 
 1. Standardized syntax (not a macro).
-2. Compiler can use contracts as optimizer hints.
+2. One build option switches every check between `ignore`, `observe` and `enforce`, with no source changes.
 3. Contract violation handler is customizable without modifying the function.
 4. Static analysis tools can reason about contracts across call boundaries.
 

@@ -190,7 +190,7 @@ int main() {
 //   New: min=1 max=9
 //   Sum: 35
 //   Partition point at index: 3
-//   Second partition: 5 9 8 7  (or similar, order depends on partition)
+//   Second partition: 8 9 5 7   <- order within a partition is unspecified
 ```
 
 The `for_each` case is especially useful: the old version returned only the functor, so if you wanted to know the final iterator position you had to track it separately. The new `{in, fun}` return gives you both with zero extra work.

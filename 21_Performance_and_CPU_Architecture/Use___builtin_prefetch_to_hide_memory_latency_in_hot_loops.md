@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on practical prefetch patterns in hot loops - complementing #542 (basics + excessive prefetch) and #624 (C++26 std::prefetch + locality levels).
+This topic focuses on practical prefetch patterns in hot loops.
 
 The basic hot-loop prefetch pattern is straightforward: in each iteration, issue a prefetch for the address you will need D iterations from now. By the time the loop reaches that iteration, the data has already been fetched from DRAM into cache.
 
@@ -270,7 +270,6 @@ The 5-15% difference between temporal and non-temporal depends on the ratio of y
 
 ## Notes
 
-- Complementary to #542 (basics/excessive prefetch) and #624 (C++26 std::prefetch).
 - Optimal prefetch distance D = memory_latency / iteration_time (typically 8-32).
 - Diminishing returns: CPU has limited prefetch queue (~10-16 entries).
 - For indirect access `a[b[i]]`: prefetch `a[b[i+D]]` not `b[i+D]` (b[] is sequential, a[] is random).

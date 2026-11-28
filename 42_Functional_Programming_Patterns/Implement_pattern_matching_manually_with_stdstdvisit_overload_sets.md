@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-C++ lacks native pattern matching (coming in C++26 with `inspect`), but `std::visit` with the overloaded pattern provides exhaustive, type-safe matching on variants. The technique requires a small helper, but once you have it, visiting a variant feels remarkably close to the pattern matching you'd write in Rust or Haskell - and it's just as safe.
+C++ lacks native pattern matching (it was proposed for C++26 but not adopted, and work continues for a later standard), but `std::visit` with the overloaded pattern provides exhaustive, type-safe matching on variants. The technique requires a small helper, but once you have it, visiting a variant feels remarkably close to the pattern matching you'd write in Rust or Haskell - and it's just as safe.
 
 ### The Overloaded Pattern
 
@@ -58,7 +58,7 @@ Operand add(const Operand& a, const Operand& b) {
 }
 ```
 
-With two variants each having two alternatives, you need four handlers (two times two). For three variants you'd need eight, and so on. This can get unwieldy for large variant sets, which is part of what motivates the C++26 `inspect` proposal.
+With two variants each having two alternatives, you need four handlers (two times two). For three variants you'd need eight, and so on. This can get unwieldy for large variant sets, which is part of what motivates the native pattern matching proposals.
 
 ### AST Interpreter Example
 
@@ -116,12 +116,12 @@ std::visit(overloaded{
 // Use sparingly — it defeats exhaustiveness checking
 ```
 
-### Q3: What will C++26 pattern matching look like
+### Q3: What would native pattern matching look like
 
-C++26's proposed `inspect` expression provides native syntax for the same thing, removing the need for the `overloaded` helper and making the intent much clearer:
+Native pattern matching is not part of C++26. P2688 (a `match` expression) was the leading proposal but missed the C++26 deadline, and the syntax is still changing. The earlier `inspect` proposal (P1371) shows the idea, removing the need for the `overloaded` helper and making the intent much clearer:
 
 ```cpp
-// Proposed syntax (P2688):
+// Illustrative syntax from the earlier P1371 proposal - not valid C++:
 inspect (value) {
     i as int           => std::cout << "int: " << i;
     d as double        => std::cout << "double: " << d;
@@ -132,7 +132,7 @@ inspect (value) {
 // inspect is an expression — can return values
 ```
 
-The main advantages over `std::visit` are: no helper struct needed, structural patterns like `[x, y]`, guard conditions with `if`, and a wildcard `_` that's much more readable than `auto&&`.
+Whatever final syntax lands, the advantages over `std::visit` are the same: no helper struct needed, structural patterns like `[x, y]`, guard conditions with `if`, and a wildcard `_` that's much more readable than `auto&&`.
 
 ---
 

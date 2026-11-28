@@ -86,7 +86,7 @@ void fixed_increment() {
     for (auto& t : threads) t.join();
     std::cout << "Fixed counter: " << counter
               << " (expected " << 4 * N << ")\n";
-    // Output: Fixed counter: 400000 (expected 400000) — CORRECT
+    // Output: Fixed counter: 400000 (expected 400000)   <- correct
 }
 
 int main() {

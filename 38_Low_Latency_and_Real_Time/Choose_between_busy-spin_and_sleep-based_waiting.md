@@ -12,22 +12,22 @@ When a thread waits for an event - a message arrival, a flag change, or a condit
 
 The reason the trade-off is so stark is physics. A sleeping thread has handed control to the kernel. To wake it up, the kernel has to notice the event, find the thread in its wait queue, mark it runnable, and schedule it onto a CPU. That sequence takes time - time you can't shorten no matter how fast your hardware is. A spinning thread, by contrast, notices the event in the very next loop iteration because it never stopped looking.
 
-The **PAUSE** instruction (x86 `_mm_pause()`) is critical for spin loops. Without it, the CPU's speculative execution pipeline fills with useless iterations, wasting power and starving sibling hyperthreads. PAUSE inserts a short delay (~5ns on Skylake, ~140ns on pre-Skylake) and signals the CPU that this is a spin loop. On ARM, `__yield()` serves a similar purpose.
+The **PAUSE** instruction (x86 `_mm_pause()`) is critical for spin loops. Without it, the CPU's speculative execution pipeline fills with useless iterations, wasting power and starving sibling hyperthreads. PAUSE inserts a short delay and tells the CPU that this is a spin loop, so it does not mis-speculate a memory-order violation when the flag changes. The delay varies a lot between generations: about 10 cycles before Skylake, and up to about 140 cycles from Skylake on, which is why a spin count tuned on one machine can be wrong on another. On ARM, the `YIELD` hint (`__yield()`) plays a similar role, although some runtimes use `ISB` instead because `YIELD` does almost nothing on many cores.
 
 **Hybrid spinning** combines the best of both: spin for a short duration (typically 1-100µs), then fall back to OS sleep. This captures the common case (event arrives quickly) with low latency while avoiding burning a core during prolonged waits. C++20 `std::atomic::wait/notify` implements a platform-optimized hybrid - spinning briefly, then using futex/WaitOnAddress.
 
 | Strategy | Wake Latency | CPU Usage | Best For |
 | --- | --- | --- | --- |
 | Busy-spin (tight loop) | < 100 ns | 100% of core | Ultra-low latency, dedicated core |
-| Busy-spin + PAUSE | < 200 ns | ~80% of core | Spin on shared core |
+| Busy-spin + PAUSE | < 200 ns | 100% of core (less power, frees the SMT sibling) | Spin on shared core |
 | Hybrid (spin then sleep) | 200 ns - 5 µs | Low average | General low-latency |
 | `std::atomic::wait` | 500 ns - 5 µs | Minimal | Portable, system-optimized |
 | `condition_variable::wait` | 5-15 µs | Minimal | Non-critical latency |
 | `std::this_thread::sleep_for` | 1-15 ms (!) | Minimal | Background tasks only |
 
-Here's how CPU usage and wake latency relate across the strategies. The point is that you're always trading one for the other:
+The latencies in the table are rough orders of magnitude; Q1 measures real ones. Here's how CPU usage and wake latency relate across the strategies. The point is that you're always trading one for the other:
 
-```cpp
+```text
 LATENCY vs CPU TRADE-OFF:
 
 CPU Usage  │ ▓▓▓▓▓ Busy-spin
@@ -45,8 +45,9 @@ CPU Usage  │ ▓▓▓▓▓ Busy-spin
 
 ### Q1: Implement three waiting strategies - busy-spin with PAUSE, hybrid spin-then-sleep, and `std::atomic::wait` - and benchmark their wake-up latency
 
-The benchmark measures round-trip wake latency: how long from when the producer sets the flag to when the consumer thread observes it. Pay attention to how the strategies compare and think about what your hot path actually needs.
+The benchmark measures round-trip wake latency: how long from when the producer sets the flag to when the consumer thread observes it. Pay attention to how the strategies compare and think about what your hot path actually needs. Two details matter for a fair measurement: the waiter records the time itself, so thread exit and `join()` are not counted, and the main thread waits until the waiter is really waiting before it sets the flag. Like every benchmark, it is built with `-O2`:
 
+<!-- compile: norun: wake-latency benchmark; it needs idle cores, so build it with -O2 and run it on a quiet machine -->
 ```cpp
 #include <atomic>
 #include <chrono>
@@ -81,26 +82,36 @@ void atomic_wait() {
     flag.wait(false, std::memory_order_acquire);
 }
 
+using Clock = std::chrono::steady_clock;
+
 template <typename WaitFn>
 double measure_latency(WaitFn wait_fn, const char* label) {
-    constexpr int kTrials = 10'000;
+    constexpr int kTrials = 2'000;
     double total_ns = 0;
 
     for (int trial = 0; trial < kTrials; ++trial) {
         flag.store(false, std::memory_order_relaxed);
+        std::atomic<bool> started{false};
+        Clock::time_point woke;
 
-        std::thread waiter([&] { wait_fn(); });
+        std::thread waiter([&] {
+            started.store(true, std::memory_order_release);
+            wait_fn();
+            woke = Clock::now();          // the moment the waiter sees the flag
+        });
 
-        // Small delay to ensure waiter is spinning
-        for (int i = 0; i < 100; ++i) _mm_pause();
+        // Wait until the waiter is running, then give it ~50 us to settle
+        // into its wait (for atomic::wait: to actually block in the kernel)
+        while (!started.load(std::memory_order_acquire)) _mm_pause();
+        for (auto until = Clock::now() + std::chrono::microseconds(50);
+             Clock::now() < until;) _mm_pause();
 
-        auto t0 = std::chrono::high_resolution_clock::now();
+        auto t0 = Clock::now();
         flag.store(true, std::memory_order_release);
-        flag.notify_one();  // for atomic_wait variant
-        waiter.join();
-        auto t1 = std::chrono::high_resolution_clock::now();
+        flag.notify_one();                // needed by the atomic_wait variant
+        waiter.join();                    // join is NOT part of the measurement
 
-        total_ns += std::chrono::duration<double, std::nano>(t1 - t0).count();
+        total_ns += std::chrono::duration<double, std::nano>(woke - t0).count();
     }
 
     double avg_ns = total_ns / kTrials;
@@ -116,7 +127,21 @@ int main() {
 }
 ```
 
-On a modern x86 machine you'll typically see the busy-spin strategy win by a factor of 5-10x on wake latency. But remember that "winning" here means burning a whole CPU core. If you only have one isolated core for this thread, that's fine. If not, you need to think carefully.
+Measured on Windows 11 (clang 19 `-O2`, 12-core x86-64, otherwise idle):
+
+```text
+Busy-spin + PAUSE         avg wake:    230.2 ns
+Hybrid (1000 spins)       avg wake:    233.4 ns
+std::atomic::wait         avg wake:   3821.3 ns
+```
+
+Three things stand out:
+
+- **Spinning wins by about 16x.** Most of its ~230 ns is the cache line holding `flag` moving from the setter's core to the waiter's core, plus two clock reads. That is close to the floor for any cross-core signal.
+- **The hybrid matched the pure spin**, because its fallback is a `yield()` loop, which still polls. On an idle machine `yield()` returns immediately, so the thread never really sleeps. On a busy machine the same loop gives the core away and its latency jumps. A hybrid that really blocks after spinning would end with `flag.wait(...)`.
+- **`atomic::wait` paid a kernel round trip**, about 3.7 µs here (`WaitOnAddress` on Windows). Virtualization makes it much worse: the same program under WSL2 measured 0.4-0.7 µs for spinning and about 20 µs for `atomic::wait`.
+
+Remember that "winning" here means burning a whole CPU core. If you have an isolated core for this thread, that's fine. If not, the spinning thread competes with the very thread that is supposed to set the flag.
 
 ### Q2: Build a `SpinLock` with PAUSE that degrades gracefully under contention by tracking spin counts and adapting
 
@@ -209,8 +234,9 @@ The `avg_spins()` diagnostic is valuable in production. If it's consistently hig
 
 ### Q3: Compare `std::condition_variable` vs `std::atomic::wait` vs a manual futex call for producer-consumer wake-up latency
 
-This benchmark gives you a concrete feel for the OS-level cost of each signaling mechanism. The condition variable is the most familiar, but it's also the heaviest because it always involves mutex locking and kernel transitions. The raw futex call is what the kernel actually provides - `std::atomic::wait` is essentially a well-behaved wrapper around it.
+This benchmark gives you a concrete feel for the OS-level cost of each signaling mechanism. The condition variable is the most familiar, but it's also the heaviest because it always involves mutex locking and kernel transitions. The raw futex call is what the kernel actually provides - `std::atomic::wait` is essentially a well-behaved wrapper around it. The measurement uses the same rules as Q1: the consumer timestamps its own wake-up, and the producer signals only once the consumer is blocked.
 
+<!-- compile: norun: wake-latency benchmark; it needs idle cores, so build it with -O2 and run it on a quiet machine -->
 ```cpp
 #include <atomic>
 #include <condition_variable>
@@ -271,24 +297,35 @@ struct FutexChannel {
 };
 #endif
 
+using Clock = std::chrono::steady_clock;
+
 template <typename Channel>
 double benchmark_channel(const char* name) {
     Channel ch;
-    constexpr int kTrials = 50'000;
+    constexpr int kTrials = 2'000;
     double total_ns = 0;
 
     for (int i = 0; i < kTrials; ++i) {
         ch.reset();
-        std::thread consumer([&] { ch.wait(); });
+        std::atomic<bool> started{false};
+        Clock::time_point woke;
+        std::thread consumer([&] {
+            started.store(true, std::memory_order_release);
+            ch.wait();
+            woke = Clock::now();         // the consumer's own wake-up time
+        });
 
-        std::this_thread::yield();  // let consumer begin waiting
+        // Make sure the consumer is really blocked before signalling
+        // (a busy delay: sleep_for(50us) really sleeps ~1-15 ms on Windows)
+        while (!started.load(std::memory_order_acquire)) std::this_thread::yield();
+        for (auto until = Clock::now() + std::chrono::microseconds(50);
+             Clock::now() < until;) {}
 
-        auto t0 = std::chrono::high_resolution_clock::now();
+        auto t0 = Clock::now();
         ch.signal();
-        consumer.join();
-        auto t1 = std::chrono::high_resolution_clock::now();
+        consumer.join();                 // join is NOT part of the measurement
 
-        total_ns += std::chrono::duration<double, std::nano>(t1 - t0).count();
+        total_ns += std::chrono::duration<double, std::nano>(woke - t0).count();
     }
 
     double avg = total_ns / kTrials;
@@ -305,15 +342,24 @@ int main() {
 }
 ```
 
-You'll typically see `atomic::wait` and the raw futex very close to each other, and both noticeably faster than `condition_variable`. The condition variable's extra mutex operations are what slow it down. For a background task or UI event, the difference doesn't matter. For a hot path that fires 100,000 times per second, it absolutely does.
+Measured results (clang 19 / g++ 11, `-O2`, averages of 2,000 wake-ups):
+
+```text
+Windows 11, bare metal              WSL2 (Linux in a VM)
+condition_variable  avg: 3879 ns    condition_variable  avg: 20669 ns
+atomic::wait        avg: 3728 ns    atomic::wait        avg: 20102 ns
+                                    raw futex           avg: 20308 ns
+```
+
+The three mechanisms are within about 10% of each other on each system. This is the important lesson: once a thread is really blocked, the cost of waking it is the kernel's (a futex or `WaitOnAddress` wake, a context switch and often a core leaving an idle state), and it dwarfs the extra uncontended mutex lock and unlock that a condition variable adds, which cost tens of nanoseconds. Choose between `condition_variable` and `atomic::wait` for convenience: the condition variable waits for an arbitrary predicate under a lock, and `atomic::wait` waits for one value to change. If you need wake-ups well under a microsecond, no blocking mechanism will do: only spinning gets there (Q1), and virtualization makes blocking several times slower again.
 
 ---
 
 ## Notes
 
-- **PAUSE on hyperthreaded cores**: Without PAUSE, a spinning thread saturates the execution port, starving its sibling. PAUSE yields resources and saves ~10-20% power.
+- **PAUSE on hyperthreaded cores**: Without PAUSE, a spinning thread saturates the execution port, starving its sibling. PAUSE hands execution resources to the sibling and reduces power draw while spinning.
 - **`std::atomic::wait`** (C++20) uses futex on Linux, `WaitOnAddress` on Windows, and `__ulock_wait` on macOS - all kernel-assisted, efficient wake.
-- **Never** use `sleep_for(1ms)` for low-latency waiting - timer resolution is often 1-15ms due to OS timer granularity.
+- **Never** use `sleep_for` for low-latency waiting. On Windows it rounds up to the timer tick (1-15.6 ms); on Linux the default timer slack makes even `sleep_for(1us)` take 50 µs or more. The Q3 benchmark uses a busy delay for exactly this reason.
 - **Test-and-test-and-set** pattern: spin on a read-only load (no bus traffic), then attempt exchange only when the lock appears free - reduces cache-line bouncing.
 - Measure with `perf stat -e context-switches,cpu-migrations` to verify spinning avoids context switches.
 - For dedicated cores (isolated with `isolcpus`), pure busy-spin is optimal - the core has nothing else to do.

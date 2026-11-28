@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on **practical Mull usage** - running it on a project, interpreting output, and understanding why 100% line coverage is insufficient. (See file #684 for mutation testing concepts, mutation operators, and the coverage-vs-mutation-score comparison.)
+This file focuses on **practical Mull usage** - running it on a project, interpreting output, and understanding why 100% line coverage is insufficient.
 
 ### Mull Architecture
 

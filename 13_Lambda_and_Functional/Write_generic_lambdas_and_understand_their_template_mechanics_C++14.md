@@ -69,12 +69,13 @@ int main() {
     };
     std::cout << mixed(1, 2.5, 'x') << "\n";
 }
-// Expected output:
+// Expected output with GCC or Clang on Linux (typeid names are
+// implementation-defined; MSVC prints T1=int T2=double and T1=double T2=int):
 //   7
 //   4
 //   3.5
 //   hello world
-//   T1=i T2=d   (MSVC: T1=int T2=double)
+//   T1=i T2=d
 //   T1=d T2=i
 //   1-2.500000
 ```

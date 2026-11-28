@@ -144,4 +144,4 @@ The recursive calls to `evaluate` work because `Expr` is defined before `evaluat
 - `std::variant` is a closed (fixed) sum type - all alternatives must be known at compile time. This is a deliberate restriction that buys you exhaustiveness checking.
 - `std::visit` with the `overloaded` pattern is the C++ equivalent of pattern matching in functional languages.
 - `std::variant` uses an integer index internally (not RTTI) making it zero-overhead compared to virtual dispatch.
-- C++26 may add real pattern matching via the `inspect` statement, which will simplify variant usage considerably and remove the need for the `overloaded` helper.
+- Native pattern matching (P2688) missed C++26 and is aimed at a later standard. When it arrives it will simplify variant usage considerably and remove the need for the `overloaded` helper.

@@ -2,7 +2,7 @@
 
 Range-based views, adaptors, projections, and the ranges library for composable data processing.
 
-**Topics:** 24
+**Topics:** 23
 
 ## Contents
 
@@ -14,6 +14,7 @@ Range-based views, adaptors, projections, and the ranges library for composable 
 - [Use range algorithms instead of iterator-pair algorithms](Use_range_algorithms_instead_of_iterator-pair_algorithms.md)
 - [Use std::ranges::subrange for explicit iterator-sentinel pairs](Use_stdrangessubrange_for_explicit_iterator-sentinel_pairs.md)
 - [Use views::as_rvalue (C++23) to move elements from a range](Use_viewsas_rvalue_C++23_to_move_elements_from_a_range.md)
+- [Use views::cache_latest and views::as_input (C++26)](Use_viewscache_latest_and_viewsas_input_C++26.md)
 - [Use views::cartesian_product (C++23) for Cartesian product of ranges](Use_viewscartesian_product_C++23_for_Cartesian_product_of_ranges.md)
 - [Use views::chunk and views::slide for windowed processing (C++23)](Use_viewschunk_and_viewsslide_for_windowed_processing_C++23.md)
 - [Use views::concat (C++26) to lazily concatenate multiple ranges](Use_viewsconcat_C++26_to_lazily_concatenate_multiple_ranges.md)
@@ -24,10 +25,8 @@ Range-based views, adaptors, projections, and the ranges library for composable 
 - [Use views::repeat (C++23) and build a cycle view for infinite repeating ranges](Use_viewsrepeat_and_viewscycle_C++26_for_infinite_repeating_ranges.md)
 - [Use views::reverse for lazy bidirectional reversal](Use_viewsreverse_for_lazy_bidirectional_reversal.md)
 - [Use views::split for tokenizing ranges lazily](Use_viewssplit_for_tokenizing_ranges_lazily.md)
-- [Use views::split to tokenize a range by a delimiter without allocation](Use_viewssplit_to_tokenize_a_range_by_a_delimiter_without_allocation.md)
 - [Use views::stride (C++23) to sample every Nth element of a range](Use_viewsstride_C++23_to_sample_every_Nth_element_of_a_range.md)
 - [Use views::take_while and drop_while for predicate-based range truncation](Use_viewstake_while_and_drop_while_for_predicate-based_range_truncation.md)
-- [Use views::take_while and views::drop_while for predicate-based trimming](Use_viewstake_while_and_viewsdrop_while_for_predicate-based_trimming.md)
 - [Use views::transform with projection to avoid boilerplate lambdas](Use_viewstransform_with_projection_to_avoid_boilerplate_lambdas.md)
 - [Write custom views using view_interface and range adaptors](Write_custom_views_using_view_interface_and_range_adaptors.md)
 

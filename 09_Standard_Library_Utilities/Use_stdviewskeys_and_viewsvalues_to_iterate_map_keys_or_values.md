@@ -193,7 +193,7 @@ int main() {
         | std::ranges::to<std::vector>();
 
     std::cout << "Expensive items count: " << expensive.size() << "\n";
-    // Output: Expensive items count: 3  (cherry=3.00, date=2.25, elderberry=5.00)
+    // Output: Expensive items count: 3   <- cherry=3.00, date=2.25, elderberry=5.00
 
     // === Modify values through views::values ===
     std::unordered_map<std::string, int> stock{

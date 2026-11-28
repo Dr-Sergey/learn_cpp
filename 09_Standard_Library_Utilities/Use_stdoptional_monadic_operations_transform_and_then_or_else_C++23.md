@@ -285,7 +285,7 @@ int main() {
         .or_else(default_config);                       // ultimate fallback
 
     std::cout << "Mode: " << *config << "\n";
-    // Output: Mode: production   (if /etc/app.conf exists)
+    // Output: Mode: production   <- read_config simulates that /etc/app.conf exists
     // If not: tries env, then falls back to "development"
 
     // or_else with logging:

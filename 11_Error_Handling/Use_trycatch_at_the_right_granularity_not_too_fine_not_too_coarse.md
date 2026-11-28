@@ -240,7 +240,7 @@ int main() {
         bad_repository_layer("SELECT * FORM users");
     } catch (const std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";
-        // Output: "Database operation failed"
+        // Output: Error: Database operation failed
         // We lost: the query, the error code, the specific error type
         // Can't tell if it's a syntax error, connection issue, or permission problem
     }
@@ -289,6 +289,7 @@ Exception slicing is a subtle bug: you throw a derived exception with extra fiel
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <typeinfo>
 
 // A derived exception with extra data
 class AppError : public std::runtime_error {
@@ -359,16 +360,17 @@ int main() {
         std::cout << "exception: " << e.what() << "\n";
     }
 }
-// Expected output:
+// Expected output with GCC (typeid names are implementation-defined: MSVC
+// prints "class std::runtime_error" and "class AppError"):
 //   === Catch by value (SLICING) ===
-//   Type: St13runtime_error       (sliced to runtime_error!)
-//   what(): file corruption detected   (lost the [code=42] suffix!)
+//   Type: St13runtime_error       <- sliced to runtime_error!
+//   what(): file corruption detected   <- lost the [code=42] suffix!
 //
 //   === Catch std::exception by value ===
-//   what(): file corruption detected
+//   what(): std::exception        <- the message is gone (MSVC happens to keep it)
 //
 //   === Catch by const reference (CORRECT) ===
-//   Type: 8AppError               (dynamic type preserved!)
+//   Type: 8AppError               <- dynamic type preserved!
 //   what(): file corruption detected [code=42]
 //   code(): 42
 //

@@ -55,9 +55,9 @@ The `BuggyAccount::withdraw` below has a TOCTOU race. The `balance.load()` and `
 
 ```cpp
 #include <atomic>
-#include <thread>
-#include <vector>
 #include <iostream>
+#include <latch>
+#include <thread>
 
 // BUGGY: classic TOCTOU race in a bank account
 struct BuggyAccount {
@@ -66,7 +66,10 @@ struct BuggyAccount {
     bool withdraw(int amount) {
         // CHECK: is balance sufficient?
         if (balance.load() >= amount) {
-            // <- TOCTOU WINDOW: another thread can withdraw here
+            // <- TOCTOU WINDOW: another thread can withdraw here.
+            // Real code does work here (logging, a database call...);
+            // yield() stands in for it and makes the window easy to hit.
+            std::this_thread::yield();
             // USE: debit the account
             balance.fetch_sub(amount);
             return true;
@@ -76,7 +79,7 @@ struct BuggyAccount {
 };
 
 int main() {
-    constexpr int TRIALS = 10'000;
+    constexpr int TRIALS = 500;
     int overdraft_count = 0;
 
     for (int trial = 0; trial < TRIALS; ++trial) {
@@ -85,13 +88,14 @@ int main() {
         // Two threads each try to withdraw 600
         // Only ONE should succeed (1000 >= 600, but 1000 < 600+600)
         std::atomic<int> successes{0};
+        std::latch start{2};    // release both threads at the same moment
 
-        std::thread t1([&] {
+        auto customer = [&] {
+            start.arrive_and_wait();
             if (account.withdraw(600)) successes++;
-        });
-        std::thread t2([&] {
-            if (account.withdraw(600)) successes++;
-        });
+        };
+        std::thread t1(customer);
+        std::thread t2(customer);
         t1.join();
         t2.join();
 
@@ -103,10 +107,10 @@ int main() {
 
     std::cout << "Overdrafts in " << TRIALS << " trials: "
               << overdraft_count << "\n";
-    // Output (typical):
-    // Overdrafts in 10000 trials: anywhere from a handful to a few hundred
-    // (varies by machine and load; any value above zero proves the bug,
-    //  and a run that happens to print 0 does not prove its absence)
+    // Possible output (the count varies by machine and load):
+    // Overdrafts in 500 trials: 446
+    // Any value above zero proves the bug. A run that happens to print 0
+    // would not prove its absence.
 
     // The race: both threads load balance (1000), both see >= 600,
     // both subtract 600 -> final balance = -200.
@@ -114,6 +118,8 @@ int main() {
 ```
 
 **Explanation:** The gap between `balance.load()` (check) and `balance.fetch_sub()` (use) is the TOCTOU window. Even though each operation is individually atomic, the *sequence* is not atomic - another thread can interleave between them.
+
+Two details make the demo reliable. The `std::latch` releases both threads at the same moment; without it, the first thread usually finishes before the second has even started, and the program can print 0 for thousands of trials even though the bug is there. The `yield()` widens the window to the size it has in real code, where something always happens between the check and the use. Remove both and the bug is still present, only rarer: rare races are the ones that reach production.
 
 ### Q2: Fix the TOCTOU by using a single atomic compare_exchange operation
 
@@ -123,9 +129,9 @@ The fix is to collapse the check and the act into a single indivisible operation
 
 ```cpp
 #include <atomic>
-#include <thread>
-#include <vector>
 #include <iostream>
+#include <latch>
+#include <thread>
 
 struct SafeAccount {
     std::atomic<int> balance{1000};
@@ -149,19 +155,20 @@ struct SafeAccount {
 };
 
 int main() {
-    constexpr int TRIALS = 10'000;
+    constexpr int TRIALS = 500;
     int overdraft_count = 0;
 
     for (int trial = 0; trial < TRIALS; ++trial) {
         SafeAccount account;
         std::atomic<int> successes{0};
+        std::latch start{2};    // same harness as Q1: both threads start together
 
-        std::thread t1([&] {
+        auto customer = [&] {
+            start.arrive_and_wait();
             if (account.withdraw(600)) successes++;
-        });
-        std::thread t2([&] {
-            if (account.withdraw(600)) successes++;
-        });
+        };
+        std::thread t1(customer);
+        std::thread t2(customer);
         t1.join();
         t2.join();
 

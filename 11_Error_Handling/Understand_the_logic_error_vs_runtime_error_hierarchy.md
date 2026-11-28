@@ -152,9 +152,11 @@ int main() {
     demonstrate_logic_errors();
     demonstrate_runtime_errors();
 }
-// Expected output:
+// Expected output with GCC (libstdc++). The what() strings of standard
+// exceptions are implementation-defined: MSVC prints "invalid stoi argument"
+// and "invalid vector subscript" for the first two lines.
 //   logic_error: stoi
-//   logic_error: invalid vector subscript (or similar)
+//   logic_error: vector::_M_range_check: __n (which is 10) >= this->size() (which is 3)
 //   logic_error: sqrt of negative number
 //   runtime_error: file not found
 //   runtime_error: No such file or directory

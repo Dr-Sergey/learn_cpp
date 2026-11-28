@@ -26,6 +26,18 @@ A **dangling pointer** or **dangling reference** refers to an object whose lifet
 
 References feel "safer" because they can't be null, but that is a different guarantee from "always valid." A dangling reference is just as UB as a dangling pointer. The reason this matters so much is that the compiler **assumes no UB exists** and optimizes accordingly. If you dangle, the optimizer is free to produce completely unexpected code - it has not done anything wrong, you broke the contract first.
 
+### How Ownership Semantics Fix This
+
+The whole idea is that if ownership is tracked automatically, the object stays alive exactly as long as it is needed. You cannot have a dangling pointer if the owner's destructor is what triggers the deletion.
+
+| Ownership Model | Dangling Protection |
+| --- | --- |
+| `unique_ptr` | Single owner - destroyed with scope |
+| `shared_ptr` | Reference counting - alive while any owner exists |
+| `weak_ptr` | Detects expiry before access |
+| Value semantics | No pointers at all - copies/moves |
+| `std::optional` | "Nullable value" without pointer indirection |
+
 ---
 
 ## Self-Assessment

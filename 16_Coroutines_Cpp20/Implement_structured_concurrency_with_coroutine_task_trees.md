@@ -135,8 +135,8 @@ Most production C++ async libraries provide structured concurrency primitives ou
 | Library | Structured Concurrency Primitive |
 | --- | --- |
 | folly::coro | `AsyncScope`, `collectAll`, `collectAny` |
-| libunifex | `when_all`, `let_value`, `async_scope` |
-| stdexec | `when_all`, `async_scope` (P2300) |
+| libunifex | `when_all`, `let_value`, `async_scope` (the pre-standard name) |
+| stdexec / C++26 `std::execution` | `when_all`, `counting_scope`, `spawn` (P2300, P3149) |
 | cppcoro | `when_all` (basic) |
 
 ### Example with cppcoro-style `when_all`
@@ -243,4 +243,4 @@ The reason this design works is that stop tokens give every child a way to coope
 - Structured concurrency is a core principle of P2300 (`std::execution`), which is targeting C++26 as the standard async model for C++.
 - Think of task scopes like lexical scopes: child tasks cannot outlive their parent scope, for exactly the same reason local variables can't outlive the function that owns them.
 - Always prefer `when_all` over manual spawn-and-forget patterns. The small extra cost at the join point is nothing compared to the bugs it prevents.
-- C++26's `std::execution` will provide a standard `async_scope` for structured concurrency, making this pattern part of the language rather than a library convention.
+- C++26's `std::execution` provides `counting_scope` and `simple_counting_scope` with `spawn`/`spawn_future` for structured concurrency, making this pattern part of the language rather than a library convention.

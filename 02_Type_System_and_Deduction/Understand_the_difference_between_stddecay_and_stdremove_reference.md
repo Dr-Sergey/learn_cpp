@@ -252,19 +252,21 @@ int main() {
 }
 ```
 
-**Output:**
+`typeid(T).name()` is implementation-defined, so the first four lines depend on the compiler. Output with MSVC (or Clang targeting the MSVC ABI):
 
 ```text
   T = int
-  T = int*
-  T = void(*)(int)
-  T = const char*
+  T = int * __ptr64
+  T = void (__cdecl*)(int)
+  T = char const * __ptr64
 
 std::decay perfectly models by-value passing:
   const int    -> int    (cv stripped)
   int[5]       -> int*   (array decayed)
   void(int)    -> void(*)(int) (function decayed)
 ```
+
+GCC and Clang on Linux print mangled names instead: `i`, `Pi`, `PFviE` and `PKc`. Pipe them through `c++filt -t` to get `int`, `int*`, `void (*)(int)` and `char const*`. Either way the types are the decayed ones: `int`, not `const int`; `int*`, not `int[5]`; a function *pointer*; and a pointer to `const char`, not an array.
 
 ### Q3: Use `remove_cvref_t` (C++20) instead of the `remove_const + remove_reference` composition
 

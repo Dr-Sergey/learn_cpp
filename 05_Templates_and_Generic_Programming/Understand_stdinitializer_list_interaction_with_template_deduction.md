@@ -93,7 +93,7 @@ int main() {
 
     // f({1,2,3});  // COMPILE ERROR: cannot deduce T
 
-    // Workaround 1: explicit template argument
+    // Workaround 1: give the list a type (or call f<std::initializer_list<int>>({1, 2, 3}))
     f(std::initializer_list<int>{1, 2, 3});  // OK: T = initializer_list<int>
 
     // Workaround 2: parameter is initializer_list<T>
@@ -113,7 +113,7 @@ int main() {
 
 Workaround 2 (changing the parameter type to `std::initializer_list<T>`) is the cleanest option - it lets deduction happen from the element types rather than from the list itself.
 
-**Expected output:**
+**Expected output** with GCC on Linux. `typeid(T).name()` is implementation-defined: GCC and Clang print mangled names (`St16initializer_listIiE`, `i`, `d`; `c++filt -t` decodes them), and MSVC prints `class std::initializer_list<int>`, `int` and `double`:
 
 ```text
 === Template deduction failure with braced-init-lists ===

@@ -240,4 +240,4 @@ Method 1 (scalar tail) is the go-to for most code: it's simple, readable, and al
 - Intel Intrinsics Guide: search by operation name to find the right intrinsic.
 - `_loadu_ps` (unaligned) is nearly as fast as `_load_ps` (aligned) on modern CPUs.
 - FMA (`_mm256_fmadd_ps`) is more accurate than separate mul+add (single rounding).
-- For portability, consider Highway or `std::experimental::simd` instead of raw intrinsics.
+- For portability, consider Highway or C++26 `std::simd` (GCC's `std::experimental::simd` until your library ships `<simd>`) instead of raw intrinsics.

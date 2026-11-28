@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This file focuses on **performance budgets in CI** - setting thresholds, comparing benchmark JSON outputs, and using `DoNotOptimize`/`ClobberMemory` correctly. (See files #686 and #766 for the core measure -> optimize -> measure workflow and micro-benchmark pitfalls.)
+This file focuses on **performance budgets in CI** - setting thresholds, comparing benchmark JSON outputs, and using `DoNotOptimize`/`ClobberMemory` correctly.
 
 A performance budget is a formal contract you make with your codebase: "this function must not take more than X nanoseconds per call." Enforcing that contract in CI means a regression gets caught on the pull request that introduced it, not weeks later when a user files a bug report about slowness. The workflow is simple - save a baseline JSON on the main branch, run benchmarks again on the PR branch, and compare.
 

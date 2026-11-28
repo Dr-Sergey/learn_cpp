@@ -176,4 +176,4 @@ The comparison table lays out every dimension:
 - `when_all()` with zero arguments completes immediately with `set_value()`.
 - `when_all_with_variant` handles senders with different completion signatures.
 - `when_all` provides structured concurrency: it never completes until ALL children finish.
-- Combine with `split` for diamond dependency patterns.
+- For diamond dependencies (one result feeding several branches), C++26 has no `split`. Compute the shared value once and hand it to each branch inside `let_value`, or use `stdexec::split` from the reference implementation.

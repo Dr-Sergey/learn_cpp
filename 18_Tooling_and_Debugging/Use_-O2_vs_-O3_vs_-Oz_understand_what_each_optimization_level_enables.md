@@ -120,7 +120,7 @@ int main() {
 // (a + b) + c = 0
 // a + (b + c) = 1.1102230246251565404e-16
 // Difference:   1.1102230246251565404e-16
-//
+
 // Same three numbers, two different answers - which is exactly why the
 // compiler is not allowed to regroup floating-point additions on its own.
 //
@@ -128,7 +128,8 @@ int main() {
 // The DANGEROUS flag is -ffast-math (or -Ofast):
 //   g++ -Ofast           -> enables -ffast-math
 //   g++ -O3 -ffast-math  -> allows FP reassociation
-// Use -fno-fast-math to disable, or -ffp-contract=off for specific control.
+// Use -fno-fast-math to disable it again; -ffp-contract=off additionally stops
+// the compiler fusing a*b+c into one FMA instruction, which is allowed by default.
 ```
 
 If you ever need maximum performance on floating-point heavy code and you are considering `-ffast-math`, benchmark both with and without it and run your numerical validation suite. Some algorithms like Kahan summation are specifically designed to fight floating-point rounding loss - `-ffast-math` can silently break them.

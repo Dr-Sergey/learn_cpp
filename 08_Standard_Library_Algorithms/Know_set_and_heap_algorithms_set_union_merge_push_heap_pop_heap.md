@@ -211,7 +211,7 @@ int main() {
     std::cout << "After sort_heap: ";
     for (int x : h) std::cout << x << " ";
     std::cout << "\n";
-    // Output: 1 1 2 3 4 5 6 8 (ascending)
+    // Output: 1 1 2 3 4 5 6 8   <- ascending
     // Note: heap property is destroyed after sort_heap
 
     // === Min-heap with std::greater ===

@@ -31,6 +31,7 @@ Even this trivial example shows something interesting: there's an `ImplicitCastE
 
 Here's a small program. When you dump the AST, you'll see that the compiler generated an implicit copy constructor for `Widget`, identified the copy construction of `auto copy = w`, and recorded every constructor initializer in detail.
 
+<!-- compile: norun: main returns 42 as its exit status on purpose; the point is the ast dump -->
 ```cpp
 // ast_demo.cpp
 #include <string>

@@ -108,8 +108,8 @@ int main() {
     std::optional<Connection> conn3;
     conn3.emplace("example.com", 443, std::initializer_list<std::string>{"https"});
 
-    // 4. No unnecessary copies or moves!
-    // Output: only "Connection constructed" messages, no "Copied" or "Moved"
+    // 4. No unnecessary copies or moves: the program prints only
+    //    "Connection constructed" lines, never "Copied" or "Moved".
 }
 ```
 
@@ -209,20 +209,20 @@ int main() {
 }
 ```
 
-**Output (conceptual):**
+**Output:**
 
 ```text
-=== Without in_place ===
+=== Without in_place (temporary + move) ===
   Constructed: Alpha
   Moved: Alpha          <- extra move!
-  Destroyed:            <- temporary destroyed
+  Destroyed:            <- the moved-from temporary
   Destroyed: Alpha
 
-=== With in_place ===
+=== With in_place (direct construction) ===
   Constructed: Beta     <- only this! No move.
   Destroyed: Beta
 
-=== emplace ===
+=== emplace (same as in_place, but after construction) ===
   Constructed: Gamma    <- only this!
   Destroyed: Gamma
 ```

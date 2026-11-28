@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on the page-fault model and cross-platform mmap (MapViewOfFile on Windows) - complementing #642 (basic mmap + madvise + benchmarks) and #552 (high-throughput + persistent KV store).
+This topic focuses on the page-fault model and cross-platform mmap (MapViewOfFile on Windows).
 
 The "zero-copy" claim is worth understanding concretely. When you call `fread()`, the OS reads data into a kernel buffer, then copies it into stdio's internal buffer, then copies it again into the buffer you provided - two copies, one syscall per fill. When you access an mmap'd region, the kernel maps the same physical page directly into your process's address space. Your pointer touches that page directly. There is nothing to copy.
 
@@ -221,7 +221,6 @@ For truly random access on a large file, mmap wins decisively. For a single sequ
 
 ## Notes
 
-- Complementary to #642 (basic mmap + benchmarks) and #552 (high-throughput + persistent KV).
 - Windows: `MapViewOfFile` handles are reference-counted; must close ALL handles.
 - Portable wrapper libraries: Boost.Interprocess (`mapped_region`), mio (header-only).
 - mmap is NOT async - page faults block the thread. For true async file I/O, use io_uring.

@@ -67,7 +67,7 @@ Notice that `std::clamp` returns a reference to one of its arguments (the value,
 
 ### Q2: Show NaN problems with manual min/max
 
-Floating-point code has a subtle trap: `std::min` and `std::max` are not commutative when NaN is involved. Which argument is NaN changes whether you get NaN or the other value back, depending on how `operator<` propagates NaN. This makes the naive `max(lo, min(val, hi))` pattern unreliable for float inputs.
+Floating-point code has a subtle trap: `std::min` and `std::max` are not commutative when NaN is involved. Every standard library implements `min(a, b)` as `(b < a) ? b : a` and `max(a, b)` as `(a < b) ? b : a`. Any comparison with NaN is false, so you get the *first* argument back, NaN or not, and which argument is NaN decides the result. This makes the naive `max(lo, min(val, hi))` pattern unreliable for float inputs.
 
 ```cpp
 #include <algorithm>
@@ -80,14 +80,14 @@ int main() {
     double lo = 0.0, hi = 100.0;
 
     // Manual min/max: BROKEN with NaN!
-    // std::min(NaN, x) is UNSPECIFIED (depends on argument order)
-    double r1 = std::max(lo, std::min(val, hi));  // NaN propagation!
-    double r2 = std::max(lo, std::min(hi, val));   // Different result!
+    // A comparison with NaN is false, so min/max return their FIRST argument
+    double r1 = std::max(lo, std::min(val, hi));  // min -> NaN, then max(0, NaN) -> 0
+    double r2 = std::max(lo, std::min(hi, val));   // min -> 100, then max -> 100
 
     std::cout << "min/max attempt 1: " << r1 << '\n';
     std::cout << "min/max attempt 2: " << r2 << '\n';
 
-    // std::clamp: also undefined for NaN, but at least consistent
+    // std::clamp has the same problem: NaN breaks the ordering it requires
     // The solution: check for NaN first!
     auto safe_clamp = [](double v, double lo, double hi) -> double {
         if (std::isnan(v)) return lo;  // default to low bound
@@ -102,15 +102,15 @@ int main() {
     std::cout << "inf     = " << std::numeric_limits<double>::infinity() << '\n';
 }
 // Expected output:
-// min/max attempt 1: 0 (or NaN, implementation-defined)
-// min/max attempt 2: 100 (or NaN, implementation-defined)
+// min/max attempt 1: 0
+// min/max attempt 2: 100
 // safe_clamp(NaN) = 0
 // safe_clamp(50)  = 50
 // epsilon = 2.22045e-16
 // inf     = inf
 ```
 
-The standard mandates that `std::clamp`'s behavior is undefined when the input is NaN, so wrapping it in an `isnan` check is the correct approach for any code that may receive floating-point values from user input or external data.
+Formally, `std::min`, `std::max` and `std::clamp` require `operator<` to be a strict weak ordering over the values you pass, and NaN breaks that, so the standard does not promise any result at all: the order-dependent answers above are what real implementations happen to do. Checking `std::isnan` first is the correct approach for any code that may receive floating-point values from user input or external data. If you want a defined answer that does not depend on argument order, `std::fmin` and `std::fmax` give one: when exactly one argument is NaN, they return the other.
 
 ### Q3: Use `numeric_limits` for signed/unsigned overflow detection
 

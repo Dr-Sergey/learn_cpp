@@ -154,41 +154,49 @@ struct Data {
 };
 
 int main() {
-    std::cout << "=== shared_ptr(new T) — TWO allocations ===\n";
+    // printf, not std::cout, here too: some standard libraries (MSVC's, for
+    // one) allocate the first time a stream formats a number, and those
+    // allocations would be counted and printed in the middle of a line.
+    std::printf("=== shared_ptr(new T): TWO allocations ===\n");
     alloc_count = 0;
     {
         // Allocation 1: new Data -> heap block for Data object
         // Allocation 2: shared_ptr ctor -> heap block for control block (refcount)
         std::shared_ptr<Data> p(new Data(1, 2, 3));
     }
-    std::cout << "Total allocations: " << alloc_count << "\n\n";
+    std::printf("Total allocations: %d\n\n", alloc_count);
 
-    std::cout << "=== make_shared<T>() — ONE allocation ===\n";
+    std::printf("=== make_shared<T>(): ONE allocation ===\n");
     alloc_count = 0;
     {
         // Single allocation: Data + control block in one memory block
         auto p = std::make_shared<Data>(4, 5, 6);
     }
-    std::cout << "Total allocations: " << alloc_count << "\n\n";
+    std::printf("Total allocations: %d\n\n", alloc_count);
 
-    std::cout << "=== Why this matters ===\n";
-    std::cout << "make_shared:\n";
-    std::cout << "  + 1 allocation instead of 2 (50% fewer mallocs)\n";
-    std::cout << "  + Better cache locality (object + refcount contiguous)\n";
-    std::cout << "  + Less memory overhead (no separate block header)\n";
-    std::cout << "  - Object memory not freed until all weak_ptrs gone\n";
+    std::printf("=== Why this matters ===\n");
+    std::printf("make_shared:\n");
+    std::printf("  + 1 allocation instead of 2 (50%% fewer mallocs)\n");
+    std::printf("  + Better cache locality (object + refcount contiguous)\n");
+    std::printf("  + Less memory overhead (no separate block header)\n");
+    std::printf("  - Object memory not freed until all weak_ptrs gone\n");
 
     return 0;
 }
-// Expected output:
-// === shared_ptr(new T) — TWO allocations ===
-//   [alloc #1] 12 bytes     <- Data object
-//   [alloc #2] ~24-48 bytes <- control block
+// Expected output (64-bit; the control block sizes are those of the MSVC STL
+// and libstdc++, other libraries may differ):
+// === shared_ptr(new T): TWO allocations ===
+//   [alloc #1] 12 bytes
+//   [alloc #2] 24 bytes
 // Total allocations: 2
 //
-// === make_shared<T>() — ONE allocation ===
-//   [alloc #1] ~36-64 bytes <- Data + control block together
+// === make_shared<T>(): ONE allocation ===
+//   [alloc #1] 32 bytes
 // Total allocations: 1
+//
+// The 12 bytes are the Data object and the 24 the separate control block
+// (vtable pointer + two counts + the owned pointer). make_shared puts the
+// counts and the object in one 32-byte block.
 ```
 
 ### Q3: List all the ways `make_unique` differs from `unique_ptr<T>(new T{...})` for array types

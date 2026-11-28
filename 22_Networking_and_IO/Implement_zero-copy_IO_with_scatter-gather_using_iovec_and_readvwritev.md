@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic extends scatter-gather basics (#641) to cover protocol framing with iovec and the `sendfile()` syscall for kernel-to-kernel zero-copy transfer.
+This topic covers `readv`/`writev` basics plus protocol framing with iovec and the `sendfile()` syscall for kernel-to-kernel zero-copy transfer.
 
 The central question in high-throughput I/O is: how many times does data get copied as it moves from disk or memory to the network? Every copy burns CPU time and memory bandwidth. The techniques below are ranked from best (fewest copies) to worst, so you can pick the right tool for the job.
 
@@ -267,7 +267,6 @@ The bandwidth saving highlighted at the end is not hypothetical. For a 1 GB file
 
 ## Notes
 
-- Complementary to #641 (scatter-gather patterns + protocol parsing).
 - `sendfile()` works only file-to-socket (not socket-to-socket); use `splice()` for pipes.
 - `writev()` atomicity: guaranteed atomic for `<= PIPE_BUF` on pipes, not on sockets.
 - Windows equivalent: `TransmitFile()` for sendfile, `WSASend()` with `WSABUF` for scatter-gather.

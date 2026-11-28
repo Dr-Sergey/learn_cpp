@@ -286,7 +286,7 @@ int main() {
         v.reserve(2);
         v.emplace_back("A");
         v.emplace_back("B");
-        std::cout << "  Triggering reallocation (capacity 2->4):\n";
+        std::cout << "  Triggering reallocation (capacity 2 is full):\n";
         v.emplace_back("C");  // Reallocates -> moves A and B
     }
 
@@ -296,7 +296,7 @@ int main() {
         v.reserve(2);
         v.emplace_back("A");
         v.emplace_back("B");
-        std::cout << "  Triggering reallocation (capacity 2->4):\n";
+        std::cout << "  Triggering reallocation (capacity 2 is full):\n";
         v.emplace_back("C");  // Reallocates -> COPIES A and B (not moves!)
     }
 
@@ -315,17 +315,17 @@ int main() {
 }
 // Expected output (showing the critical difference):
 //   === noexcept move -> vector uses MOVE ===
-//     Triggering reallocation:
+//     Triggering reallocation (capacity 2 is full):
 //     MOVE: A
 //     MOVE: B
 //
 //   === Non-noexcept move -> vector uses COPY ===
-//     Triggering reallocation:
+//     Triggering reallocation (capacity 2 is full):
 //     COPY: A
 //     COPY: B
 ```
 
-The output difference is the whole story. Two identical-looking classes, one `noexcept`, one not - and the vector silently copies the entire buffer content every time it grows, for the "safe" one. You can verify this at compile time with `std::is_nothrow_move_constructible_v` if you want to catch the mistake before it becomes a performance mystery.
+The output difference is the whole story. Two identical-looking classes, one `noexcept`, one not - and for the one without `noexcept` the vector silently copies the entire buffer content every time it grows. You can verify this at compile time with `std::is_nothrow_move_constructible_v` if you want to catch the mistake before it becomes a performance mystery.
 
 ---
 

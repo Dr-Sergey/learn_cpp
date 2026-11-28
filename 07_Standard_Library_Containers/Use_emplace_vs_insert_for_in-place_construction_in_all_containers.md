@@ -90,7 +90,7 @@ int main() {
 
     std::cout << "\nemplace_back(args...):\n";
     v.emplace_back("Beta", 2);
-    // Output: Constructed: Beta (directly in vector, no move!)
+    // Output: Constructed: Beta   <- directly in the vector, no move
 
     return 0;
 }

@@ -2,21 +2,17 @@
 
 Practical testing strategies for real C++ projects: unit testing, integration testing, embedded testing, fuzzing, sanitizers, CI pipelines, and test architecture for production systems.
 
-**Topics:** 32
+**Topics:** 26
 
 ## Contents
 
-- [Apply sanitizers (ASan, UBSan, TSan, MSan) in your test pipeline](Apply_sanitizers_ASan_UBSan_TSan_MSan_in_your_test_pipeline.md)
 - [Benchmark-driven testing with Google Benchmark integration](Benchmark-driven_testing_with_Google_Benchmark_integration.md)
 - [Design contract tests for API boundaries between modules](Design_contract_tests_for_API_boundaries_between_modules.md)
 - [Design testable C++ code with dependency injection and interfaces](Design_testable_C++_code_with_dependency_injection_and_interfaces.md)
 - [Implement fuzz testing with libFuzzer or AFL for C++ code](Implement_fuzz_testing_with_libFuzzer_or_AFL_for_C++_code.md)
-- [Implement mutation testing to evaluate test suite quality](Implement_mutation_testing_to_evaluate_test_suite_quality.md)
-- [Implement parameterized tests for data-driven testing](Implement_parameterized_tests_for_data-driven_testing.md)
 - [Master Google Mock - matchers, actions, and expectations](Master_Google_Mock_-_matchers_actions_and_expectations.md)
 - [Measure and enforce code coverage with gcov, lcov, and llvm-cov](Measure_and_enforce_code_coverage_with_gcov_lcov_and_llvm-cov.md)
 - [Monitor stack usage and memory leaks in embedded test environments](Monitor_stack_usage_and_memory_leaks_in_embedded_test_environments.md)
-- [Set up continuous integration testing with GitHub Actions for C++](Set_up_continuous_integration_testing_with_GitHub_Actions_for_C++.md)
 - [Set up cross-compilation testing with QEMU for ARM targets](Set_up_cross-compilation_testing_with_QEMU_for_ARM_targets.md)
 - [Set up Google Test and Google Mock in a CMake project](Set_up_Google_Test_and_Google_Mock_in_a_CMake_project.md)
 - [Test communication protocols (SPI, I2C, UART) with mock drivers](Test_communication_protocols_SPI_I2C_UART_with_mock_drivers.md)
@@ -33,11 +29,9 @@ Practical testing strategies for real C++ projects: unit testing, integration te
 - [Use CTest and CMake testing infrastructure effectively](Use_CTest_and_CMake_testing_infrastructure_effectively.md)
 - [Use Hardware-in-the-Loop (HIL) testing for embedded C++ systems](Use_Hardware-in-the-Loop_HIL_testing_for_embedded_C++_systems.md)
 - [Use mock objects to simulate hardware peripherals in embedded testing](Use_mock_objects_to_simulate_hardware_peripherals_in_embedded_testing.md)
-- [Use static analysis tools (clang-tidy, cppcheck) as part of testing](Use_static_analysis_tools_clang-tidy_cppcheck_as_part_of_testing.md)
 - [Use test fixtures for shared setup and teardown in Google Test](Use_test_fixtures_for_shared_setup_and_teardown_in_Google_Test.md)
 - [Write effective unit tests with Arrange-Act-Assert pattern](Write_effective_unit_tests_with_Arrange-Act-Assert_pattern.md)
 - [Write integration tests for multi-component systems in C++](Write_integration_tests_for_multi-component_systems_in_C++.md)
-- [Write property-based tests using RapidCheck for C++](Write_property-based_tests_using_RapidCheck_for_C++.md)
 
 ## Notes
 

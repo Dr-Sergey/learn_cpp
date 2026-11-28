@@ -1,7 +1,7 @@
 # Write Portable SIMD Code with Highway and std::simd
 
 **Category:** Cross Platform Development  
-**Standard:** C++23, C++26 (Parallelism TS v2)  
+**Standard:** C++26 (`std::simd`); Parallelism TS 2 for the experimental version  
 **Reference:** <https://en.cppreference.com/w/cpp/experimental/simd>  
 
 ---
@@ -13,7 +13,7 @@ SIMD (Single Instruction, Multiple Data) is essential for high-performance numer
 | Library | Status | Width Model | Runtime Dispatch | Platforms |
 | --- | --- | --- | --- | --- |
 | `std::experimental::simd` (Parallelism TS v2) | TS, partial impl. | Fixed (ABI-width) | No | GCC libstdc++ |
-| `std::simd` (C++26 target) | In progress | Fixed | No | Future |
+| `std::simd` (C++26, `<simd>`) | Standardized | Fixed | No | Arriving (libstdc++ partial in GCC 16) |
 | Google Highway | Production, active | Scalable (tag-based) | Yes (`HWY_DYNAMIC_DISPATCH`) | x86, ARM, WASM, RISC-V |
 | xsimd | Production | Fixed | Optional (batch selection) | x86, ARM |
 | Agner Fog VCL | Mature | Fixed (explicit) | Manual | x86 only |
@@ -37,7 +37,7 @@ SIMD abstraction layers:
   Hardware registers (128/256/512+ bits)
 ```
 
-The `std::simd` proposal (`std::simd<T, Abi>`) follows a different philosophy: the `Abi` tag selects a fixed width at compile time (for example, `simd<float, simd_abi::fixed_size<8>>`), and there is no built-in runtime dispatch. Libraries like Highway complement this by adding the dispatch layer on top.
+`std::simd` (C++26) follows a different philosophy: the vector type fixes its width at compile time (for example, `std::simd::vec<float, 8>`, or `vec<float>` for the target's natural width), and there is no built-in runtime dispatch. Libraries like Highway complement this by adding the dispatch layer on top.
 
 ---
 
@@ -334,7 +334,7 @@ The `if constexpr` branches are dead-code-eliminated at compile time, so the bin
 ## Notes
 
 - Google Highway is the recommended portable SIMD library for production code today - it supports x86 (SSE2 through AVX-512), ARM (NEON, SVE, SVE2), WASM SIMD, and RISC-V V.
-- `std::experimental::simd` is available in GCC's libstdc++ but not in MSVC or libc++; it is not yet standardized as `std::simd`.
+- `std::experimental::simd` is available in GCC's libstdc++ but not in MSVC or libc++. Its standardized successor is C++26 `std::simd` in `<simd>`, with renamed types (`simd::vec`, `simd::mask`) and `select` instead of `where`.
 - Runtime dispatch (compiling for multiple targets, selecting at startup) is crucial for distributing binaries that run on varied hardware - Highway's `HWY_DYNAMIC_DISPATCH` automates this.
 - Prefer `_loadu_ps` (unaligned loads) over `_load_ps` (aligned) - modern CPUs have negligible penalty for unaligned access, and it avoids hard-to-diagnose alignment bugs.
 - Auto-vectorization by the compiler often produces good results for simple loops; use explicit SIMD only when the compiler demonstrably fails (check with `-fopt-info-vec` on GCC or `/Qvec-report:2` on MSVC).

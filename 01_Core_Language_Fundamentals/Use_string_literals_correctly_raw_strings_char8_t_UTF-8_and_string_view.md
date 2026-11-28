@@ -135,7 +135,8 @@ int main() {
     // 1. Basic raw string with backslashes
     std::string regex = R"(\d{3}-\d{3}-\d{4})";
     std::cout << "Regex: " << regex << "\n";
-    // Output: \d{3}-\d{3}-\d{4}  (no escaping needed!)
+    // Output: Regex: \d{3}-\d{3}-\d{4}
+    // No escaping needed: the backslashes reach the string unchanged.
 
     // 2. Multi-line raw string
     std::string sql = R"(

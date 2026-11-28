@@ -86,12 +86,13 @@ int main() {
     // Working... iteration 3
     // Working... iteration 4
     // --- Requesting stop ---
-    // Stop requested at iteration 4 - cleaning up and exiting
+    // Working... iteration 5
+    // Stop requested at iteration 5 - cleaning up and exiting
     //
-    // KEY: The worker ran iteration 4 FULLY (including sleep)
-    // before checking stop_requested(). The stop signal does NOT
-    // interrupt the thread - it only sets a flag that the thread
-    // polls at its convenience.
+    // KEY: The stop arrived at 350 ms, while iteration 4 was sleeping.
+    // The worker finished that sleep, started iteration 5, and only then
+    // checked stop_requested(). The stop signal does NOT interrupt the
+    // thread - it only sets a flag that the thread polls at its convenience.
 
     // === PREEMPTIVE (thread cancellation, NOT C++) ===
     // pthread_cancel() can kill a thread at any cancellation point.
@@ -161,9 +162,8 @@ int main() {
         std::cout << "Result: pi approx " << result << "\n\n";
     }
 
-    // === Using stop_source for manual control ===
+    // === Manual control: request_stop() before the destructor ===
     {
-        std::stop_source source;
         double result = 0;
 
         std::jthread worker([&](std::stop_token token) {
@@ -171,7 +171,11 @@ int main() {
         });
 
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        source.request_stop(); // explicit cancellation
+        // Explicit cancellation through the jthread's OWN stop source.
+        // A separate std::stop_source would do nothing here: the token the
+        // lambda receives belongs to the jthread, and an unrelated source's
+        // request_stop() never reaches it.
+        worker.request_stop();
         worker.join();
         std::cout << "Manual stop: pi approx " << result << "\n";
     }
@@ -185,11 +189,14 @@ int main() {
     //   Medium loop (us per iter): check every iteration
     //   I/O bound: use stop_callback instead of polling
 
-    // Output:
+    // Possible output (sample counts and estimates depend on timing):
     // Destroying jthread (auto stop)...
-    //   Cancelled after 5000 samples
-    //   pi approx 3.1416
-    // Result: pi approx 3.1416
+    //   Cancelled after 3353000 samples
+    //   pi approx 3.1403
+    // Result: pi approx 3.1403
+    //
+    //   Cancelled after 6872000 samples
+    // Manual stop: pi approx 3.14132
 }
 ```
 

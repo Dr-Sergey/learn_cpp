@@ -34,6 +34,15 @@ uninitialized_copy:   Calls copy constructors. Works for ALL types.
                       Exception-safe (destroys already-constructed on throw).
 ```
 
+### `std::destroy_at` vs `p->~T()`
+
+| Aspect | `p->~T()` | `std::destroy_at(p)` |
+| --- | --- | --- |
+| **Arrays** | Destroys only one element | Destroys entire array (C++20) |
+| **Constexpr** | No | Yes (C++20) |
+| **Readability** | Template-dependent syntax issues | Clean, generic |
+| **Type safety** | Must spell the exact type | Deduces type from pointer |
+
 ---
 
 ## Self-Assessment

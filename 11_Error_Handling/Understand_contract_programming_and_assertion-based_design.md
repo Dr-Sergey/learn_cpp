@@ -290,7 +290,7 @@ int main() {
 }
 // Expected output:
 //   Found 5 at: 2
-//   Defensive on unsorted: -1  (wrong - 3 IS in the data!)
+//   Defensive on unsorted: -1   <- wrong: 3 IS in the data!
 ```
 
 **Key Differences:**

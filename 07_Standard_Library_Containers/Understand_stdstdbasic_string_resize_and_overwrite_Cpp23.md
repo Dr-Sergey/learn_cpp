@@ -90,6 +90,34 @@ std::string new_way(const char* src, size_t len) {
 
 For large buffers (kilobytes and above), `new_way` avoids zeroing that memory first, which can make a measurable difference when called repeatedly.
 
+### Vector Patterns
+
+For `std::vector`, the standard hasn't provided a `resize_and_overwrite` equivalent yet (P1072 proposed `resize_default_init` but it was folded into the string version). The practical alternatives are shown here.
+
+```cpp
+#include <vector>
+#include <memory>
+#include <cstring>
+
+// Pattern 1: Reserve + placement
+template<typename T>
+void build_vector_no_init(std::vector<T>& v, size_t count) {
+    v.reserve(count);
+    // Use emplace_back to construct elements directly:
+    for (size_t i = 0; i < count; ++i)
+        v.emplace_back(compute_value(i));  // No default + assign, just construct
+}
+
+// Pattern 2: Use unique_ptr<T[]> for raw buffers
+auto buf = std::make_unique_for_overwrite<char[]>(4096);
+auto n = read(fd, buf.get(), 4096);  // Zero wasted initialization
+
+// Pattern 3: Propose resize_and_overwrite for vector (P1072)
+// Not yet standardized but under discussion
+```
+
+The `make_unique_for_overwrite` function (C++20) is the cleanest escape hatch when you need a raw buffer - it allocates but does not value-initialize. You pay for exactly the bytes you write.
+
 ---
 
 ## Self-Assessment

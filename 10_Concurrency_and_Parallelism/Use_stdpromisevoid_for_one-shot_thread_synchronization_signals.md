@@ -108,6 +108,7 @@ The fundamental difference between `promise<void>` and `condition_variable` is t
 #include <mutex>
 #include <condition_variable>
 #include <iostream>
+#include <syncstream>
 #include <vector>
 
 int main() {
@@ -188,7 +189,9 @@ int main() {
         for (int i = 0; i < 4; ++i) {
             waiters.emplace_back([shared_fut, i] {
                 shared_fut.get(); // blocks until set_value
-                std::cout << "Waiter " << i << " released\n";
+                // osyncstream: four threads print at once, and plain cout
+                // can interleave their pieces ("Waiter 3Waiter released")
+                std::osyncstream(std::cout) << "Waiter " << i << " released\n";
             });
         }
 
@@ -198,7 +201,7 @@ int main() {
         for (auto& t : waiters) t.join();
     }
 
-    // Output:
+    // Output (the four waiters are released in an unpredictable order):
     // --- promise<void> ---
     // Signal was remembered (not lost)
     //

@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-`std::filesystem` (in `<filesystem>`, namespace `std::filesystem` or `namespace fs = std::filesystem`) provides portable file/directory operations - listing, creating, copying, removing, querying - that work identically on Windows, Linux, and macOS.
+`std::filesystem` (in `<filesystem>`, namespace `std::filesystem` or `namespace fs = std::filesystem`) provides portable file/directory operations - listing, creating, copying, removing, querying - with the same API on Windows, Linux, and macOS. The API is portable, but path *syntax* is not: separators, roots, and case sensitivity still differ between systems, and a path string written for one system can mean something else on another (Q2 shows an example).
 
 Before C++17, portable file I/O meant either wrapping POSIX calls (which do not exist on Windows), using Boost.Filesystem, or writing your own platform-switching code. `std::filesystem` ended that. The same path arithmetic, directory iteration, and file queries now compile and work on every major platform.
 
@@ -157,17 +157,25 @@ int main() {
     // Output (Linux): "/home/user/documents/reports"
     // Output (Windows): "/home/user\\documents\\reports"
 
-    // --- Construct from Windows and convert ---
+    // --- A Windows path is only decomposed on Windows ---
     fs::path win_path(R"(C:\Users\Alice\file.txt)");
     std::cout << "filename:  " << win_path.filename() << "\n";
     std::cout << "stem:      " << win_path.stem() << "\n";
     std::cout << "extension: " << win_path.extension() << "\n";
     std::cout << "parent:    " << win_path.parent_path() << "\n";
-    // Output:
+    // Output (Windows):
     // filename:  "file.txt"
     // stem:      "file"
     // extension: ".txt"
     // parent:    "C:\\Users\\Alice"
+
+    // On Linux a backslash is an ordinary character in a POSIX file name,
+    // so the whole string is one component.
+    // Output (Linux):
+    // filename:  "C:\\Users\\Alice\\file.txt"
+    // stem:      "C:\\Users\\Alice\\file"
+    // extension: ".txt"
+    // parent:    ""
 
     // --- Replace parts ---
     fs::path p = "/project/src/main.cpp";
@@ -184,7 +192,8 @@ int main() {
     fs::path to   = "/home/user/project/include/header.h";
     fs::path rel  = fs::relative(to, from);
     std::cout << "relative: " << rel << "\n";
-    // Output: "../include/header.h"
+    // Output (Linux):   relative: "../include/header.h"
+    // Output (Windows): relative: "..\\include\\header.h"
 
     // --- Canonical (resolve symlinks, .., .) ---
     fs::path messy = "/home/user/../user/./documents";
@@ -192,7 +201,9 @@ int main() {
     fs::path clean = fs::canonical(messy, ec);
     if (!ec)
         std::cout << "canonical: " << clean << "\n";
-    // Output: "/home/user/documents"
+    // Prints canonical: "/home/user/documents" only if that directory exists:
+    // canonical() fails (and sets ec) for a path that does not exist.
+    // fs::weakly_canonical() or lexically_normal() work without the file.
 
     // --- Iterate path components ---
     fs::path long_path = "/usr/local/bin/gcc";

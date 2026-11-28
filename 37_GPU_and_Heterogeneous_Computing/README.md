@@ -2,7 +2,7 @@
 
 C++ for GPU and accelerator programming: CUDA, SYCL/oneAPI, OpenCL, std::execution GPU backends, data transfer optimization, unified memory, GPU-friendly data structures, and offloading with OpenMP.
 
-**Topics:** 13
+**Topics:** 14
 
 ## Contents
 
@@ -13,6 +13,7 @@ C++ for GPU and accelerator programming: CUDA, SYCL/oneAPI, OpenCL, std::executi
 - [Offload Computation with OpenMP Target Directives](Offload_computation_with_OpenMP_target_directives.md)
 - [Optimize Host-Device Data Transfer Patterns](Optimize_host-device_data_transfer_patterns.md)
 - [Profile GPU kernels with NSight and ROCProfiler](Profile_GPU_kernels_with_NSight_and_ROCProfiler.md)
+- [Run ML model inference from C++ with ONNX Runtime](Run_ML_model_inference_from_C++_with_ONNX_Runtime.md)
 - [Understand GPU memory hierarchy: registers, shared memory, L1, L2, global](Understand_GPU_memory_hierarchy_registers_shared_memory_L1_L2_global.md)
 - [Use CUDA Cooperative Groups for Flexible Thread Synchronization](Use_CUDA_Cooperative_Groups_for_flexible_thread_synchronization.md)
 - [Use OpenCL C++ Bindings for Vendor-Neutral GPU Programming](Use_OpenCL_C++_bindings_for_vendor-neutral_GPU_programming.md)

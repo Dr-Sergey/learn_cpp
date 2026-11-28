@@ -97,7 +97,8 @@ int main() {
     int x = 0;  // initialized!
     std::cout << "Initialized: " << x << '\n';
 }
-// Expected output:
+// Expected output with GCC (libstdc++; the what() text is implementation-defined,
+// and MSVC prints "invalid vector subscript"):
 // Unsigned wrap: 0
 // Caught: vector::_M_range_check: __n (which is 5) >= this->size() (which is 3)
 // Initialized: 0
@@ -109,7 +110,9 @@ The key safe alternatives: use `uint32_t` when you want wrapping arithmetic, use
 
 This is the most important thing to understand about UB, and the reason it trips experienced programmers. The compiler does not just "do something wrong" - it actively uses the absence of UB as a reasoning tool, which can delete code you thought was protecting you.
 
+<!-- compile: flags -O2 -->
 ```cpp
+#include <climits>
 #include <iostream>
 
 // The compiler ASSUMES signed overflow never happens.
@@ -141,13 +144,14 @@ void process(int* p) {
 int main() {
     std::cout << "check_overflow(INT_MAX) = " << std::boolalpha
               << check_overflow(INT_MAX) << '\n';
-    // With -O2, likely prints "true" (wrong!)
+    // With optimization, prints "true" (wrong!)
     // The compiler optimized away the overflow check
 
     int val = 42;
     process(&val);
 }
-// Expected output (with -O2):
+// Expected output with -O2 (GCC and Clang). GCC folds x + 1 > x to true even
+// at -O0; Clang prints false at -O0, where it really does the addition:
 // check_overflow(INT_MAX) = true
 // value: 42
 ```

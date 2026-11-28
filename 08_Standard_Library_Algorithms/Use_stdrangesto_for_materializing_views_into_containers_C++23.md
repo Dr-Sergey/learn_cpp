@@ -103,9 +103,9 @@ int main() {
 
 Notice how `| std::ranges::to<std::set>()` simultaneously materializes and deduplicates - you get a sorted, unique container from a range with duplicates in a single expression.
 
-### Q2: Show that ranges::to performs a single-pass collection without intermediate allocations
+### Q2: Show that ranges::to collects a lazy pipeline without intermediate containers
 
-This example instruments the pipeline so you can see the element-by-element interleaving. The entire filter-transform-take chain is processed in a single pass - there are no intermediate vectors created between stages:
+This example instruments the pipeline so you can see the element-by-element interleaving. No intermediate vectors are created between the stages; each element flows through filter and transform on its way into the result. The trace also shows two things that surprise most people:
 
 ```cpp
 #include <iostream>
@@ -130,17 +130,24 @@ int main() {
         | std::views::take(3)
         | std::ranges::to<std::vector>();
 
-    // Output shows interleaved filter/transform - single pass through data:
-    //   filter(1)       <- rejected
-    //   filter(2)       <- accepted
-    //   transform(2)    <- transformed immediately
-    //   filter(3)       <- rejected
-    //   filter(4)       <- accepted
-    //   transform(4)    <- etc.
-    //   filter(5)       <- rejected
-    //   filter(6)       <- accepted
+    // Output (MSVC STL):
+    //   filter(1)       <- pass 1: the vector counts the elements
+    //   filter(2)
+    //   filter(3)
+    //   filter(4)
+    //   filter(5)
+    //   filter(6)
+    //   filter(7)
+    //   filter(8)
+    //   transform(2)    <- pass 2: copy; filter_view cached begin(), so 1 and 2
+    //   filter(3)       <- are not filtered again
+    //   filter(4)
+    //   transform(4)    <- each element is transformed right after it is accepted
+    //   filter(5)
+    //   filter(6)
     //   transform(6)
-    // Stopped at take(3) - never touches 7, 8, 9, 10
+    //   filter(7)       <- stepping past the 3rd element: filter looks for the
+    //   filter(8)       <- next match before take sees that its count is used up
 
     std::cout << "\nResult: ";
     for (int x : result) std::cout << x << " ";
@@ -166,7 +173,13 @@ int main() {
 }
 ```
 
-The `take(3)` early-exit is a great illustration: because the pipeline is lazy, elements 7 through 10 are never even examined. If you had built this with intermediate `std::vector` materializations at each stage, you'd have done unnecessary work.
+The trace shows three things:
+
+- **No intermediate containers.** Within a pass, each element goes through filter and then transform before the next one is looked at. With a `std::vector` materialized after each stage, you would filter all ten elements, then transform all five matches, and only then take three.
+- **Two passes, not one.** `ranges::to<std::vector>` constructs the vector from the range. The filtered range has no `size()`, but it is a forward range, so the vector's range constructor walks it once to count the elements and allocate exactly, then again to copy them. Lazy views recompute on every pass, so side effects in the lambdas run twice. Never put side effects you depend on in a view pipeline, and when the pipeline is expensive, collect it once and reuse the container.
+- **`take` stops late, not early.** After the third element, the pipeline still advances the iterator once more, and the filter keeps going until it finds the next match (8). Only elements 9 and 10 are never examined.
+
+The exact trace depends on the standard library. Counting a forward range before copying it is a common implementation choice, because it lets the container allocate exactly once, so do not write code that relies on a single pass.
 
 ### Q3: Use ranges::to to build a map from a transformed range of pairs
 

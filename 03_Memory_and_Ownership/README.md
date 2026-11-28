@@ -2,7 +2,7 @@
 
 Smart pointers (unique_ptr, shared_ptr), RAII, allocators, PMR, memory layout, and ownership semantics.
 
-**Topics:** 36
+**Topics:** 33
 
 ## Contents
 
@@ -19,15 +19,12 @@ Smart pointers (unique_ptr, shared_ptr), RAII, allocators, PMR, memory layout, a
 - [Understand `memory_resource` Interface and How to Chain Fallback Allocators](Understand_memory_resource_interface_and_how_to_chain_fallback_allocators.md)
 - [Understand Dangling Pointers vs Dangling References — UB in Both Cases](Understand_dangling_pointers_vs_dangling_references_UB_in_both_cases.md)
 - [Understand How Deleter Types Affect `unique_ptr` Size](Understand_how_deleter_types_affect_unique_ptr_size.md)
-- [Understand implicit object creation and std::start_lifetime_as (C++20/C++23)](Understand_implicit_object_creation_and_stdstdstart_lifetime_as_Cpp20_and_Cpp23.md)
 - [Understand Placement `new` and Its Valid Use Cases](Understand_placement_new_and_its_valid_use_cases.md)
 - [Understand RAII and Apply It to All Resource Types](Understand_RAII_and_apply_it_to_all_resource_types.md)
 - [Understand Stack vs Heap Allocation Tradeoffs and Prefer Stack Allocation](Understand_stack_vs_heap_allocation_tradeoffs_and_prefer_stack_allocation.md)
-- [Understand std::destroy_at vs Explicit Destructor Call and Their Guarantees](Understand_stddestroy_at_vs_explicit_destructor_call_and_their_guarantees.md)
 - [Understand std::owner_less for comparing weak_ptr in ordered containers](Understand_stdstdowner_less_for_comparing_weak_ptr_in_ordered_containers.md)
 - [Understand std::pmr::monotonic_buffer_resource and Arena Allocation](Understand_stdpmrmonotonic_buffer_resource_and_arena_allocation.md)
 - [Understand Strict Aliasing Rules and Their Impact on Optimization](Understand_strict_aliasing_rules_and_their_impact_on_optimization.md)
-- [Understand the Dangers of Dangling Pointers and How Ownership Semantics Eliminate Them](Understand_the_dangers_of_dangling_pointers_and_how_ownership_semantics_eliminat.md)
 - [Understand the operator new/delete Overloading and Class-Specific Allocators](Understand_the_operator_newdelete_overloading_and_class-specific_allocators.md)
 - [Understand the Small String Optimization (SSO) in std::string](Understand_the_small_string_optimization_SSO_in_stdstring.md)
 - [Use make_unique and make_shared Instead of Raw new](Use_make_unique_and_make_shared_instead_of_raw_new.md)

@@ -390,7 +390,7 @@ int main() {
     //   Order processed successfully
     //   [scope_success] Committing order #42     <- runs (normal exit)
     //   [scope_exit] Logging order #42 attempt   <- runs (always)
-    //   scope_fail does NOT run
+    //   (scope_fail does NOT run)
 
     std::cout << "\n";
 
@@ -404,7 +404,7 @@ int main() {
     //   Processing order #42...
     //   [scope_fail] Rolling back order #42      <- runs (exception exit)
     //   [scope_exit] Logging order #42 attempt   <- runs (always)
-    //   scope_success does NOT run
+    //   (scope_success does NOT run)
 
     return 0;
 }

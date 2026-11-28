@@ -296,7 +296,7 @@ int main() {
         std::cout << "Second: " << fut2.get() << "\n";
     }
 
-    // Output:
+    // Possible output (the times vary from run to run):
     // async: 42 in 100ms
     // packaged_task: 42 in 300ms
     // First: 42

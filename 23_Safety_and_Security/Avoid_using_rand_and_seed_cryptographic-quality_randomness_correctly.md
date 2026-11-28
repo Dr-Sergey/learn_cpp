@@ -8,7 +8,7 @@
 
 ## Topic Overview
 
-This topic focuses on proper seeding of mt19937 and OS-level entropy for key material - complementing #737 (rand() problems, random_device basics, cross-platform API).
+This topic focuses on proper seeding of mt19937 and OS-level entropy for key material.
 
 The reason this trips people up is that mt19937 looks secure on the surface - it produces numbers that pass every statistical test, it has a period of 2^19937, and its output shows no obvious patterns. But "statistical quality" and "cryptographic security" are completely different things. The difference comes down to this: given enough outputs, can an attacker reconstruct the internal state and predict every future value? For mt19937 the answer is yes, after only 624 consecutive outputs. That makes it completely unsuitable for any security use.
 
@@ -219,7 +219,6 @@ Each of these OS calls ultimately draws from a kernel-maintained entropy pool se
 
 ## Notes
 
-- Complementary to #737 (rand() demos, random_device usage, BCryptGenRandom).
 - `std::random_device` on some platforms (MinGW) may be deterministic. Always verify.
 - For tokens/nonces: use OS entropy directly (getrandom, arc4random_buf).
 - For simulations: mt19937 with full seed_seq seeding is excellent.

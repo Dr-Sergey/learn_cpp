@@ -116,9 +116,9 @@ int main() {
     // Using &p calls the overloaded operator&
     void* via_ampersand = &p;
     std::cout << "&p              = " << via_ampersand << "\n";
-    // Output:
+    // Output (a null pointer prints as 0 with libstdc++, 0000000000000000 with MSVC):
     //   custom operator& called
-    //   &p              = 0  (nullptr)
+    //   &p              = 0
 
     // Using std::addressof bypasses the overload
     Proxy* real_addr = std::addressof(p);

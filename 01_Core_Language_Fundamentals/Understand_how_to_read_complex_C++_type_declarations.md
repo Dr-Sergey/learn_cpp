@@ -210,20 +210,20 @@ void print_type() {
 
 int main() {
     // Decode complex types at compile time
-    print_type<void (*)(int)>();
-    // Output: void (*)(int)
+    // Output (GCC, demangled):     MSVC prints the same types with __cdecl added
+    print_type<void (*)(int)>();               // void (*)(int)
+    print_type<int (*(*)(int, int))[5]>();     // int (*(*)(int, int)) [5]
+    print_type<void (*(*[3])())(int)>();       // void (*(* [3])())(int)
 
-    print_type<int (*(*)(int, int))[5]>();
-    // Output: int (*(*(int, int)))[5]
-    // "pointer to function(int,int) returning pointer to array of 5 ints"
-
-    print_type<void (*(*[3])())(int)>();
-    // Array of 3 pointers to functions returning pointer to function(int)->void
+    // Read them as:
+    //   pointer to function(int) returning void
+    //   pointer to function(int, int) returning pointer to array of 5 ints
+    //   array of 3 pointers to functions() returning pointer to function(int) returning void
 
     // Online tool: cdecl.org
     // Input:  "declare signal as function (int, pointer to function (int) returning void)
     //          returning pointer to function (int) returning void"
-    // Output: void (*signal(int, void (*)(int)))(int)
+    // Answer: void (*signal(int, void (*)(int)))(int)
 
     // Tip: In practice, always use type aliases instead of writing complex declarations:
     using FuncPtr = void(*)(int);
@@ -234,7 +234,7 @@ int main() {
 
 **How it works:**
 
-- `__cxa_demangle` (GCC/Clang) converts mangled type names to human-readable form.
+- `__cxa_demangle` (GCC/Clang on the Itanium ABI) converts mangled type names to human-readable form. MSVC's `typeid(T).name()` is already readable, but it includes calling conventions: `void (__cdecl*)(int)`.
 - cdecl.org accepts English descriptions and produces C/C++ declarations (and vice versa).
 - The best practice: never write complex declarations - use `using` aliases to break them into readable pieces.
 

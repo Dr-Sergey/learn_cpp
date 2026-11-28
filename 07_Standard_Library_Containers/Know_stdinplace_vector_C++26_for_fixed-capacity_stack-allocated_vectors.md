@@ -280,7 +280,8 @@ int main() {
     } catch (const std::bad_alloc& e) {
         std::cout << "push_back threw std::bad_alloc: " << e.what() << "\n";
     }
-    // Output: push_back threw std::bad_alloc: std::bad_alloc
+    // Output (libstdc++; what() is implementation-defined, MSVC says "bad allocation"):
+    //   push_back threw std::bad_alloc: std::bad_alloc
 
     // --- Method 2: try_push_back returns false ---
     bool ok = v.try_push_back(5);

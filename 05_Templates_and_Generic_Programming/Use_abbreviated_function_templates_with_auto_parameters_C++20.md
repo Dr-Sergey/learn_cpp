@@ -77,7 +77,9 @@ void f(auto x, auto y) {
 // template <typename T>
 // void f(T x, T y);    // <- forces SAME type for both params
 
-// To force the same type with abbreviated syntax, you can't — use traditional syntax:
+// To force the same type with abbreviated syntax you need a constraint,
+// void same(auto x, auto y) requires std::same_as<decltype(x), decltype(y)>;
+// but the traditional syntax says it more directly:
 template <typename T>
 void same_type(T x, T y) {
     std::cout << "same_type(" << x << ", " << y << ")\n";
@@ -106,7 +108,8 @@ int main() {
 
     return 0;
 }
-// Expected output:
+// Expected output with GCC (typeid names are implementation-defined;
+// MSVC prints int, double, char and class std::basic_string<...> instead):
 //   f(42, 3.14)
 //     x type: i, y type: d
 //   f(hello, 100)
@@ -187,7 +190,7 @@ int main() {
 // Expected output:
 //   integral: 42 (size=4)
 //   floating: 3.14 (size=8)
-//   integral: 100 (size=4 or 8)
+//   integral: 100 (size=4)      <- sizeof(long): 4 on Windows, 8 on 64-bit Linux/macOS
 //   floating: 2.718 (size=4)
 //   const ref to integral: 99
 //   const ref to integral: 42

@@ -68,7 +68,7 @@ void cold_function(std::vector<double>& data) {
 }
 
 int main() {
-    std::vector<double> data(10'000'000);
+    std::vector<double> data(2'000'000);
     std::iota(data.begin(), data.end(), 0.1);
 
     for (int i = 0; i < 10; ++i) {
@@ -141,7 +141,7 @@ int main() {
 // 2. perf record -g -- ./app
 // 3. perf annotate --symbol=sum_columns
 //
-// Output (annotated assembly):
+// What perf annotate shows (illustrative; the exact percentages vary by CPU):
 //    Percent | Source code / Assembly
 //    --------+-------------------------------------------
 //     0.50%  |   mov    eax, DWORD PTR [rsi+rcx*4]    ; load result[j]
@@ -149,20 +149,25 @@ int main() {
 //     2.10%  |   mov    DWORD PTR [rsi+rcx*4], eax    ; store result[j]
 //     0.80%  |   add    rdx, 1                        ; i++
 //
-// The 87.3% on the `add` instruction means:
+// A large share on the `add` instruction means:
 //   - The CPU stalls HERE waiting for data from memory
 //   - Column-major access pattern causes cache misses
-//   - Each access jumps 4096*4 = 16KB -> misses L1 (32KB) after 2 rows!
+//   - Each access jumps 4096*4 = 16 KB. With a 16 KB stride every address
+//     maps to the same L1 set, so only as many lines as the cache has ways
+//     (8-12) stay cached, and each 64-byte line is evicted before the next
+//     column could reuse it.
 //
 // Fix: transpose the loop order (row-major access):
 //   for (int i = 0; i < rows; ++i)
 //     for (int j = 0; j < cols; ++j)
 //       result[j] += matrix[i * cols + j];  // stride = 1 (sequential)
 //
-// After fix: the 87% hotspot drops to ~5% (hits L1 cache).
+// After the fix (measured, -O2): 10 passes take 40 ms instead of 1.6 s with
+// clang 19, and 0.13 s instead of 2.1 s with GCC 11. Sequential access also
+// lets clang vectorize the inner loop.
 ```
 
-The 87.3% concentration on a single `add` instruction is a classic cache-miss fingerprint. The instruction itself is trivial - an integer add - but the CPU is stalled for hundreds of cycles waiting for `matrix[i*cols+j]` to arrive from DRAM. Swapping the loop order makes that access sequential and eliminates most of the stalls.
+A concentration like that on a single `add` instruction is a classic cache-miss fingerprint. The instruction itself is trivial - an integer add - but the CPU is stalled for hundreds of cycles waiting for `matrix[i*cols+j]` to arrive from DRAM. Swapping the loop order makes that access sequential and eliminates most of the stalls.
 
 ### Q3: CPU cycles, instructions, and IPC
 

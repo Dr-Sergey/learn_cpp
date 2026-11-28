@@ -170,7 +170,7 @@ int main() {
     v.emplace_back("B", 2);
     // Output:
     //   Constructor: Widget(B, 2)     <- constructed directly in vector storage
-    // No move/copy! One fewer constructor call.
+    // (No move or copy: one fewer constructor call.)
 
     // === push_back with existing object ===
     std::cout << "\npush_back(existing):\n";

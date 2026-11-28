@@ -30,8 +30,8 @@ There are three common ways to construct a `system_error`. The most important ru
 #include <system_error>
 #include <cerrno>
 
-// From errno + system_category
-throw std::system_error(errno, std::system_category(), "open() failed");
+// From errno + generic_category (errno values are generic: see Notes)
+throw std::system_error(errno, std::generic_category(), "open() failed");
 
 // From errc (portable)
 throw std::system_error(
@@ -103,7 +103,7 @@ void read_file(const std::string& path) {
     int fd = ::open(path.c_str(), O_RDONLY);
     if (fd == -1) {
         // errno is set by open() - capture it IMMEDIATELY
-        throw std::system_error(errno, std::system_category(),
+        throw std::system_error(errno, std::generic_category(),
                                 "open(\"" + path + "\")");
     }
 
@@ -112,7 +112,7 @@ void read_file(const std::string& path) {
     if (n == -1) {
         int saved_errno = errno;
         ::close(fd);
-        throw std::system_error(saved_errno, std::system_category(),
+        throw std::system_error(saved_errno, std::generic_category(),
                                 "read(\"" + path + "\")");
     }
 
@@ -139,7 +139,7 @@ int main() {
 //   what():     open("/nonexistent/path/file.txt"): No such file or directory
 //   value():    2
 //   message():  No such file or directory
-//   category(): system
+//   category(): generic
 //   -> File does not exist (portable check).
 ```
 
@@ -162,10 +162,10 @@ The comparison `ec == std::errc::permission_denied` works across platforms becau
 void demonstrate_code_comparison() {
     // Simulate various system errors and compare portably
     std::error_code codes[] = {
-        {EACCES,  std::system_category()},   // Permission denied
-        {ENOENT,  std::system_category()},   // No such file
-        {EEXIST,  std::system_category()},   // File exists
-        {ENOMEM,  std::system_category()},   // Out of memory
+        {EACCES,  std::generic_category()},   // Permission denied
+        {ENOENT,  std::generic_category()},   // No such file
+        {EEXIST,  std::generic_category()},   // File exists
+        {ENOMEM,  std::generic_category()},   // Out of memory
     };
 
     for (const auto& ec : codes) {
@@ -187,7 +187,7 @@ void demonstrate_code_comparison() {
 
 void catch_and_switch() {
     try {
-        throw std::system_error(EACCES, std::system_category(), "resource access");
+        throw std::system_error(EACCES, std::generic_category(), "resource access");
     } catch (const std::system_error& e) {
         // Switch on the portable error condition:
         const auto& ec = e.code();
@@ -210,13 +210,13 @@ int main() {
     catch_and_switch();
 }
 // Expected output (Linux):
-//   Code 13 [system]: Permission denied
+//   Code 13 [generic]: Permission denied
 //     -> PORTABLE: permission denied
-//   Code 2 [system]: No such file or directory
+//   Code 2 [generic]: No such file or directory
 //     -> PORTABLE: file not found
-//   Code 17 [system]: File exists
+//   Code 17 [generic]: File exists
 //     -> PORTABLE: file already exists
-//   Code 12 [system]: Cannot allocate memory
+//   Code 12 [generic]: Cannot allocate memory
 //     -> PORTABLE: out of memory
 //
 //   Handle: ask user for elevated privileges
@@ -229,10 +229,12 @@ ec == std::errc::permission_denied
   |
 ec.category().equivalent(ec.value(), errc::permission_denied)
   |
-system_category maps OS error code to generic_category
+generic_category: the value IS an errno, so it matches when the numbers match
+system_category:  maps the OS's native code to the portable condition
   |
-On Linux: EACCES(13) maps to errc::permission_denied -> true
-On Windows: ERROR_ACCESS_DENIED(5) maps to errc::permission_denied -> true
+generic, EACCES (13), any OS                 -> permission_denied -> true
+system,  ERROR_ACCESS_DENIED (5), Windows     -> permission_denied -> true
+system,  13 on Windows = ERROR_INVALID_DATA   -> NOT permission_denied (see Notes)
 ```
 
 ---
@@ -263,7 +265,7 @@ public:
     {
         fp_ = std::fopen(path.c_str(), mode);
         if (!fp_)
-            throw std::system_error(errno, std::system_category(),
+            throw std::system_error(errno, std::generic_category(),
                                     "fopen(\"" + path + "\", \"" + mode + "\")");
     }
 
@@ -282,19 +284,19 @@ public:
     // Read entire file into a string
     std::string read_all() {
         if (std::fseek(fp_, 0, SEEK_END) != 0)
-            throw std::system_error(errno, std::system_category(),
+            throw std::system_error(errno, std::generic_category(),
                                     "fseek(\"" + path_ + "\")");
 
         long size = std::ftell(fp_);
         if (size < 0)
-            throw std::system_error(errno, std::system_category(),
+            throw std::system_error(errno, std::generic_category(),
                                     "ftell(\"" + path_ + "\")");
 
         std::rewind(fp_);
         std::string content(static_cast<size_t>(size), '\0');
         size_t n = std::fread(content.data(), 1, content.size(), fp_);
         if (n != content.size() && std::ferror(fp_))
-            throw std::system_error(errno, std::system_category(),
+            throw std::system_error(errno, std::generic_category(),
                                     "fread(\"" + path_ + "\")");
 
         content.resize(n);
@@ -305,7 +307,7 @@ public:
     void write(const std::string& data) {
         size_t n = std::fwrite(data.data(), 1, data.size(), fp_);
         if (n != data.size())
-            throw std::system_error(errno, std::system_category(),
+            throw std::system_error(errno, std::generic_category(),
                                     "fwrite(\"" + path_ + "\")");
     }
 
@@ -358,7 +360,7 @@ C function call -> check return value -> if error:
   int saved = errno;           // Save IMMEDIATELY (next call may change it)
   throw std::system_error(     // Throw with:
       saved,                   //   errno value
-      std::system_category(),  //   OS error category
+      std::generic_category(),  //   errno values belong here
       "context message"        //   what happened
   );
 ```
@@ -370,6 +372,7 @@ C function call -> check return value -> if error:
 - **Save `errno` immediately** - any intervening function call (including `close()`, `std::string` allocation) may overwrite it.
 - **`std::system_category()`** maps to OS errors: `errno` values on POSIX, `GetLastError()` values on Windows.
 - **`std::generic_category()`** maps to portable `std::errc` values - use for cross-platform error creation.
+- **Pair `errno` with `generic_category()`, never with `system_category()`.** On POSIX the two agree, so the mistake is invisible on Linux. On Windows `system_category()` reads the number as a `GetLastError()` code: run with `system_category()`, the Q2 example printed `Code 13 [system]: The data is invalid.` for `EACCES`, reported `ENOMEM` (12, `ERROR_INVALID_ACCESS` to Windows) as *permission denied*, and took the wrong branch in `catch_and_switch`. Use `system_category()` for `GetLastError()` and other native codes.
 - **`filesystem_error`** derives from `system_error` - catching `system_error` also catches filesystem errors.
 - **Dual API pattern:** Provide a throwing version and an `error_code` overload, like the standard library does for `<filesystem>`.
 - **`what()` includes both your context message and the system's error description** - e.g., `"open(\"/foo\"): No such file or directory"`.

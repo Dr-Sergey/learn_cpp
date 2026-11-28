@@ -99,6 +99,7 @@ void print_chain(const std::exception& e, int depth = 0) {
 
 This example builds a three-level chain: I/O at the bottom, config parsing in the middle, application startup at the top. Each layer catches whatever went wrong below it and wraps it in its own exception type, adding context without discarding the original cause.
 
+<!-- compile: norun: clang 19 for the msvc abi crashes walking chains deeper than one level (see notes); output verified with gcc 11 and msvc 19.44 -->
 ```cpp
 #include <iostream>
 #include <fstream>
@@ -195,6 +196,7 @@ A developer reading the log immediately knows to look at the file system rather 
 
 This takes the traversal idea further by extracting it into reusable utilities: one that formats the whole chain as a string, one that measures the depth, and one that extracts just the root cause. These are the functions you'd put in a logging utility class.
 
+<!-- compile: norun: clang 19 for the msvc abi crashes walking chains deeper than one level (see notes); output verified with gcc 11 and msvc 19.44 -->
 ```cpp
 #include <iostream>
 #include <exception>
@@ -349,3 +351,4 @@ The rule of thumb: wrap when you can add context that the level above genuinely 
 - **Alternative in C++23:** `std::stacktrace` can provide automatic stack traces, reducing the need for manual nesting in some cases.
 - **Thread safety:** `exception_ptr` is reference-counted and safe to copy across threads.
 - **Don't over-nest:** 2-3 levels of nesting are informative; 10+ levels are noise. Nest at abstraction boundaries, not at every function.
+- **Toolchain bug to know about:** Clang 19 targeting the MSVC ABI (`clang-cl`, or `clang++` on Windows with the MSVC STL) builds programs that crash with an access violation when walking a chain more than one level deep: throwing the chain works, but rethrowing the innermost levels fails, even from an `exception_ptr` outside any `catch` block. One-level chains work. MSVC itself, GCC and Clang on Linux run the examples above correctly. If you use clang-cl, test your chain walker before relying on it in a crash handler.
