@@ -1,7 +1,7 @@
 # Understand COM ABI Implications on Windows
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** COM  - Windows platform (Component Object Model)  
+**Standard:** Not version-specific (Windows COM)  
 **Reference:** https://learn.microsoft.com/en-us/windows/win32/com/the-component-object-model  
 
 ---

@@ -1,6 +1,6 @@
 # Measure and enforce code coverage with gcov, lcov, and llvm-cov
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

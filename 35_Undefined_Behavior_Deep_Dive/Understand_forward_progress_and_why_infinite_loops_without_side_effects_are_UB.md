@@ -1,7 +1,7 @@
 # Understand forward progress and why infinite loops without side effects are UB
 
 **Category:** Undefined Behavior Deep Dive  
-**Standard:** C++11 (forward progress), C++26 (P2809: trivial infinite loops)  
+**Standard:** C++11, C++26 (forward progress since C++11; P2809 trivial infinite loops in C++26)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/multithread>  
 
 ---

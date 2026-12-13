@@ -1,7 +1,7 @@
 # Deprecate and remove library APIs safely with `[[deprecated]]` and `= delete`
 
 **Category:** API and Library Design  
-**Standard:** C++14 (`[[deprecated]]`), C++17 (on enumerators and namespaces), C++26 (`= delete("reason")`)  
+**Standard:** C++14, C++17, C++26 (`[[deprecated]]` C++14; on enumerators and namespaces C++17; `= delete("reason")` C++26)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/attributes/deprecated>  
 
 ---

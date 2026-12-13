@@ -1,7 +1,7 @@
 # Handle POSIX signals safely with async-signal-safe code
 
 **Category:** Cross Platform Development  
-**Standard:** C++11 (`std::signal`, `std::sig_atomic_t`); POSIX for `sigaction` and friends  
+**Standard:** C++11 (`std::signal`, `std::sig_atomic_t`; POSIX for `sigaction`)  
 **Reference:** <https://man7.org/linux/man-pages/man7/signal-safety.7.html>  
 
 ---

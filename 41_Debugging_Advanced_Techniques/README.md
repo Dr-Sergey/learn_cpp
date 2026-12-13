@@ -30,5 +30,5 @@ r (record and replay) allows reverse debugging — step backwards through execut
 - Core dumps + symbols enable post-mortem debugging — configure ulimit -c unlimited on Linux
 - Distributed tracing (OpenTelemetry) helps debug issues across microservice boundaries
 - std::stacktrace (C++23) provides programmatic stack traces without platform-specific code
-- Debugging optimized code requires understanding that variables may be optimized out — use olatile hints
+- Debugging optimized code requires understanding that variables may be optimized out — use `volatile` hints
 - Memory debugging tools (Valgrind, Dr. Memory) find leaks and corruption the sanitizers may miss

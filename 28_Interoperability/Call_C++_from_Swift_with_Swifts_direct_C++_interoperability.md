@@ -1,7 +1,7 @@
 # Call C++ from Swift with Swift's direct C++ interoperability
 
 **Category:** Interoperability  
-**Standard:** C++17 or later on the C++ side; Swift 5.9+  
+**Standard:** C++17 (Swift 5.9+)  
 **Reference:** <https://www.swift.org/documentation/cxx-interop/>  
 
 ---

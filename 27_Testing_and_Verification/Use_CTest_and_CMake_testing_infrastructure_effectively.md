@@ -1,6 +1,6 @@
 # Use CTest and CMake testing infrastructure effectively
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

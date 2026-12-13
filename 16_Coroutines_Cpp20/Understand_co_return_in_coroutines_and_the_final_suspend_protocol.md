@@ -1,6 +1,6 @@
 # Understand co_return in coroutines and the final_suspend protocol
 
-**Category:** Core Language Fundamentals  
+**Category:** Coroutines Cpp20  
 **Standard:** C++20  
 **Reference:** <https://en.cppreference.com/w/cpp/language/coroutines>  
 
@@ -59,7 +59,7 @@ have a dangling frame or a double-destroy:
 | `suspend_always{}` | Coroutine suspends at end - frame stays alive | You need to read the result after completion |
 | `suspend_never{}` | Coroutine destroys itself immediately | Fire-and-forget; nothing reads the result |
 
-### Complete Task<T> Implementation
+### Complete `Task<T>` Implementation
 
 Here's a minimal but complete `Task<T>` that puts all the pieces together. Notice that
 `final_suspend` returns `suspend_always` so the `get()` method can safely access the result:

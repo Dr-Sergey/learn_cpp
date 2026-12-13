@@ -18,7 +18,7 @@ This folder digs into one of the most important and most misunderstood corners o
 - [Understand Pointer Provenance and std::launder](Understand_pointer_provenance_and_stdlaunder.md)
 - [Understand Sequencing Rules and Evaluation Order Since C++17](Understand_sequencing_rules_and_evaluation_order_since_C++17.md)
 - [Understand signed integer overflow UB and why it enables optimizations](Understand_signed_integer_overflow_UB_and_why_it_enables_optimizations.md)
-- [Use UBSan, ASan, MSan, and Static Analyzers for UB Detection](Use_UBSan_ASan_MSan_and_static_analyzers_for_UB_detection.md)
+- [Use UBSan and static analyzers to catch undefined behavior](Use_UBSan_and_static_analyzers_to_catch_undefined_behavior.md)
 
 ## Notes
 

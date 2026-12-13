@@ -1,7 +1,7 @@
 # Write Portable SIMD Code with Highway and std::simd
 
 **Category:** Cross Platform Development  
-**Standard:** C++26 (`std::simd`); Parallelism TS 2 for the experimental version  
+**Standard:** C++26 (`std::simd`; Parallelism TS 2 for the experimental version)  
 **Reference:** <https://en.cppreference.com/w/cpp/experimental/simd>  
 
 ---
@@ -232,6 +232,15 @@ Sometimes you want the compiler to select the right code path at build time rath
 #include <iostream>
 #include <vector>
 #include <chrono>
+#if defined(__AVX2__)
+#include <immintrin.h>
+#endif
+#if defined(__SSE2__)
+#include <xmmintrin.h>
+#endif
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+#endif
 
 // Detect SIMD capability at compile time
 enum class SimdLevel { None, SSE2, AVX2, AVX512, NEON };
@@ -267,7 +276,6 @@ void scale_array(float* data, std::size_t n, float factor) {
 
     if constexpr (level == SimdLevel::AVX2 || level == SimdLevel::AVX512) {
         #if defined(__AVX2__)
-        #include <immintrin.h>
         __m256 vfactor = _mm256_set1_ps(factor);
         std::size_t i = 0;
         for (; i + 8 <= n; i += 8) {
@@ -279,7 +287,6 @@ void scale_array(float* data, std::size_t n, float factor) {
         #endif
     } else if constexpr (level == SimdLevel::SSE2) {
         #if defined(__SSE2__)
-        #include <xmmintrin.h>
         __m128 vfactor = _mm_set1_ps(factor);
         std::size_t i = 0;
         for (; i + 4 <= n; i += 4) {
@@ -291,7 +298,6 @@ void scale_array(float* data, std::size_t n, float factor) {
         #endif
     } else if constexpr (level == SimdLevel::NEON) {
         #if defined(__ARM_NEON)
-        #include <arm_neon.h>
         float32x4_t vfactor = vdupq_n_f32(factor);
         std::size_t i = 0;
         for (; i + 4 <= n; i += 4) {

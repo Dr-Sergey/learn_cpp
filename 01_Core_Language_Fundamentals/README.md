@@ -1,8 +1,8 @@
 # Core Language Fundamentals
 
-This is the bedrock. Everything else in the project leans on the rules collected here: how types behave, how objects get initialized, how control flow and attributes work, and the quiet language rules that decide whether your code does what you think it does. None of it is glamorous, but it's the stuff that separates "it compiled" from "I know why it compiled." Work through these first.
+This is the bedrock. Everything else in the project leans on the rules collected here: how types behave, how objects get initialized, how names are organized in namespaces and found by lookup, how control flow and attributes work, and the quiet language rules that decide whether your code does what you think it does. None of it is glamorous, but it's the stuff that separates "it compiled" from "I know why it compiled." Work through these first.
 
-**Topics:** 64
+**Topics:** 65
 
 ## Contents
 
@@ -23,16 +23,17 @@ This is the bedrock. Everything else in the project leans on the rules collected
 - [Know the initialization rules for static local variables and their thread-safety](Know_the_initialization_rules_for_static_local_variables_and_their_thread-safety.md)
 - [Know the lifetime extension rules for temporaries bound to const references](Know_the_lifetime_extension_rules_for_temporaries_bound_to_const_references.md)
 - [Know the rules for [[no_unique_address]] and its effect on class layout](Know_the_rules_for_no_unique_address_and_its_effect_on_class_layout.md)
+- [Know the rules for default arguments, and why overrides don't change them](Know_the_rules_for_default_arguments_and_why_overrides_dont_change_them.md)
 - [Know the rules for delegating constructors and their exception safety implications](Know_the_rules_for_delegating_constructors_and_their_exception_safety_implicatio.md)
 - [Know the rules for initializing references to base class subobjects](Know_the_rules_for_initializing_references_to_base_class_subobjects.md)
 - [Know the rules of structured bindings (C++17)](Know_the_rules_of_structured_bindings_C++17.md)
 - [Know when and how to use __has_include for conditional compilation](Know_when_and_how_to_use___has_include_for_conditional_compilation.md)
 - [Master brace-initialization and the uniform initialization syntax](Master_brace-initialization_and_the_uniform_initialization_syntax.md)
 - [Master the rules of aggregate initialization](Master_the_rules_of_aggregate_initialization.md)
+- [Organize code with namespaces: unnamed, inline, nested, and aliases](Organize_code_with_namespaces_unnamed_inline_nested_and_aliases.md)
 - [Understand [[fallthrough]] in switch statements and why it matters](Understand_fallthrough_in_switch_statements_and_why_it_matters.md)
 - [Understand aggregate CTAD and its interaction with designated initializers](Understand_aggregate_CTAD_and_its_interaction_with_designated_initializers.md)
 - [Understand bit fields and their portability constraints](Understand_bit_fields_and_their_portability_constraints.md)
-- [Understand co_return in coroutines and the final_suspend protocol](Understand_co_return_in_coroutines_and_the_final_suspend_protocol.md)
 - [Understand constexpr variables and when they are evaluated at compile time](Understand_constexpr_variables_and_when_they_are_evaluated_at_compile_time.md)
 - [Understand constinit (C++20) to guarantee static initialization](Understand_constinit_C++20_to_guarantee_static_initialization.md)
 - [Understand explicit constructor and conversion operators](Understand_explicit_constructor_and_conversion_operators.md)
@@ -43,7 +44,6 @@ This is the bedrock. Everything else in the project leans on the rules collected
 - [Understand inheriting constructors and their limitations](Understand_inheriting_constructors_and_their_limitations.md)
 - [Understand inline variables (C++17) and their use in headers](Understand_inline_variables_C++17_and_their_use_in_headers.md)
 - [Understand integer literal suffixes and their effect on type deduction](Understand_integer_literal_suffixes_and_their_effect_on_type_deduction.md)
-- [Understand lambda capture of *this vs this (C++17)](Understand_lambda_capture_of_this_vs_this_C++17.md)
 - [Understand linkage: internal, external, no linkage, and module linkage](Understand_linkage_internal_external_no_linkage_and_module_linkage.md)
 - [Understand member initializer lists and their order of initialization](Understand_member_initializer_lists_and_their_order_of_initialization.md)
 - [Understand multidimensional subscript operator[] (C++23)](Understand_multidimensional_subscript_operator_C++23.md)
@@ -67,6 +67,7 @@ This is the bedrock. Everything else in the project leans on the rules collected
 - [Use = delete("reason") and user-generated static_assert messages (C++26)](Use_delete_with_a_reason_and_user-generated_static_assert_messages_C++26.md)
 - [Use if-init and switch-init statements (C++17)](Use_if-init_and_switch-init_statements_C++17.md)
 - [Use nullptr instead of NULL or 0 for null pointers](Use_nullptr_instead_of_NULL_or_0_for_null_pointers.md)
+- [Use pointers to data members and member functions](Use_pointers_to_data_members_and_member_functions.md)
 - [Use range-based for loops correctly and know their caveats](Use_range-based_for_loops_correctly_and_know_their_caveats.md)
 - [Use string literals correctly: raw strings, char8_t, UTF-8, and string_view](Use_string_literals_correctly_raw_strings_char8_t_UTF-8_and_string_view.md)
 - [Use structured binding packs and structured bindings as conditions (C++26)](Use_structured_binding_packs_and_structured_bindings_as_conditions_C++26.md)

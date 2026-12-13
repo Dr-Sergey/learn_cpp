@@ -8,39 +8,40 @@
 
 ## Topic Overview
 
-This file focuses on a **practical parse -> validate -> transform pipeline** where each step returns `expected<T, E>`, demonstrating real-world data processing with monadic chaining and `transform` for pure value mapping.
+Many programs are a sequence of fallible stages: read, parse, validate, transform, store. With `std::expected<T, E>` (C++23) each stage returns either its result or an error, and the monadic member functions connect the stages into a pipeline. The first failure skips all later stages, and the error arrives at the end of the chain unchanged:
 
-The distinction between `and_then` and `transform` is worth paying attention to here. Use `and_then` when the next step is itself fallible and returns an `expected`. Use `transform` when the next step is a pure function that can't fail - `transform` automatically wraps the return value in `expected` for you.
-
-### Pipeline Architecture
-
-Here's the shape of the pipeline you'll be building. Each arrow is one `.and_then()` or `.transform()` call, and a failure at any stage stops the chain immediately.
-
-```cpp
-Input string
-    │
-    ▼
-  parse()        -> expected<RawData, Error>
-    │ .and_then()
-    ▼
-  validate()     -> expected<ValidData, Error>
-    │ .and_then()
-    ▼
-  transform()    -> expected<Output, Error>
-    │ .transform()
-    ▼
-  format()       -> expected<string, Error>   (pure mapping, auto-wrapped)
+```text
+input ─ parse() ──────> expected<RawRecord, Error>
+          .and_then(validate) ──> expected<ValidRecord, Error>    a fallible stage
+          .and_then(evaluate) ──> expected<Report, Error>
+          .transform(format) ───> expected<std::string, Error>    a pure stage, cannot fail
+          .transform_error(add_context)                           only runs on the error track
 ```
+
+| Member function | Runs when | The function returns | Use it for |
+| --- | --- | --- | --- |
+| `and_then(f)` | a value is present | `expected<U, E>` with the **same** `E` | a stage that can fail |
+| `transform(f)` | a value is present | plain `U` (wrapped for you) | a pure stage |
+| `transform_error(f)` | an error is present | a new error `E2` | adding context, converting error types |
+| `or_else(f)` | an error is present | `expected<T, E2>` | recovery, fallbacks |
+
+Designing such a pipeline is mostly about the types between the stages, and about the error type that runs alongside them.
+
+| Aspect | `std::expected` pipeline | Exceptions |
+| --- | --- | --- |
+| Failure visible in the signature | yes | no |
+| Control flow | linear, explicit | non-local jump |
+| Cost of a failure | the cost of returning a value | stack unwinding: microseconds per throw (Q3) |
+| Composition | chain stages with member calls | nested `try` blocks or one coarse handler |
+| Constructors, operators, deep call chains | awkward | natural |
 
 ---
 
 ## Self-Assessment
 
-### Q1: Chain a parse() -> validate() -> transform() pipeline where each step returns expected<T, E>
+### Q1: Chain a parse, validate and evaluate pipeline where each stage returns expected
 
-**Answer:**
-
-This example processes CSV lines through three typed stages. Notice how the types change across each step - `RawRecord` becomes `ValidRecord` becomes `Report` - and how the final `.transform()` call at the end is a pure formatting step that can't fail on its own.
+Give every stage its own output type. The types document what each stage guarantees: a `ValidRecord` can only be produced by `validate`, so later stages never re-check. The error type records which stage failed:
 
 ```cpp
 #include <iostream>
@@ -122,7 +123,6 @@ auto evaluate(ValidRecord rec)
 }
 
 int main() {
-    // Full pipeline
     std::string lines[] = {
         "Alice,25,92.5",
         "Bob,17,85.0",
@@ -153,145 +153,134 @@ int main() {
 }
 ```
 
-The error output tells you exactly which stage caught the problem - that's the `stage` field in the `Error` struct, set by each step individually. That kind of precise attribution is hard to achieve cleanly with exceptions.
+The pipeline reads like the specification: parse, validate, evaluate, format. Every line is checked once, at the end. Adding a stage means inserting one more `.and_then(...)`, and the compiler rejects a stage whose input type does not match the previous output.
 
-### Q2: Use and_then to propagate success and transform_error to enrich error context
+### Q2: Carry errors across stages and layers with transform_error
 
-**Answer:**
-
-`transform_error` is handy whenever you want to add context to an error as it bubbles up through pipeline stages. Think of it like wrapping an error message with "this happened while doing X" - each layer can add its own context without disturbing the normal flow.
+`and_then` requires every stage to use the same error type. Real systems have layers (storage, domain, API), each with errors that make sense at its level. `transform_error` converts the error at the boundary, and it runs only on the error track, so the success path pays nothing:
 
 ```cpp
 #include <iostream>
 #include <string>
 #include <expected>
 
-struct Error {
-    std::string msg;
-    std::string context;
-};
+// Layer-specific error types
+struct DbError  { int code; std::string detail; };
+struct AppError { std::string source; std::string message; };
 
-auto load_config(const std::string& path)
-    -> std::expected<std::string, Error>
+// Database layer returns DbError
+auto db_lookup(int id)
+    -> std::expected<std::string, DbError>
 {
-    if (path.empty())
-        return std::unexpected(Error{"file not found", ""});
-    return "timeout=30;retries=3";
+    if (id == 0) return std::unexpected(DbError{404, "record not found"});
+    return "user_" + std::to_string(id);
 }
 
-auto extract_timeout(const std::string& config)
-    -> std::expected<int, Error>
+// Application layer expects AppError
+auto process_user(const std::string& name)
+    -> std::expected<std::string, AppError>
 {
-    auto pos = config.find("timeout=");
-    if (pos == std::string::npos)
-        return std::unexpected(Error{"missing 'timeout' key", ""});
-    return std::stoi(config.substr(pos + 8));
+    if (name.size() < 3)
+        return std::unexpected(AppError{"validation", "name too short"});
+    return "Processed: " + name;
 }
 
 int main() {
-    // and_then propagates; transform_error enriches
-    auto result = load_config("")
-        .transform_error([](Error e) {
-            e.context = "while loading app config";
-            return e;
-        })
-        .and_then(extract_timeout)
-        .transform_error([](Error e) {
-            if (e.context.empty()) e.context = "while parsing timeout";
-            return e;
+    // Convert DbError -> AppError at the boundary
+    auto result = db_lookup(0)
+        .transform_error([](DbError e) -> AppError {
+            return AppError{
+                "database",
+                "DB error " + std::to_string(e.code) + ": " + e.detail
+            };
         });
+    // result is now expected<string, AppError>
 
     if (!result)
-        std::cout << result.error().msg << " (" << result.error().context << ")\n";
-    // file not found (while loading app config)
+        std::cout << "[" << result.error().source << "] "
+                  << result.error().message << '\n';
+    // [database] DB error 404: record not found
+
+    // Success path: convert error type but never invoked
+    auto good = db_lookup(42)
+        .transform_error([](DbError e) -> AppError {
+            return AppError{"database", e.detail};  // Never called
+        })
+        .and_then(process_user);
+
+    if (good) std::cout << *good << '\n';
+    // Processed: user_42
 }
 ```
 
-Because `load_config("")` fails immediately, the second `transform_error` is never reached - the context added by the first one is already in the error. If `load_config` had succeeded but `extract_timeout` failed instead, it would be the second `transform_error` that adds context.
+The same tool adds context as an error travels outward, the value-based equivalent of "while loading the configuration: file not found". Design rules that keep error types useful:
 
-### Q3: Compare the expected pipeline with a try/catch chain for readability and performance
+- **One error type per layer**, converted once at the layer boundary, not a `std::string` everywhere and not one global enum for the whole program.
+- **Keep the machine-readable part** (a code, an enum) separate from the human-readable message, so callers can branch on it.
+- **Add context where it is known.** The parser knows the line number, and the loader knows the file name. Attach each with `transform_error` at that level instead of passing it down into every stage.
+- **Recover deliberately** with `or_else`, for example by falling back to a default configuration. Do it at one level, so that a single failure is not handled twice.
 
-**Answer:**
+### Q3: Compare the pipeline with exceptions, including the cost of failure
 
-Beyond readability, there is a real performance story here. Throwing an exception causes the runtime to walk the call stack and unwind it - that's expensive and non-trivial even for modern implementations. With `std::expected`, returning an error is just returning a value, with no stack unwinding at all. The benchmark below makes this concrete.
+Both styles express the same logic. The difference is where failure is visible and what it costs. This program calls two equivalent functions 100,000 times, half of them failing. One returns an `expected`, and the other throws:
 
+<!-- compile: flags -O2 -->
 ```cpp
-#include <iostream>
-#include <string>
-#include <expected>
 #include <chrono>
+#include <cstdio>
+#include <expected>
+#include <stdexcept>
+#include <string>
 
-// Performance comparison
-// Exception path: stack unwinding is expensive when errors are frequent
-// Expected path:  returning a value - same cost as a normal return
-
-using Error = std::string;
-
-auto maybe_fail_expected(int i) -> std::expected<int, Error> {
-    if (i % 2 == 0) return std::unexpected<Error>("even");
-    return i * 2;
+[[gnu::noinline]] std::expected<int, std::string> half_expected(int i) {
+    if (i % 2 != 0) return std::unexpected(std::string("odd"));
+    return i / 2;
 }
 
-int maybe_fail_exception(int i) {
-    if (i % 2 == 0) throw std::runtime_error("even");
-    return i * 2;
+[[gnu::noinline]] int half_throwing(int i) {
+    if (i % 2 != 0) throw std::invalid_argument("odd");
+    return i / 2;
+}
+
+template <class F>
+double ms(F f) {
+    auto t0 = std::chrono::steady_clock::now();
+    f();
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 int main() {
-    constexpr int N = 100'000;
-
-    // Benchmark expected
-    auto t1 = std::chrono::high_resolution_clock::now();
-    int sum1 = 0;
-    for (int i = 0; i < N; ++i) {
-        auto r = maybe_fail_expected(i);
-        if (r) sum1 += *r;
-    }
-    auto t2 = std::chrono::high_resolution_clock::now();
-
-    // Benchmark exceptions
-    auto t3 = std::chrono::high_resolution_clock::now();
-    int sum2 = 0;
-    for (int i = 0; i < N; ++i) {
-        try {
-            sum2 += maybe_fail_exception(i);
-        } catch (...) { /* swallow */ }
-    }
-    auto t4 = std::chrono::high_resolution_clock::now();
-
-    using ms = std::chrono::duration<double, std::milli>;
-    std::cout << "expected:   " << ms(t2 - t1).count() << " ms\n";
-    std::cout << "exceptions: " << ms(t4 - t3).count() << " ms\n";
-    // Typical result: expected ~0.5ms, exceptions ~500ms (1000x slower on error path!)
-
-    /*
-    Readability comparison:
-
-    EXPECTED PIPELINE (linear, composable):
-      auto r = step1(input)
-                .and_then(step2)
-                .and_then(step3)
-                .transform(format);
-
-    EXCEPTION CHAIN (nested, non-local control flow):
-      try {
-          auto a = step1(input);
-          try {
-              auto b = step2(a);
-              auto c = step3(b);
-              format(c);
-          } catch (const Step2Error&) { ... }
-        } catch (const Step1Error&) { ... }
-    */
+    const int n = 100000;                         // every second call fails
+    long long sum1 = 0, sum2 = 0;
+    double t_expected = ms([&] {
+        for (int i = 0; i < n; ++i)
+            if (auto r = half_expected(i)) sum1 += *r;
+    });
+    double t_throwing = ms([&] {
+        for (int i = 0; i < n; ++i) {
+            try { sum2 += half_throwing(i); } catch (const std::invalid_argument&) {}
+        }
+    });
+    std::printf("same result: %s\n", sum1 == sum2 ? "yes" : "no");
+    std::printf("expected:   %8.2f ms\n", t_expected);
+    std::printf("exceptions: %8.2f ms  (%.0fx)\n", t_throwing, t_throwing / t_expected);
 }
 ```
 
-The 1000x difference in the comment is a realistic worst case when every other call fails. In practice the gap depends on your compiler, platform, and how often the error path is actually hit - but the trend is always the same direction.
+Three runs of a Clang 19 `-O2` build on Windows took 0.14 to 0.19 ms with `expected` and 105 to 146 ms with exceptions: about 2 to 3 µs per throw, roughly 730 to 780 times slower overall. On Linux, g++ 11 (which lacks `<expected>`, so `std::optional` stood in for it) took about 51 to 55 ms for the 50,000 throws, about 1 µs per throw and 85 times slower than the optional version. The exact factor depends on the platform's exception ABI and on how deep the stack is, but the conclusion holds everywhere: **a thrown exception costs microseconds, and returning an error costs about as much as returning a value.** On the success path, exceptions cost almost nothing on mainstream 64-bit ABIs.
+
+That gives a practical rule:
+
+- Use `std::expected` where failure is a normal outcome: parsing user input, validation, lookups that may miss, network replies. There, failures are frequent and the caller handles them immediately.
+- Use exceptions for failures that are rare and handled far away (out of memory, a broken invariant, I/O failing deep inside a library), and where there is no return value to use, as in constructors and operators.
+- Convert at the boundary: a pipeline stage that calls throwing code can catch locally and return `std::unexpected(...)`.
 
 ---
 
 ## Notes
 
-- `transform(f)` vs `and_then(f)`: `transform` wraps `f`'s return in `expected` automatically; `and_then` expects `f` to return `expected` directly. Pick the one that matches your step's signature.
-- When errors are **rare** (for example, I/O failures), exceptions may be perfectly acceptable; when errors are **frequent** or **expected** (for example, parsing user input), `std::expected` avoids stack unwinding overhead.
-- The pipeline style makes it trivial to add, remove, or reorder steps - just insert another `.and_then()` where you need it.
+- `and_then` needs the same error type on both sides. Use `transform_error` to convert before chaining stages from different layers.
+- Make stage outputs distinct types (`RawRecord`, `ValidRecord`), so the compiler enforces the order of the stages.
+- Keep stages small and free functions. A pipeline of named functions documents itself, while long inline lambdas hide the structure.
+- Mark functions returning `expected` `[[nodiscard]]` (or the error type itself), so a result cannot be ignored silently.
+- For C++17 and C++20 code, `tl::expected` provides the same interface, including the monadic functions.

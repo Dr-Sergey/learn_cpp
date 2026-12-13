@@ -1,6 +1,6 @@
 # Design contract tests for API boundaries between modules
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** C++26  
 
 ---

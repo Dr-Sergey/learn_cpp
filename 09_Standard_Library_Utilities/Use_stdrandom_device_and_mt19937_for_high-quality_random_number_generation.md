@@ -53,7 +53,7 @@ If the table feels like a lot, the takeaway is this: `rand()` is broken in sever
 | Thread safety | Global state - data race in threads | Per-instance engines - thread-safe if separate |
 | Seed quality | `srand(time(0))` - poor entropy | `std::random_device` - OS entropy pool |
 | Period | Implementation-defined, often short | 2^19937-1 for mt19937 |
-| Reproducibility | Platform-dependent sequences | Same seed -> same sequence (guaranteed) |
+| Reproducibility | Platform-dependent sequences | Same seed -> same engine sequence on every platform; distribution output may differ between standard libraries |
 
 ### Core Usage Pattern
 
@@ -283,7 +283,7 @@ int main() {
   thread_local std::mt19937 gen{std::random_device{}()};
   ```
 
-- **Reproducibility:** For testing/debugging, seed with a fixed value: `std::mt19937 gen(42);`. Same seed -> same sequence across runs (on the same platform).
+- **Reproducibility:** For testing/debugging, seed with a fixed value: `std::mt19937 gen(42);`. The engine's output is specified exactly, so it is the same everywhere. Distributions are not specified: `normal_distribution` already gives different values with libstdc++ and the MSVC library for the same seed. For results that must match across platforms, write the distribution yourself (see the Numerics topic on reproducible random numbers).
 - **Performance:** `mt19937` is fast (~1 ns/call). `random_device` is slow (~100+ ns) - use it only for seeding.
 - **NOT cryptographically secure:** Neither `mt19937` nor `random_device` (on all platforms) are suitable for cryptographic key generation. Use OS-specific crypto APIs for security-sensitive applications.
 - **`shuffle`:** Use `std::ranges::shuffle(v, gen)` instead of `std::random_shuffle` (removed in C++17).

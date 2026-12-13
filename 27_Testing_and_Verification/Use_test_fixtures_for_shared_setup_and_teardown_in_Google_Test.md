@@ -1,6 +1,6 @@
 # Use test fixtures for shared setup and teardown in Google Test
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

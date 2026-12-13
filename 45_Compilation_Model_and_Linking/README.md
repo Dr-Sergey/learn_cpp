@@ -1,8 +1,8 @@
 # Compilation Model & Linking
 
-What happens between your source files and a running program: the translation phases, how the linker resolves symbols, static versus shared libraries, position-independent code and the PLT/GOT, how duplicate template instantiations are merged, using the preprocessor responsibly, and symbol interposition.
+What happens between your source files and a running program: the translation phases, how the linker resolves symbols, static versus shared libraries, position-independent code and the PLT/GOT, how duplicate template instantiations are merged, using the preprocessor responsibly, symbol interposition, what runs before `main` and after it returns, and unity builds.
 
-**Topics:** 7
+**Topics:** 9
 
 ## Contents
 
@@ -11,8 +11,10 @@ What happens between your source files and a running program: the translation ph
 - [Understand -fPIC, the PLT/GOT, and lazy binding](Understand_-fPIC_the_PLT_GOT_and_lazy_binding.md)
 - [Understand COMDAT, weak symbols, and template instantiation deduplication](Understand_COMDAT_weak_symbols_and_template_instantiation_deduplication.md)
 - [Understand the translation phases from preprocessing to linking](Understand_the_translation_phases_from_preprocessing_to_linking.md)
+- [Understand what runs before main and after it returns](Understand_what_runs_before_main_and_after_it_returns.md)
 - [Use LD_PRELOAD and symbol interposition for testing and instrumentation](Use_LD_PRELOAD_and_symbol_interposition_for_testing_and_instrumentation.md)
 - [Use the preprocessor well: X-macros, `__VA_OPT__`, and include guards](Use_the_preprocessor_well_X-macros___VA_OPT___and_include_guards.md)
+- [Use unity (jumbo) builds to cut compile times, and know their ODR hazards](Use_unity_jumbo_builds_to_cut_compile_times_and_know_their_ODR_hazards.md)
 
 ## Notes
 

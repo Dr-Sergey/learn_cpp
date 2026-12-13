@@ -1,7 +1,7 @@
 # Build tool UIs with Dear ImGui's immediate-mode model
 
 **Category:** Project Architecture  
-**Standard:** C++11 or later (Dear ImGui 1.9x)  
+**Standard:** C++11 (Dear ImGui 1.9x)  
 **Reference:** <https://github.com/ocornut/imgui/wiki>  
 
 ---

@@ -1,7 +1,7 @@
 # Parse command-line arguments with CLI11
 
 **Category:** Project Architecture  
-**Standard:** C++11 or later (CLI11 2.x)  
+**Standard:** C++11 (CLI11 2.x)  
 **Reference:** <https://cliutils.github.io/CLI11/book/>  
 
 ---

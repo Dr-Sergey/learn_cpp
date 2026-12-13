@@ -1,4 +1,4 @@
-# Use <stdfloat> extended floating-point types (C++23)
+# Use `<stdfloat>` extended floating-point types (C++23)
 
 **Category:** Numerics and Floating Point  
 **Standard:** C++23  

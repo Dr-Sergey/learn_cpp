@@ -1,7 +1,7 @@
 # Build strings efficiently with format_to, reserve, and append
 
 **Category:** Text Strings and Unicode  
-**Standard:** C++20 (C++23 for `views::join_with` and `ranges::to`)  
+**Standard:** C++20, C++23 (C++23 for `views::join_with` and `ranges::to`)  
 **Reference:** <https://en.cppreference.com/w/cpp/utility/format/format_to>  
 
 ---

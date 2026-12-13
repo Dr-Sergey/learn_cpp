@@ -1,7 +1,7 @@
 # Understand the Interaction Between Templates and Exceptions in Stack Unwinding
 
 **Category:** Templates and Generic Programming  
-**Standard:** C++11 and later (not C++20-specific)  
+**Standard:** C++11  
 **Reference:** <https://en.cppreference.com/w/cpp/language/destructor>  
 
 ---

@@ -1,7 +1,7 @@
 # Understand Forwarding References vs Rvalue References Syntactically
 
 **Category:** Move Semantics and Value Categories  
-**Standard:** C++11 (concepts/requires: C++20)  
+**Standard:** C++11, C++20 (concepts/requires: C++20)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/reference>  
 
 ---

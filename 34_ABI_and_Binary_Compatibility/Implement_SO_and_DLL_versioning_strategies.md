@@ -1,7 +1,7 @@
 # Implement SO and DLL Versioning Strategies
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** C++11 and later (platform-specific linking)  
+**Standard:** C++11 (platform-specific linking)  
 **Reference:** https://tldp.org/HOWTO/Program-Library-HOWTO/shared-libraries.html  
 
 ---

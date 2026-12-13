@@ -1,7 +1,7 @@
 # Use stdexec::split to multicast a sender, and know its C++26 replacement
 
 **Category:** Std Execution and Senders Receivers  
-**Standard:** Not in C++26 (stdexec extension; removed from the C++26 draft in 2025)  
+**Standard:** Not in the standard (stdexec extension; removed from the C++26 draft in 2025)  
 **Reference:** <https://github.com/NVIDIA/stdexec>  
 
 ---

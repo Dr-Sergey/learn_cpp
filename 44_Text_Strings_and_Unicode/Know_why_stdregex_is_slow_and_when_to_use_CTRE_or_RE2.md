@@ -1,7 +1,7 @@
 # Know why std::regex is slow and when to use CTRE or RE2
 
 **Category:** Text Strings and Unicode  
-**Standard:** C++11 (`std::regex`); CTRE needs C++20  
+**Standard:** C++11, C++20 (`std::regex` C++11; CTRE needs C++20)  
 **Reference:** <https://github.com/hanickadot/compile-time-regular-expressions>  
 
 ---

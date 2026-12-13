@@ -1,4 +1,4 @@
-# Use std::atomic<std::shared_ptr<T>> (C++20) for safe concurrent pointer updates
+# Use `std::atomic<std::shared_ptr<T>>` (C++20) for safe concurrent pointer updates
 
 **Category:** Concurrency and Parallelism  
 **Standard:** C++20  

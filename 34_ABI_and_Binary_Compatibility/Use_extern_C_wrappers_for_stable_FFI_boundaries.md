@@ -1,7 +1,7 @@
 # Use extern "C" Wrappers for Stable FFI Boundaries
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** C++11 and later  
+**Standard:** C++11  
 **Reference:** https://en.cppreference.com/w/cpp/language/language_linkage  
 
 ---
@@ -430,6 +430,7 @@ Documenting the threading model is just as important as implementing it. A C con
 
 ```cpp
 #include <cstdio>
+#include <cstring>
 #include <atomic>
 #include <mutex>
 #include <shared_mutex>

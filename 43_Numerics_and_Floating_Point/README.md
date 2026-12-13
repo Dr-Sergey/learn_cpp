@@ -1,17 +1,19 @@
 # Numerics & Floating Point
 
-How floating-point arithmetic really behaves in C++: the IEEE 754 format and its special values, comparing results safely, what fast-math trades away, the extended types of `<stdfloat>`, fused multiply-add, summing without losing precision, and getting the same answer on every machine.
+How floating-point arithmetic really behaves in C++: the IEEE 754 format and its special values, comparing results safely, what fast-math trades away, the extended types of `<stdfloat>`, fused multiply-add, summing without losing precision, checking physical units at compile time, and getting the same answers, including the same random numbers, on every machine.
 
-**Topics:** 7
+**Topics:** 9
 
 ## Contents
 
 - [Compare floating-point values correctly with ULPs and relative tolerances](Compare_floating-point_values_correctly_with_ULPs_and_relative_tolerances.md)
 - [Get reproducible floating-point results across compilers and platforms](Get_reproducible_floating-point_results_across_compilers_and_platforms.md)
+- [Get reproducible random numbers: engines are portable, distributions are not](Get_reproducible_random_numbers_engines_are_portable_distributions_are_not.md)
 - [Know what -ffast-math breaks and enable only the flags you need](Know_what_-ffast-math_breaks_and_enable_only_the_flags_you_need.md)
 - [Sum floating-point values accurately with Kahan and pairwise summation](Sum_floating-point_values_accurately_with_Kahan_and_pairwise_summation.md)
 - [Understand IEEE 754: representation, rounding, NaN, signed zero, and subnormals](Understand_IEEE_754_representation_rounding_NaN_signed_zero_and_subnormals.md)
-- [Use <stdfloat> extended floating-point types (C++23)](Use_stdfloat_extended_floating-point_types_C++23.md)
+- [Use `<stdfloat>` extended floating-point types (C++23)](Use_stdfloat_extended_floating-point_types_C++23.md)
+- [Use a units library (mp-units) for compile-time dimensional analysis](Use_a_units_library_mp-units_for_compile-time_dimensional_analysis.md)
 - [Use std::fma and control floating-point contraction](Use_stdfma_and_control_floating-point_contraction.md)
 
 ## Notes

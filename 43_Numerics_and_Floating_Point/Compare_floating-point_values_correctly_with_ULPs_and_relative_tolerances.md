@@ -1,7 +1,7 @@
 # Compare floating-point values correctly with ULPs and relative tolerances
 
 **Category:** Numerics and Floating Point  
-**Standard:** C++11 (C++20 for `std::bit_cast`)  
+**Standard:** C++11, C++20 (C++20 for `std::bit_cast`)  
 **Reference:** <https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/>  
 
 ---

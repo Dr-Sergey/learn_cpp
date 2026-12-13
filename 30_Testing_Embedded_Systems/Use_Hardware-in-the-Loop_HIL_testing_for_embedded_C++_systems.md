@@ -1,6 +1,6 @@
 # Use Hardware-in-the-Loop (HIL) testing for embedded C++ systems
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---

@@ -1,7 +1,7 @@
 # Control Symbol Visibility for Shared Libraries
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** C++11 and later (compiler-specific attributes)  
+**Standard:** C++11 (compiler-specific attributes)  
 **Reference:** https://gcc.gnu.org/wiki/Visibility  
 
 ---

@@ -1,7 +1,7 @@
 # Use std::net (Networking TS) when available for portable async networking
 
 **Category:** Networking and IO  
-**Standard:** C++26 (proposed)  
+**Standard:** Not in the standard (Networking TS)  
 **Reference:** <https://cplusplus.github.io/networking-ts/draft.pdf>  
 
 ---
@@ -33,7 +33,7 @@ Networking TS architecture:
   Proposed: integrate with sender/receiver (P2300)
 ```
 
-You will mostly be using Asio today since the TS is not yet part of the standard. The good news is that the Networking TS is essentially Asio, so code you write now with `asio::` will require minimal changes if and when `std::net::` ships.
+You will be using Asio today: the Networking TS was never merged into the standard, and it is not in C++26. In 2021 the committee decided not to advance the TS itself and to build future standard networking on the sender/receiver model of `std::execution` instead (Q3). So treat the TS as documentation of Asio's design, not as a preview of `std::net`. A future standard networking API will look different, and Asio is the practical choice in the meantime.
 
 | Component | Networking TS | Asio equivalent |
 | --- | --- | --- |

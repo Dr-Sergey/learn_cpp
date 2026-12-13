@@ -1,7 +1,7 @@
 # Understand IEEE 754: representation, rounding, NaN, signed zero, and subnormals
 
 **Category:** Numerics and Floating Point  
-**Standard:** C++11 (C++20 for `std::bit_cast`)  
+**Standard:** C++11, C++20 (C++20 for `std::bit_cast`)  
 **Reference:** <https://en.cppreference.com/w/cpp/types/numeric_limits>  
 
 ---

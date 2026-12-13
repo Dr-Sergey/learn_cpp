@@ -1,7 +1,7 @@
 # Use `std::optional` Correctly as a Nullable Value Type
 
 **Category:** Type System and Deduction  
-**Standard:** C++17 (monadic operations: C++23)  
+**Standard:** C++17, C++23 (monadic operations: C++23)  
 **Reference:** <https://en.cppreference.com/w/cpp/utility/optional>  
 
 ---

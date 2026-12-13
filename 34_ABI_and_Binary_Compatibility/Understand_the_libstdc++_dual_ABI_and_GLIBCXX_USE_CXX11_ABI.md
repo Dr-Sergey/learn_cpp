@@ -1,7 +1,7 @@
 # Understand the libstdc++ dual ABI and `_GLIBCXX_USE_CXX11_ABI`
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** C++11 and later (libstdc++ since GCC 5)  
+**Standard:** C++11 (libstdc++ since GCC 5)  
 **Reference:** <https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_dual_abi.html>  
 
 ---

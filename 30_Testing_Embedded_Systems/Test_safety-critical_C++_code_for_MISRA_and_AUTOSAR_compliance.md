@@ -1,6 +1,6 @@
 # Test safety-critical C++ code for MISRA and AUTOSAR compliance
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---

@@ -1,249 +1,205 @@
 # Avoid misleading micro-benchmarks when measuring optimizations
 
 **Category:** Testing and Verification  
-**Standard:** Not version-specific  
-**Reference:** <https://github.com/google/benchmark>  
+**Standard:** C++17  
+**Reference:** <https://github.com/google/benchmark/blob/main/docs/user_guide.md>  
 
 ---
 
 ## Topic Overview
 
-This file focuses on **micro-benchmark pitfalls and validation with full-system profiling**.
+An optimization without a measurement is a guess, and a measurement taken carelessly is a guess with a number attached. Benchmark-driven optimization applies the scientific method:
 
-### Why Micro-Benchmarks Mislead
+1. Write a benchmark for the code you want to speed up, and check that it computes the right result.
+2. Measure a **baseline** several times and note how much the numbers vary.
+3. Make **one** change.
+4. Measure again under the same conditions. Keep the change if the difference is larger than the noise, and revert it otherwise.
+5. Confirm in the real program, with a profiler, that the improvement matters.
 
-A micro-benchmark runs the same function thousands of times in a tight loop. That sounds like a good approximation of production usage, but it actually creates an artificial environment that can make a function look dramatically faster than it ever will be in a real program. The reason is cache: after the first few iterations, your data fits entirely in L1 or L2 cache and stays there. In production, other code runs between calls to your function and evicts your data. You end up measuring the cache-warm path when the real bottleneck is the cache-cold path.
+Micro-benchmarks mislead in predictable ways:
 
-```cpp
-Micro-benchmark world:                  Real-world:
-┌──────────────────────┐                ┌──────────────────────┐
-│ Data fits in L1 cache│                │ Data evicted by other│
-│ No branch mispredicts│                │  code running between│
-│ Perfect instruction  │                │  function calls      │
-│  prefetching         │                │ TLB misses from large│
-│ No OS interrupts     │                │  working sets        │
-└──────────────────────┘                └──────────────────────┘
-     "50ns per call"                         "800ns per call"
-```
-
-| Pitfall | What Happens | Mitigation |
+| Pitfall | What happens | Countermeasure |
 | --- | --- | --- |
-| Hot cache | Data stays in L1/L2 | Use `benchmark::ClobberMemory()`, shuffle data |
-| Dead code elimination | Compiler removes computation | `DoNotOptimize()` |
-| Too-small input | O(n²) looks O(n) | Test multiple input sizes |
-| CPU frequency scaling | Results vary 2-3× | Pin governor to `performance` |
-| Alignment lottery | Random speedup/slowdown | Run multiple iterations |
-| Branch prediction warm-up | Sorted data is 5× faster | Test random data too |
+| Dead-code elimination | the compiler deletes work whose result is unused | escape the result (`benchmark::DoNotOptimize`) |
+| Unoptimized build | `-O0` measures a different program | benchmark the optimized build you ship |
+| Warm caches | data stays in L1/L2 across iterations, unlike in production | benchmark realistic data sizes, and also a cold variant |
+| Perfect branch prediction | the same input every iteration trains the predictor | vary inputs, and use realistic distributions |
+| Too-small input | an O(n²) algorithm looks fine at n = 100 | measure across a range of sizes |
+| Noise | frequency scaling, other processes, thermal throttling | repetitions and medians, a quiet machine, a fixed power plan |
+| Single run | one number hides variance | report a median and the spread |
 
 ---
 
 ## Self-Assessment
 
-### Q1: Write a Google Benchmark before attempting an optimization to establish a baseline
+### Q1: Establish a baseline and measure one change at a time
 
-The baseline benchmark here measures string building with `+=`. Notice the growth pattern in the expected output: going from 1000 to 10000 items is 10x the input, but the time grows by roughly 18x. That super-linear growth is the first signal that something interesting is happening - in this case, repeated reallocation as the string outgrows its buffer.
+The program below builds a 100,000-item comma-separated string in three ways. Each version differs from the previous one by exactly one change. It first checks that all three produce the same string, then reports the median of 21 runs of each. The median ignores the occasional run interrupted by the operating system:
 
+<!-- compile: flags -O2 -->
 ```cpp
-#include <benchmark/benchmark.h>
-#include <string>
-#include <sstream>
-#include <vector>
-
-// Function to benchmark: string building
-
-// V1: string concatenation with +=
-std::string build_string_concat(int n) {
-    std::string result;
-    for (int i = 0; i < n; ++i) {
-        result += "item_" + std::to_string(i) + ",";
-    }
-    return result;
-}
-
-// Baseline benchmark
-static void BM_StringConcat(benchmark::State& state) {
-    const int n = state.range(0);
-    for (auto _ : state) {
-        auto result = build_string_concat(n);
-        benchmark::DoNotOptimize(result.data());
-        benchmark::ClobberMemory();  // Force memory to be visible
-    }
-    state.SetItemsProcessed(int64_t(state.iterations()) * n);
-}
-BENCHMARK(BM_StringConcat)
-    ->RangeMultiplier(10)
-    ->Range(10, 100000)
-    ->Unit(benchmark::kMicrosecond);
-
-BENCHMARK_MAIN();
-
-// Baseline results:
-// BM_StringConcat/10       0.3  us
-// BM_StringConcat/100      4.2  us
-// BM_StringConcat/1000     65   us    <- note: ~15x for 10x input (reallocation cost)
-// BM_StringConcat/10000    1200 us
-// BM_StringConcat/100000   28000 us   <- quadratic-ish growth
-```
-
-### Q2: Apply the optimization, re-run the benchmark, and record the speedup
-
-Three versions are compared here, each addressing a different bottleneck. V2 moves away from `+=` with temporaries by using `ostringstream`. V3 goes further: `reserve` eliminates reallocations entirely, and `std::to_chars` avoids creating `std::string` temporary objects for each integer. The speedup compounds across both improvements.
-
-```cpp
-#include <benchmark/benchmark.h>
-#include <string>
-#include <sstream>
-#include <vector>
+#include <algorithm>
 #include <charconv>
+#include <chrono>
+#include <cstdio>
+#include <string>
+#include <vector>
 
-// V1: Original (+=)
-std::string build_v1(int n) {
-    std::string result;
-    for (int i = 0; i < n; ++i)
-        result += "item_" + std::to_string(i) + ",";
-    return result;
+template <class T>
+void do_not_optimize(const T& value) {
+#if defined(__GNUC__) || defined(__clang__)
+    asm volatile("" : : "r,m"(value) : "memory");
+#else
+    volatile auto sink = &value;
+    (void)sink;
+#endif
 }
 
-// V2: Optimized (reserve + ostringstream)
-std::string build_v2(int n) {
-    std::ostringstream oss;
-    for (int i = 0; i < n; ++i)
-        oss << "item_" << i << ',';
-    return oss.str();
+// Median time of `reps` runs of f, in microseconds.
+template <class F>
+double median_us(F f, int reps = 21) {
+    std::vector<double> times;
+    for (int r = 0; r < reps; ++r) {
+        auto t0 = std::chrono::steady_clock::now();
+        f();
+        std::chrono::duration<double, std::micro> dt = std::chrono::steady_clock::now() - t0;
+        times.push_back(dt.count());
+    }
+    std::nth_element(times.begin(), times.begin() + reps / 2, times.end());
+    return times[reps / 2];
 }
 
-// V3: Further optimized (reserve + to_chars)
-std::string build_v3(int n) {
-    // Estimate: "item_" (5) + digits (up to 6) + "," (1) = ~12 chars per item
-    std::string result;
-    result.reserve(n * 12);
+std::string build_v1(int n) {                    // baseline: temporaries on every iteration
+    std::string out;
+    for (int i = 0; i < n; ++i)
+        out += "item_" + std::to_string(i) + ",";
+    return out;
+}
+
+std::string build_v2(int n) {                    // one change: no temporaries
+    std::string out;
     char buf[16];
     for (int i = 0; i < n; ++i) {
-        result.append("item_", 5);
-        auto [ptr, ec] = std::to_chars(buf, buf + 16, i);
-        result.append(buf, ptr - buf);
-        result.push_back(',');
+        out += "item_";
+        auto [end, ec] = std::to_chars(buf, buf + sizeof buf, i);
+        out.append(buf, end);
+        out += ',';
     }
-    return result;
+    return out;
 }
 
-// Benchmarks
-static void BM_V1_Concat(benchmark::State& s) {
-    int n = s.range(0);
-    for (auto _ : s) benchmark::DoNotOptimize(build_v1(n));
-    s.SetItemsProcessed(int64_t(s.iterations()) * n);
-}
-static void BM_V2_Stream(benchmark::State& s) {
-    int n = s.range(0);
-    for (auto _ : s) benchmark::DoNotOptimize(build_v2(n));
-    s.SetItemsProcessed(int64_t(s.iterations()) * n);
-}
-static void BM_V3_Reserve(benchmark::State& s) {
-    int n = s.range(0);
-    for (auto _ : s) benchmark::DoNotOptimize(build_v3(n));
-    s.SetItemsProcessed(int64_t(s.iterations()) * n);
+std::string build_v3(int n) {                    // second change: reserve once
+    std::string out;
+    out.reserve(static_cast<std::size_t>(n) * 12);
+    char buf[16];
+    for (int i = 0; i < n; ++i) {
+        out += "item_";
+        auto [end, ec] = std::to_chars(buf, buf + sizeof buf, i);
+        out.append(buf, end);
+        out += ',';
+    }
+    return out;
 }
 
-BENCHMARK(BM_V1_Concat)->Range(100, 100000)->Unit(benchmark::kMicrosecond);
-BENCHMARK(BM_V2_Stream)->Range(100, 100000)->Unit(benchmark::kMicrosecond);
-BENCHMARK(BM_V3_Reserve)->Range(100, 100000)->Unit(benchmark::kMicrosecond);
+int main() {
+    const int n = 100000;
+    if (build_v1(n) != build_v2(n) || build_v2(n) != build_v3(n)) return 1;   // same result first
 
-BENCHMARK_MAIN();
-
-// Results (typical):
-// BM_V1_Concat/100000     28000 us  (baseline)
-// BM_V2_Stream/100000     12000 us  (2.3× faster)
-// BM_V3_Reserve/100000     3500 us  (8× faster)
-//
-// Delta: V3 is 8× faster than V1
-// Key insight: reserve() eliminates reallocation, to_chars avoids std::string temporaries
+    double t1 = median_us([&] { do_not_optimize(build_v1(n)); });
+    double t2 = median_us([&] { do_not_optimize(build_v2(n)); });
+    double t3 = median_us([&] { do_not_optimize(build_v3(n)); });
+    std::printf("v1 temporaries:      %8.0f us\n", t1);
+    std::printf("v2 to_chars:         %8.0f us  (%.2fx v1)\n", t2, t1 / t2);
+    std::printf("v3 to_chars+reserve: %8.0f us  (%.2fx v2)\n", t3, t2 / t3);
+}
 ```
 
-### Q3: Explain why micro-benchmarks can mislead and how to validate with full-system profiling
+Three runs of the Clang 19 `-O2` build on one Windows machine gave medians of 3270 to 3349 µs for v1, 1437 to 1613 µs for v2 (2.05x to 2.28x faster), and 989 to 1012 µs for v3 (a further 1.45x to 1.59x). Both changes are clearly larger than the run-to-run variation, so both are real. Measuring one change at a time also shows *where* the gain came from: most of it is avoiding the temporary strings, and less of it is avoiding reallocation. Had both changes been made at once, a later reader could not tell whether `reserve` was worth keeping.
 
-This is probably the most important conceptual point in benchmark-driven development. The two benchmark functions below measure the same binary search on the same data, but one warms the cache first and the other evicts it. The 32x difference in results is purely a measurement artifact - neither number is wrong, but only one is representative of what happens in a real application.
+Keep the benchmark and its numbers next to the change, for example in the commit message or the pull request. A future "simplification" that reintroduces the temporaries is then easy to recognize as a regression.
 
+### Q2: Show how cache behavior can make a micro-benchmark lie
+
+A micro-benchmark that touches the same small data in every iteration runs entirely from cache. Production code rarely does. This program sums the same array twice: once in index order and once through a shuffled list of the same indices:
+
+<!-- compile: flags -O2 -->
 ```cpp
-// Micro-benchmark that lies
-
-#include <benchmark/benchmark.h>
-#include <vector>
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <numeric>
 #include <random>
+#include <vector>
 
-// Searching sorted data - micro-benchmark says "fast!"
-static void BM_BinarySearch_Hot(benchmark::State& state) {
-    std::vector<int> data(1000000);
-    std::iota(data.begin(), data.end(), 0);
-    // Data is in L1/L2 cache (warm)
+template <class T>
+void do_not_optimize(const T& value) {
+#if defined(__GNUC__) || defined(__clang__)
+    asm volatile("" : : "r,m"(value) : "memory");
+#else
+    volatile auto sink = &value;
+    (void)sink;
+#endif
+}
 
-    std::mt19937 rng(42);
-    std::uniform_int_distribution<int> dist(0, 999999);
+long long gather(const std::vector<int>& data, const std::vector<unsigned>& order) {
+    long long s = 0;
+    for (unsigned i : order) s += data[i];
+    return s;
+}
 
-    for (auto _ : state) {
-        int target = dist(rng);
-        bool found = std::binary_search(data.begin(), data.end(), target);
-        benchmark::DoNotOptimize(found);
+double ms(const std::vector<int>& data, const std::vector<unsigned>& order) {
+    auto t0 = std::chrono::steady_clock::now();
+    do_not_optimize(gather(data, order));
+    std::chrono::duration<double, std::milli> dt = std::chrono::steady_clock::now() - t0;
+    return dt.count();
+}
+
+int main() {
+    for (unsigned n : {1u << 12, 1u << 24}) {             // 16 KB of ints, then 64 MB
+        std::vector<int> data(n, 1);
+        std::vector<unsigned> order(n);
+        std::iota(order.begin(), order.end(), 0u);
+        double seq = ms(data, order);
+        std::shuffle(order.begin(), order.end(), std::mt19937{42});
+        double rnd = ms(data, order);
+        std::printf("%9u ints: sequential %8.3f ms, shuffled %8.3f ms, ratio %.1f\n", n, seq, rnd, rnd / seq);
     }
 }
-BENCHMARK(BM_BinarySearch_Hot);
-// Result: ~25 ns/call - "binary search is blazing fast!"
-
-// But in a real system with cold caches:
-static void BM_BinarySearch_Cold(benchmark::State& state) {
-    // Allocate a HUGE buffer to flush L1/L2/L3 cache
-    std::vector<int> data(1000000);
-    std::iota(data.begin(), data.end(), 0);
-    std::vector<char> cache_buster(32 * 1024 * 1024, 0);  // 32MB
-
-    std::mt19937 rng(42);
-    std::uniform_int_distribution<int> dist(0, 999999);
-
-    for (auto _ : state) {
-        // Evict data from cache
-        for (size_t i = 0; i < cache_buster.size(); i += 64)
-            benchmark::DoNotOptimize(cache_buster[i]);
-
-        int target = dist(rng);
-        bool found = std::binary_search(data.begin(), data.end(), target);
-        benchmark::DoNotOptimize(found);
-    }
-}
-BENCHMARK(BM_BinarySearch_Cold);
-// Result: ~800 ns/call - 32× slower due to cache misses!
-
-BENCHMARK_MAIN();
 ```
 
-The lesson is that micro-benchmarks are useful for comparing two implementations under the same conditions, but you need system-level profiling to know whether those conditions resemble production. If your micro-benchmark shows a 30% speedup but `perf` shows the function is only 0.01% of total runtime, optimizing that function is wasted effort regardless of how clean the benchmark numbers look.
+On the same machine, three runs showed no difference for 4096 ints (ratios 0.9 to 1.0: 16 KB fits in the L1 cache whatever the order). For 16,777,216 ints (64 MB) the shuffled order was 15.6x to 17.2x slower (about 131 ms against about 8 ms). The instructions are identical. Only the memory access pattern changed, and with it the cache misses.
 
-**Validation with full-system profiling:**
+So the same function can look fast or slow depending on the data the benchmark feeds it. Use production-sized data and realistic access patterns. When a function is called once in a while, between unrelated work, measure it with cold caches as well, or at least know that the warm-cache number is a best case.
+
+### Q3: Validate a micro-benchmark result in the real program
+
+A micro-benchmark answers "which version is faster in isolation". Whether that matters is decided by how much of the real program's time the code takes. Amdahl's law makes it concrete: if a function accounts for a fraction *p* of the run time and becomes *s* times faster, the whole program becomes 1 / ((1 - *p*) + *p* / *s*) times faster.
+
+| Share of run time (*p*) | Function speedup (*s*) | Whole-program speedup |
+| --- | --- | --- |
+| 5% | 2x | 1.026x |
+| 5% | 10x | 1.047x |
+| 50% | 2x | 1.333x |
+| 80% | 2x | 1.667x |
+
+Doubling the speed of a function that takes 5% of the time saves 2.5%. So profile first, to find where the time goes, and profile again after the change, to confirm it:
 
 ```bash
-# Step 1: Run micro-benchmark to identify candidates
-./my_benchmark --benchmark_out=micro.json
-
-# Step 2: Profile the REAL application with perf
-perf record -g ./my_application --real-workload
-perf report  # See where time is ACTUALLY spent
-
-# Step 3: Compare
-# If micro-benchmark says function X is 10ns but perf shows
-# X takes 5% of total runtime -> optimization is worthwhile
-# If micro-benchmark says function Y is 800ns but perf shows
-# Y is 0.01% of total runtime -> DON'T optimize this
-
-# Step 4: Validate optimization in production
-perf stat -d ./my_application_before  # L1/LLC miss rates
-perf stat -d ./my_application_after   # Compare miss rates
+perf record -g ./app --real-workload    # Linux: sample where time is spent
+perf report                             # is the function hot enough to matter?
+perf stat -e cycles,instructions,cache-misses ./app_before
+perf stat -e cycles,instructions,cache-misses ./app_after   # same workload, compare the counters
 ```
+
+On Windows, Visual Studio's profiler or Windows Performance Analyzer plays the same role, and Intel VTune and AMD uProf work on both systems. A micro-benchmark speedup that does not show up in the profile of the real workload usually means the function was not the bottleneck, or that the benchmark's conditions (warm cache, constant input, no contention) do not match production.
 
 ---
 
 ## Notes
 
-- `benchmark::ClobberMemory()` - compiler barrier (force stores to memory), prevents reordering
-- `benchmark::DoNotOptimize(x)` - prevents dead code elimination of `x`
-- Always test with **representative data sizes** - tiny inputs hide algorithmic complexity
-- `--benchmark_repetitions=10 --benchmark_report_aggregates_only=true` for statistical stability
-- Use `perf stat -d` to show L1/LLC cache miss rates alongside benchmark times
+- Verify correctness before timing: compare the outputs of all versions first, as Q1 does.
+- Report a median and the spread over several runs. A difference smaller than the run-to-run variation is not a result.
+- Change one thing per measurement, and keep the benchmark in the repository with the change it justified.
+- Benchmark the optimized build you ship, on data shaped like production data, across several sizes.
+- Run timing benchmarks on a quiet machine. On laptops, plug in and select a fixed high-performance power plan, because turbo and thermal limits move the numbers.
+- Check the generated assembly (Compiler Explorer, `objdump -d`) when a result looks too good. The compiler may have removed or restructured the code under test.

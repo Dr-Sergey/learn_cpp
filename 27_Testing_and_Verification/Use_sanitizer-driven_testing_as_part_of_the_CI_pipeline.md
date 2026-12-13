@@ -1,297 +1,195 @@
 # Use sanitizer-driven testing as part of the CI pipeline
 
 **Category:** Testing and Verification  
-**Standard:** C++17  
-**Reference:** <https://clang.llvm.org/docs/AddressSanitizer.html>  
+**Standard:** Not version-specific  
+**Reference:** <https://clang.llvm.org/docs/UsersManual.html#controlling-code-generation>  
 
 ---
 
 ## Topic Overview
 
-Sanitizers are **compiler instrumentation** tools that detect bugs at runtime that normal tests miss: memory errors, undefined behavior, data races, and leaks. The key insight is that a test suite can pass 100% of its assertions while silently exercising undefined behavior or reading out-of-bounds memory - sanitizers catch exactly those cases. Integrating them into CI ensures every commit is automatically checked.
+A test suite can pass every assertion while reading past the end of a buffer, overflowing a signed integer or racing on shared data. Those bugs are undefined behavior: the test passes today and the release crashes next month. Sanitizers are compiler instrumentation that turns such bugs into immediate, reported failures. Running the existing tests under them in CI makes every commit pay for that check automatically.
 
-### Sanitizer Summary
-
-Each sanitizer targets a different class of bugs and comes with a different performance cost. You will not run all of them in the same build - see Q2 for why. Here is what each one does:
-
-| Sanitizer | Flag | Detects | Overhead |
+| Sanitizer | Flag | Detects | Typical cost |
 | --- | --- | --- | --- |
-| **AddressSanitizer (ASAN)** | `-fsanitize=address` | Buffer overflow, use-after-free, double-free, stack overflow | ~2x slower, 2-3x memory |
-| **UndefinedBehaviorSanitizer (UBSAN)** | `-fsanitize=undefined` | Signed overflow, null deref, alignment, shift errors | ~1.2x slower |
-| **ThreadSanitizer (TSAN)** | `-fsanitize=thread` | Data races, lock-order inversion | ~5-15x slower, 5-10x memory |
-| **MemorySanitizer (MSAN)** | `-fsanitize=memory` | Reads of uninitialized memory | ~3x slower |
-| **LeakSanitizer (LSAN)** | `-fsanitize=leak` | Memory leaks (included in ASAN) | Minimal at exit |
+| AddressSanitizer (ASan) | `-fsanitize=address` | Out-of-bounds access, use-after-free, double free | ~2x slower, 2-3x memory |
+| LeakSanitizer (LSan) | included in ASan on Linux, or `-fsanitize=leak` | Memory leaks, checked at exit | small, at exit |
+| UndefinedBehaviorSanitizer (UBSan) | `-fsanitize=undefined` | Signed overflow, invalid shifts, misalignment, null dereference | small |
+| ThreadSanitizer (TSan) | `-fsanitize=thread` | Data races, lock-order inversions | ~5-15x slower, 5-10x memory |
+| MemorySanitizer (MSan, Clang only) | `-fsanitize=memory` | Reads of uninitialized memory | ~3x slower |
 
-### Architecture: Sanitizers in CI
+ASan, TSan and MSan cannot be combined in one binary, and UBSan combines with any of them. So the usual pipeline has separate jobs:
 
-The typical CI setup runs three separate jobs. The release job is fast and ships. The sanitizer jobs are slower but act as a safety net - if either fails, the PR is blocked:
-
-```cpp
-.................................................
-|                    CI Pipeline                 |
-|.................|.............|.................|
-|  Job 1          |  Job 2      |  Job 3          |
-|  Release        |  ASAN+UBSAN |  TSAN           |
-|  -O2            |  -O1 -g     |  -O1 -g         |
-|  No sanitize    |  -fsanitize=|  -fsanitize=    |
-|                 |  address,   |  thread         |
-|                 |  undefined  |                 |
-|.................|.............|.................|
-| ctest           | ctest       | ctest           |
-| (fast)          | (2x slower) | (15x slower)    |
-| PASS -> ship    | FAIL->block | FAIL->block     |
-.................................................
+```text
++-----------------+-----------------------+-----------------+-----------------+
+| release         | asan-ubsan            | tsan            | static-analysis |
+| -O2 -DNDEBUG    | -O1 -g                | -O1 -g          | clang-tidy      |
+| no sanitizers   | -fsanitize=           | -fsanitize=     | --analyze       |
+|                 |   address,undefined   |   thread        |                 |
+| ctest           | ctest                 | ctest           |                 |
+| ships           | blocks merge on error | blocks merge    | blocks merge    |
++-----------------+-----------------------+-----------------+-----------------+
 ```
 
 ---
 
 ## Self-Assessment
 
-### Q1: Run the full test suite with ASAN+UBSAN enabled in CI and fail on any sanitizer error
+### Q1: Set up sanitizer builds in CMake and fail CI on any report
 
-**Answer:**
-
-There are two standard ways to enable sanitizers in a CMake project. The CMake preset approach is clean for developer use; the `option()` approach is easier to toggle from CI:
-
-**CMake preset for sanitizers:**
+Make the sanitizer a cache variable, so CI selects it per job and developers can reproduce a CI failure locally with the same switch:
 
 ```cmake
-# CMakePresets.json (or CMakeLists.txt)
-# Option 1: CMake preset
-{
-    "configurePresets": [{
-        "name": "sanitize",
-        "cacheVariables": {
-            "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -g -O1",
-            "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
-        }
-    }]
-}
-```
+set(SANITIZER "" CACHE STRING "Sanitizers to enable: address,undefined | thread | memory | empty")
 
-```cmake
-# Option 2: CMakeLists.txt with option
-option(ENABLE_SANITIZERS "Enable ASAN+UBSAN" OFF)
-
-if(ENABLE_SANITIZERS)
-    add_compile_options(
-        -fsanitize=address,undefined
-        -fno-omit-frame-pointer
-        -fno-sanitize-recover=all    # Abort on ANY error
-        -g -O1
-    )
-    add_link_options(-fsanitize=address,undefined)
+if(SANITIZER)
+    add_compile_options(-fsanitize=${SANITIZER}
+                        -fno-omit-frame-pointer   # complete stack traces
+                        -fno-sanitize-recover=all # every report aborts the test
+                        -g)
+    add_link_options(-fsanitize=${SANITIZER})
 endif()
 ```
 
-The `-fno-sanitize-recover=all` flag is important: without it, UBSAN may just print a warning and continue, which means your test will still pass even though undefined behavior occurred. That flag makes every sanitizer error fatal.
+`-fno-sanitize-recover=all` matters most for UBSan. By default UBSan prints a report and keeps running, so a test that triggers undefined behavior still passes. With the flag, the first report aborts the process and the test fails.
 
-**GitHub Actions workflow:**
+The workflow runs one job per configuration. Runtime options go in environment variables:
 
 ```yaml
 # .github/workflows/sanitizers.yml
-name: Sanitizer CI
-
+name: sanitizers
 on: [push, pull_request]
 
 jobs:
-  asan-ubsan:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: ["address,undefined", "thread"]
     env:
-      # Make ASAN abort on first error (don't continue)
-      ASAN_OPTIONS: "abort_on_error=1:detect_leaks=1:check_initialization_order=1"
-      UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
-    steps:
-
-      - uses: actions/checkout@v4
-
-      - name: Configure with sanitizers
-
-        run: |
-          cmake -B build \
-            -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g -O1" \
-            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-
-      - name: Build
-
-        run: cmake --build build -j$(nproc)
-
-      - name: Test
-
-        run: |
-          cd build
-          ctest --output-on-failure --timeout 120
-          # Exit code != 0 if ANY sanitizer error triggers
-
-  tsan:
-    runs-on: ubuntu-latest
-    env:
+      ASAN_OPTIONS: "detect_leaks=1:abort_on_error=1:check_initialization_order=1:strict_init_order=1"
+      UBSAN_OPTIONS: "print_stacktrace=1"
       TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
     steps:
-
       - uses: actions/checkout@v4
-      - name: Configure with TSAN
-
-        run: |
-          cmake -B build \
-            -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_CXX_FLAGS="-fsanitize=thread -g -O1" \
-            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
-
-      - name: Build & Test
-
-        run: cmake --build build -j$(nproc) && cd build && ctest --output-on-failure
+      - run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ "-DSANITIZER=${{ matrix.sanitizer }}"
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
 ```
 
-The environment variables are the other half of the configuration. Here is what each one does:
-
-| Variable | Effect |
+| Setting | Effect |
 | --- | --- |
-| `ASAN_OPTIONS=abort_on_error=1` | Hard fail on memory error |
-| `ASAN_OPTIONS=detect_leaks=1` | Enable leak detection |
-| `UBSAN_OPTIONS=halt_on_error=1` | Abort on UB (don't just warn) |
-| `UBSAN_OPTIONS=print_stacktrace=1` | Full backtrace on error |
-| `-fno-sanitize-recover=all` | Compile-time: make ALL sanitizer errors fatal |
+| `-fno-sanitize-recover=all` | compile time: make every report fatal |
+| `ASAN_OPTIONS=abort_on_error=1` | abort (and dump core where enabled) instead of a plain exit |
+| `ASAN_OPTIONS=detect_leaks=1` | run LeakSanitizer at exit |
+| `ASAN_OPTIONS=check_initialization_order=1:strict_init_order=1` | catch the static initialization order fiasco |
+| `UBSAN_OPTIONS=print_stacktrace=1` | add a stack trace to each UBSan report |
+| `TSAN_OPTIONS=halt_on_error=1` | stop at the first race |
 
-### Q2: Explain why sanitizer builds should be separate CI jobs (not the main release build)
+The test binary can tell which sanitizer it was built with, which is handy for skipping a test that cannot work under one of them, for example one that measures memory use:
 
-**Answer:**
+```cpp
+#include <cstdio>
 
-Sanitizer builds must be **separate** CI jobs for these reasons. The most critical constraint is that ASAN and TSAN use incompatible shadow memory layouts and cannot coexist in the same binary at all.
+#if defined(__SANITIZE_ADDRESS__)            // GCC and MSVC
+#  define HAS_ASAN 1
+#elif defined(__has_feature)                 // Clang
+#  if __has_feature(address_sanitizer)
+#    define HAS_ASAN 1
+#  endif
+#endif
+
+#if defined(__SANITIZE_THREAD__)
+#  define HAS_TSAN 1
+#elif defined(__has_feature)
+#  if __has_feature(thread_sanitizer)
+#    define HAS_TSAN 1
+#  endif
+#endif
+
+int main() {
+#ifdef HAS_ASAN
+    std::puts("ASan: on");
+#else
+    std::puts("ASan: off");
+#endif
+#ifdef HAS_TSAN
+    std::puts("TSan: on");
+#else
+    std::puts("TSan: off");
+#endif
+}
+// Output (normal build):
+// ASan: off
+// TSan: off
+```
+
+### Q2: Why should sanitizer builds be separate CI jobs, and what belongs next to them?
 
 | Reason | Details |
 | --- | --- |
-| **Performance** | ASAN: 2x slower, TSAN: 5-15x slower. Release build stays fast. |
-| **Binary compatibility** | Sanitizer-instrumented code can't link with non-instrumented libs safely |
-| **Incompatibility** | ASAN and TSAN **cannot** be combined - they use conflicting shadow memory |
-| **Optimization level** | Sanitizers work best at `-O1` or `-O0`. Release uses `-O2`/`-O3`. |
-| **Memory overhead** | ASAN uses 2-3x memory, TSAN 5-10x. May exceed CI runner limits if combined. |
-| **False positives at -O2** | Aggressive optimization can cause UBSAN false positives (reordering, inlining) |
-| **Debug info needed** | Sanitizers need `-g` for useful stack traces - not wanted in release |
-| **Different failure modes** | Release tests check correctness. Sanitizer tests check safety. Separate signals. |
+| They exclude each other | ASan, TSan and MSan each replace the allocator and map their own shadow memory, so one binary can carry only one of them |
+| Speed and memory | TSan is often 5-15x slower and uses 5-10x the memory. Keeping it in its own job keeps the release job fast and avoids running out of memory on the CI runner |
+| Different flags | Sanitizer builds want `-O1 -g -fno-omit-frame-pointer`. The release job tests the flags you ship |
+| Different dependencies | ASan works with uninstrumented libraries but misses bugs inside them. MSan needs every library, including the C++ standard library, built with MSan, or it reports false positives |
+| Separate signals | A failure in the release job means wrong results. A failure in a sanitizer job means undefined behavior. Separate jobs make the failure obvious |
 
-Here is the recommended CI matrix that keeps all three concerns separate:
+High optimization can also *hide* undefined behavior from UBSan: when the optimizer has already removed code by assuming the UB cannot happen, there is nothing left to check. That is another reason sanitizer jobs build at `-O1` rather than `-O3`.
 
-```yaml
-strategy:
-  matrix:
-    include:
-
-      - name: "Release"
-
-        cmake_flags: "-O2 -DNDEBUG"
-
-      - name: "ASAN+UBSAN"
-
-        cmake_flags: "-fsanitize=address,undefined -fno-omit-frame-pointer -g -O1"
-
-      - name: "TSAN"
-
-        cmake_flags: "-fsanitize=thread -g -O1"
-      # Optional:
-
-      - name: "MSAN"
-
-        cmake_flags: "-fsanitize=memory -fno-omit-frame-pointer -g -O1"
-```
-
-### Q3: Use sanitizer suppressions to silence known false positives in third-party libraries
-
-**Answer:**
-
-Suppressions exist for situations where you cannot or should not fix the underlying issue - typically third-party code. The workflow is: use suppression files for code you do not own, and use `__attribute__((no_sanitize(...)))` for code you do own where the behaviour is intentional and documented.
-
-**ASAN suppression file:**
-
-```cpp
-# asan_suppressions.txt
-# Suppress known leak in vendored library
-leak:third_party/legacy_lib/init.cpp
-
-# Suppress use-after-scope in Boost.Asio (known false positive in v1.78)
-interceptor_via_fun:boost::asio::detail::*
-```
-
-**LSAN suppression file:**
-
-```cpp
-# lsan_suppressions.txt
-# Known leak in third-party logging library (they cache singletons)
-leak:spdlog::details::registry::instance
-
-# OpenSSL allocates memory that's freed at exit
-leak:CRYPTO_malloc
-leak:SSL_library_init
-```
-
-**UBSAN suppression file:**
-
-```cpp
-# ubsan_suppressions.txt
-# Third-party JSON library does intentional unsigned overflow
-unsigned-integer-overflow:nlohmann/json.hpp
-
-# Proto-buf generated code triggers alignment warning
-alignment:google/protobuf/*
-```
-
-**TSAN suppression file (most common):**
-
-```cpp
-# tsan_suppressions.txt
-# Known benign race in lock-free counter (intentional relaxed ordering)
-race:metrics::counter::increment
-
-# False positive in glib event loop
-race:g_main_context_*
-```
-
-**Using suppressions in CI:**
+Static analysis belongs in the same pipeline. It finds bugs on paths the tests never execute, which sanitizers cannot see:
 
 ```yaml
-env:
-  ASAN_OPTIONS: "suppressions=sanitizer/asan_suppressions.txt:abort_on_error=1"
-  LSAN_OPTIONS: "suppressions=sanitizer/lsan_suppressions.txt"
-  UBSAN_OPTIONS: "suppressions=sanitizer/ubsan_suppressions.txt:halt_on_error=1"
-  TSAN_OPTIONS: "suppressions=sanitizer/tsan_suppressions.txt:halt_on_error=1"
+  static-analysis:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - run: clang-tidy -p build --checks='-*,bugprone-*,clang-analyzer-*,cert-*' --warnings-as-errors='bugprone-*,clang-analyzer-*' src/*.cpp
 ```
 
-For code you own, the source-level attribute is cleaner than a suppression file because the suppression lives right next to the code that needs it, with an explanation:
+An MSan job is worth adding for code that parses untrusted input, but only if the whole dependency tree can be built with Clang and MSan.
 
-```cpp
-// Source-level suppression (preferred for own code)
-// Attribute to disable a specific sanitizer for one function
-__attribute__((no_sanitize("address")))
-void legacy_buffer_hack(char* buf, size_t n) {
-    // Known to read 1 byte past buffer - legacy protocol requirement
-    char sentinel = buf[n];  // Would trigger ASAN without suppression
-    // ...
-}
+### Q3: Suppress known issues without hiding real bugs
 
-// UBSAN: disable for specific function
-__attribute__((no_sanitize("undefined")))
-uint32_t hash_combine(uint32_t a, uint32_t b) {
-    return a * 2654435761u + b;  // Intentional unsigned overflow
-}
-```
+Fix the bug if it is in your code. Suppressions are for code you cannot change, and each sanitizer has its own rules:
 
-Here is a quick guide to choosing the right suppression method:
-
-| Suppression Method | Scope | When to Use |
+| Sanitizer | Runtime suppressions file supports | Example entry |
 | --- | --- | --- |
-| Suppression file | Runtime, global | Third-party code you can't modify |
-| `__attribute__((no_sanitize(...)))` | Compile-time, per function | Your own code with documented reason |
-| `// NOLINT` | Linter only | Not for sanitizers |
-| Conditional compilation | Build-time | Different code paths for sanitizer builds |
+| LSan | leaks by function, file or library | `leak:libvendor.so` |
+| TSan | `race`, `deadlock`, `mutex`, `thread`, `signal`, `called_from_lib` | `race:third_party/logger/*` |
+| UBSan | one specific check by file, function or module (not check groups) | `alignment:packed_proto.cc` |
+| ASan | only interceptor and ODR reports, not overflows or use-after-free | `odr_violation:^vendor_global$` |
+
+```bash
+LSAN_OPTIONS="suppressions=sanitizers/lsan.supp" \
+TSAN_OPTIONS="suppressions=sanitizers/tsan.supp:halt_on_error=1" \
+UBSAN_OPTIONS="suppressions=sanitizers/ubsan.supp:print_stacktrace=1" \
+ctest --test-dir build --output-on-failure
+```
+
+Two limits are easy to miss. UBSan can only suppress *recoverable* checks, so a check you want to suppress must be recoverable. Compile with, for example, `-fno-sanitize-recover=all -fsanitize-recover=alignment` instead of making everything fatal. ASan cannot suppress a memory error in third-party code at run time at all. Either don't instrument that code (Clang's `-fsanitize-ignorelist=` file, with `src:` and `fun:` entries), or fix it.
+
+In your own code, a function attribute documents the exception where it applies:
+
+```cpp
+// A deliberately unaligned read in a packed wire-format decoder.
+// UBSan's alignment check is disabled for this one function only.
+__attribute__((no_sanitize("alignment")))
+unsigned read_u32_unaligned(const unsigned char* p) {
+    return *reinterpret_cast<const unsigned*>(p);   // prefer std::memcpy in new code
+}
+```
+
+Don't use attributes to silence reports you have not understood. An intentional *unsigned* wraparound needs no suppression: it is well-defined, and `-fsanitize=undefined` does not check it. Only Clang's optional `-fsanitize=unsigned-integer-overflow` reports it, and that check is a style policy, not UB detection.
 
 ---
 
 ## Notes
 
-- **ASAN + UBSAN** can coexist in one build; **TSAN** must always be a separate build - they are architecturally incompatible.
-- Always use `-fno-sanitize-recover=all` in CI to make errors fatal rather than just printed.
-- Use `-fno-omit-frame-pointer` for complete stack traces - without it, stack frames may be missing.
-- MSAN requires ALL linked libraries (including libc++) to be built with MSAN - it is the hardest sanitizer to set up correctly.
-- Add `symbolizer_path` to ASAN_OPTIONS if stack traces show `??` instead of function names.
-- Sanitizers find roughly 90% of memory bugs that crash in production - they are the most cost-effective safety net available.
+- ASan+UBSan in one job and TSan in another is the standard baseline. Add MSan only where the whole build can be instrumented.
+- Always use `-fno-sanitize-recover=all` in CI, except for checks you deliberately suppress at run time.
+- `-g -fno-omit-frame-pointer` give complete, symbolized stack traces. If traces show `??`, point `ASAN_SYMBOLIZER_PATH` at `llvm-symbolizer`.
+- MSVC supports ASan (`/fsanitize=address`) but not UBSan, TSan or MSan. Use Clang or a Linux runner for those.
+- Sanitizers only check code that runs. Pair them with coverage reports and fuzzing to reach the code your unit tests miss.
+- Keep suppression files in the repository, one reason per entry, and review them like code.

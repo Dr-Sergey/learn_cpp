@@ -1,6 +1,6 @@
 # Write integration tests for multi-component systems in C++
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

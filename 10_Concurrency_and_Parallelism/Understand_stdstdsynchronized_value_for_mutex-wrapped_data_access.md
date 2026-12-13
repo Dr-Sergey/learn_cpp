@@ -1,7 +1,7 @@
 # Understand std::synchronized_value for mutex-wrapped data access
 
 **Category:** Concurrency and Parallelism  
-**Standard:** C++26 (proposed)  
+**Standard:** Not in the standard (Concurrency TS 2, ISO/IEC TS 9922:2024)  
 **Reference:** <https://wg21.link/P0290>  
 
 ---
@@ -104,7 +104,7 @@ auto apply_all(F&& f, SVs&... svs) {
 }
 ```
 
-### Q3: Compare with Rust's Mutex<T>
+### Q3: Compare with Rust's `Mutex<T>`
 
 Rust's `Mutex<T>` works the same way: the data is only accessible through a lock guard. `MutexGuard<T>` provides `Deref` to `T`. C++'s `synchronized_value` provides `apply(F)` instead. Both prevent unlocked access at the API level. The philosophical goal is identical - if you want the data, you have to go through the lock, and the type system enforces that.
 
@@ -112,7 +112,7 @@ Rust's `Mutex<T>` works the same way: the data is only accessible through a lock
 
 ## Notes
 
-- P0290 proposes `std::synchronized_value` for the standard library.
-- `boost::synchronized_value` exists in Boost.Thread if you need it before C++26.
+- P0290 added `synchronized_value` to the Concurrency TS 2 (ISO/IEC TS 9922:2024) as `std::experimental::synchronized_value`. It is not part of C++26.
+- libstdc++ ships the TS version in `<experimental/synchronized_value>` since GCC 13, and Boost.Thread has `boost::synchronized_value`. A small wrapper of your own (a mutex plus an `apply`-style function) works everywhere.
 - The pattern is also called a "monitor" in concurrency literature - a classic synchronization structure that pairs data with its own lock.
 - Use `apply()` returning a value (not a reference) to avoid dangling references outside the lock.

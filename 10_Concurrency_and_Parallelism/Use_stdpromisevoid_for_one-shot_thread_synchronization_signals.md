@@ -1,4 +1,4 @@
-# Use std::promise<void> for one-shot thread synchronization signals
+# Use `std::promise<void>` for one-shot thread synchronization signals
 
 **Category:** Concurrency and Parallelism  
 **Standard:** C++11  
@@ -40,7 +40,7 @@ Each of the mechanisms in the table below has a different sweet spot. If you jus
 
 ## Self-Assessment
 
-### Q1: Use promise<void> and its future to signal a thread that initialization is complete
+### Q1: Use `promise<void>` and its future to signal a thread that initialization is complete
 
 This is the classic use case. A server starts up in a background thread, does some initialization, and then signals the main thread that it is ready to accept connections. The main thread can't proceed safely until that signal arrives.
 
@@ -98,7 +98,7 @@ int main() {
 
 Notice that `port_` is accessed safely after `init_future.get()` returns, even though it's not atomic and no mutex is involved. The promise-future pair provides the necessary happens-before relationship.
 
-### Q2: Show the difference between promise<void>::set_value() and notify_one/notify_all
+### Q2: Show the difference between `promise<void>::set_value()` and `notify_one`/`notify_all`
 
 The fundamental difference between `promise<void>` and `condition_variable` is that the promise remembers its signal. If you call `set_value()` before anyone calls `get()`, the signal is not lost - the next `get()` returns immediately. A raw `notify_one()` with no flag is lost if nobody is waiting yet.
 
@@ -218,7 +218,7 @@ int main() {
 
 The `shared_future` section at the bottom shows how to broadcast to multiple threads. A regular `future` can only be `get()`-ted once. Calling `.share()` upgrades it to a `shared_future<void>` that any number of threads can wait on - all of them wake up when `set_value()` is called.
 
-### Q3: Demonstrate using promise<void> to implement a one-time event without a condition variable
+### Q3: Demonstrate using `promise<void>` to implement a one-time event without a condition variable
 
 Three practical patterns in one example: a start gate, error propagation, and a simple pipeline. These come up regularly in real concurrent code.
 

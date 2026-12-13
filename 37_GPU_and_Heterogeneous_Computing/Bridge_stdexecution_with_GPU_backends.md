@@ -1,7 +1,7 @@
 # Bridge std::execution with GPU Backends
 
 **Category:** GPU and Heterogeneous Computing  
-**Standard:** C++26, C++20 (P2300 std::execution)  
+**Standard:** C++20, C++26 (P2300 std::execution)  
 **Reference:** https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p2300r10.html  
 
 ---

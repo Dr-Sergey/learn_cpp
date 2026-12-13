@@ -1,4 +1,4 @@
-# Use std::optional<T&> (C++26) for optional references
+# Use `std::optional<T&>` (C++26) for optional references
 
 **Category:** Standard Library New Cpp23 26  
 **Standard:** C++26 (P2988, P3836)  

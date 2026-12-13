@@ -1,7 +1,7 @@
 # Use `__cpp_*` Feature Test Macros to Detect Standard Library Features
 
 **Category:** Compile Time Programming  
-**Standard:** C++20, C++11 (`<version>` header)  
+**Standard:** C++11, C++20 (`<version>` header)  
 **Reference:** <https://en.cppreference.com/w/cpp/feature_test>  
 
 ---

@@ -1,8 +1,8 @@
 # Reflection (C++26)
 
-Compile-time reflection is one of the most transformative additions in C++26. It lets you ask the compiler about types, structs, and enums at compile time - and then act on the answers to generate code automatically. No more macros, no more external code generators, no more keeping hand-written schema definitions in sync with your data structures.
+Compile-time reflection is one of the most transformative additions in C++26. It lets you ask the compiler about types, structs, and enums at compile time - and then act on the answers to generate code automatically. No more macros, no more external code generators, no more keeping hand-written schema definitions in sync with your data structures. In late 2026 only GCC 16 implements it; until your compiler does, Boost.PFR and Boost.Describe cover the most common uses.
 
-**Topics:** 15
+**Topics:** 16
 
 ## Contents
 
@@ -15,6 +15,7 @@ Compile-time reflection is one of the most transformative additions in C++26. It
 - [Understand the limits of C++26 reflection: what is and is not reflectable](Understand_the_limits_of_C++26_reflection_what_is_and_is_not_reflectable.md)
 - [Understand the splice operator [: :] for injecting reflections back into code](Understand_the_splice_operator_for_injecting_reflections_back_into_code.md)
 - [Understand token injection and code injection proposals](Understand_token_injection_and_code_injection_proposals.md)
+- [Use Boost.PFR and Boost.Describe for reflection before C++26 compilers arrive](Use_BoostPFR_and_BoostDescribe_for_reflection_before_C++26_compilers_arrive.md)
 - [Use reflection for automatic debug printing and logging](Use_reflection_for_automatic_debug_printing_and_logging.md)
 - [Use reflection for compile-time interface checking beyond concepts](Use_reflection_for_compile-time_interface_checking_beyond_concepts.md)
 - [Use reflection to generate comparison and hash operators automatically](Use_reflection_to_generate_comparison_and_hash_operators_automatically.md)

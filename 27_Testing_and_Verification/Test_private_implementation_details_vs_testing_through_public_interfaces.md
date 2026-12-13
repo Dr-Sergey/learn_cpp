@@ -1,6 +1,6 @@
 # Test private implementation details vs testing through public interfaces
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

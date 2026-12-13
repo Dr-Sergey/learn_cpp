@@ -1,7 +1,7 @@
 # Understand token injection and code injection proposals
 
 **Category:** Reflection Cpp26  
-**Standard:** Not in C++26 (proposal P3294, for a later standard)  
+**Standard:** Not in the standard (proposal P3294, for a later standard)  
 **Reference:** <https://wg21.link/P2996> <https://wg21.link/P3294>  
 
 ---

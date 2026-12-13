@@ -1,6 +1,6 @@
 # Write effective unit tests with Arrange-Act-Assert pattern
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

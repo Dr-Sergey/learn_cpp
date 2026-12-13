@@ -1,7 +1,7 @@
 # Avoid std::locale pitfalls in parsing and character classification
 
 **Category:** Text Strings and Unicode  
-**Standard:** C++98 (C++17 for `<charconv>`, C++20 for `std::format`)  
+**Standard:** C++98, C++17, C++20 (C++17 for `<charconv>`, C++20 for `std::format`)  
 **Reference:** <https://en.cppreference.com/w/cpp/locale/locale>  
 
 ---

@@ -1,7 +1,7 @@
 # Know the status of C++ safety efforts: Profiles, Safe C++, Carbon, and cppfront
 
 **Category:** Safety and Security  
-**Standard:** C++26 and beyond (status as of late 2026)  
+**Standard:** C++26 (status as of late 2026)  
 **Reference:** <https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p3081r0.pdf>  
 
 ---

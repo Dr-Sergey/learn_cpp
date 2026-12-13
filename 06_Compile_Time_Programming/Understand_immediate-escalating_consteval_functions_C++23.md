@@ -1,7 +1,7 @@
 # Understand immediate-escalating consteval functions (C++23)
 
 **Category:** Compile Time Programming  
-**Standard:** C++23 (P2564, applied to C++20 as a defect report)  
+**Standard:** C++20, C++23 (P2564, applied to C++20 as a defect report)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/consteval>  
 
 ---

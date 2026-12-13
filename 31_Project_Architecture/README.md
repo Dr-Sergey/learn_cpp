@@ -2,7 +2,7 @@
 
 Software architecture patterns, project structure, build organization, module design, and system-level architectural decisions for production C++ projects.
 
-**Topics:** 42
+**Topics:** 41
 
 ## Contents
 
@@ -44,7 +44,6 @@ Software architecture patterns, project structure, build organization, module de
 - [Structure safety-critical C++ projects (DO-178C, IEC 61508 guidelines)](Structure_safety-critical_C++_projects_DO-178C_IEC_61508_guidelines.md)
 - [Use package managers (Conan, vcpkg) in project architecture](Use_package_managers_Conan_vcpkg_in_project_architecture.md)
 - [Use the Abstract Factory pattern for platform-independent code](Use_the_Abstract_Factory_pattern_for_platform-independent_code.md)
-- [Use the dependency injection pattern for loosely coupled components](Use_the_dependency_injection_pattern_for_loosely_coupled_components.md)
 - [Use the Outbox pattern for reliable event publishing in C++ systems](Use_the_Outbox_pattern_for_reliable_event_publishing_in_C++_systems.md)
 - [Use the Repository pattern to abstract data access in C++](Use_the_Repository_pattern_to_abstract_data_access_in_C++.md)
 - [Use the Service Locator pattern vs Dependency Injection in large codebases](Use_the_Service_Locator_pattern_vs_Dependency_Injection_in_large_codebases.md)

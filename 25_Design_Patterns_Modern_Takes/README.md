@@ -2,7 +2,7 @@
 
 Classic design patterns reimagined with modern C++ features: CRTP, type erasure, variant visitors, etc.
 
-**Topics:** 14
+**Topics:** 13
 
 ## Contents
 
@@ -12,7 +12,6 @@ Classic design patterns reimagined with modern C++ features: CRTP, type erasure,
 - [Implement an event bus using std::variant and type-indexed dispatch](Implement_an_event_bus_using_stdvariant_and_type-indexed_dispatch.md)
 - [Implement Command undo/redo with a deque-based bounded history](Implement_Command_undoredo_with_a_deque-based_bounded_history.md)
 - [Implement Command undo/redo with lambda commands instead of virtual interfaces](Implement_Command_undoredo_with_lambda_commands_instead_of_virtual_interfaces.md)
-- [Implement monadic error handling pipelines with std::expected](Implement_monadic_error_handling_pipelines_with_stdexpected.md)
 - [Implement the Command pattern with undo/redo using move semantics](Implement_the_Command_pattern_with_undoredo_using_move_semantics.md)
 - [Implement the Memento pattern for state snapshots with value semantics](Implement_the_Memento_pattern_for_state_snapshots_with_value_semantics.md)
 - [Implement the Proxy pattern for lazy initialization and access control](Implement_the_Proxy_pattern_for_lazy_initialization_and_access_control.md)

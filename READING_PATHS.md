@@ -2,6 +2,29 @@
 
 The guide has no required order: every topic stands on its own. If you prefer a guided route, each path below picks topics from across the categories and orders them so that each builds on the ones before it.
 
+## After your first C++ course
+
+For readers who have finished an introductory course or book: the rules and habits that introductory material often skips, from object lifetimes and ownership to the compilation model, undefined behavior and the tools that catch it, ending with the first part of a multi-part project.
+
+1. [Understand object lifetime and the four storage durations](03_Memory_and_Ownership/Understand_object_lifetime_and_the_four_storage_durations.md)
+2. [Understand RAII and Apply It to All Resource Types](03_Memory_and_Ownership/Understand_RAII_and_apply_it_to_all_resource_types.md)
+3. [Know the Rules of the Rule of Zero, Rule of Three, and Rule of Five](03_Memory_and_Ownership/Know_the_rules_of_the_Rule_of_Zero_Rule_of_Three_and_Rule_of_Five.md)
+4. [Use std::unique_ptr as the Default Ownership Smart Pointer](03_Memory_and_Ownership/Use_stdunique_ptr_as_the_default_ownership_smart_pointer.md)
+5. [Understand std::move and Why It Does Not Actually Move Anything](04_Move_Semantics_and_Value_Categories/Understand_stdmove_and_why_it_does_not_actually_move_anything.md)
+6. [Write const-correct code throughout](17_Best_Practices_and_Idioms/Write_const-correct_code_throughout.md)
+7. [Organize code with namespaces: unnamed, inline, nested, and aliases](01_Core_Language_Fundamentals/Organize_code_with_namespaces_unnamed_inline_nested_and_aliases.md)
+8. [Use std::vector correctly: reserve, emplace_back, and iterator invalidation](07_Standard_Library_Containers/Use_stdvector_correctly_reserve_emplace_back_and_iterator_invalidation.md)
+9. [Prefer standard algorithms over hand-rolled loops](08_Standard_Library_Algorithms/Prefer_standard_algorithms_over_hand-rolled_loops.md)
+10. [Use std::string_view to avoid unnecessary string copies in APIs](07_Standard_Library_Containers/Use_stdstring_view_to_avoid_unnecessary_string_copies_in_APIs.md)
+11. [Read input robustly with iostreams: stream state, getline, and the eof() loop bug](09_Standard_Library_Utilities/Read_input_robustly_with_iostreams_stream_state_getline_and_the_eof_loop_bug.md)
+12. [Do file I/O correctly: text vs binary mode, error checks, and buffering](09_Standard_Library_Utilities/Do_file_IO_correctly_text_vs_binary_mode_error_checks_and_buffering.md)
+13. [Know when to use exceptions vs error codes vs std::expected](11_Error_Handling/Know_when_to_use_exceptions_vs_error_codes_vs_stdexpected.md)
+14. [Understand the translation phases from preprocessing to linking](45_Compilation_Model_and_Linking/Understand_the_translation_phases_from_preprocessing_to_linking.md)
+15. [Diagnose linker errors: undefined reference, multiple definition, and ODR violations](45_Compilation_Model_and_Linking/Diagnose_linker_errors_undefined_reference_multiple_definition_and_ODR_violations.md)
+16. [Understand and prevent undefined behavior (UB)](17_Best_Practices_and_Idioms/Understand_and_prevent_undefined_behavior_UB.md)
+17. [Use AddressSanitizer and LeakSanitizer to find memory errors](18_Tooling_and_Debugging/Use_AddressSanitizer_and_LeakSanitizer_to_find_memory_errors.md)
+18. [Build a grep-like tool, part 1: parse arguments and report errors with std::expected](47_Projects/Build_a_grep-like_tool_part_1_parse_arguments_and_report_errors_with_stdexpected.md)
+
 ## Senior interview preparation
 
 The questions that come up in senior C++ interviews: value categories and ownership, object layout, exception safety, undefined behaviour, the memory model, and implementing standard components yourself.
@@ -45,6 +68,51 @@ For developers fluent in C: the C++ features that replace manual resource manage
 15. [Diagnose linker errors: undefined reference, multiple definition, and ODR violations](45_Compilation_Model_and_Linking/Diagnose_linker_errors_undefined_reference_multiple_definition_and_ODR_violations.md)
 16. [Understand C interop: extern C, name mangling, and calling conventions](28_Interoperability/Understand_C_interop_extern_C_name_mangling_and_calling_conventions.md)
 
+## Coming from Rust
+
+For Rust programmers: how ownership, moves, enums, traits, iterators and Cargo map onto C++, and where C++ gives no compile-time guarantee, so that tools, tests and discipline have to provide it.
+
+1. [Understand RAII and Apply It to All Resource Types](03_Memory_and_Ownership/Understand_RAII_and_apply_it_to_all_resource_types.md)
+2. [Use std::unique_ptr as the Default Ownership Smart Pointer](03_Memory_and_Ownership/Use_stdunique_ptr_as_the_default_ownership_smart_pointer.md)
+3. [Understand std::move and Why It Does Not Actually Move Anything](04_Move_Semantics_and_Value_Categories/Understand_stdmove_and_why_it_does_not_actually_move_anything.md)
+4. [Understand Moved-From State Guarantees in the Standard Library](04_Move_Semantics_and_Value_Categories/Understand_moved-from_state_guarantees_in_the_standard_library.md)
+5. [Understand Dangling Pointers vs Dangling References — UB in Both Cases](03_Memory_and_Ownership/Understand_dangling_pointers_vs_dangling_references_UB_in_both_cases.md)
+6. [Use [[clang::lifetimebound]] and Clang lifetime analysis](23_Safety_and_Security/Use_clanglifetimebound_and_Clang_lifetime_analysis.md)
+7. [Understand and prevent undefined behavior (UB)](17_Best_Practices_and_Idioms/Understand_and_prevent_undefined_behavior_UB.md)
+8. [Use `std::variant` and `std::visit` for Type-Safe Unions](02_Type_System_and_Deduction/Use_stdvariant_and_stdvisit_for_type-safe_unions.md)
+9. [Implement pattern matching manually with std::visit + overload sets](42_Functional_Programming_Patterns/Implement_pattern_matching_manually_with_stdstdvisit_overload_sets.md)
+10. [Know when and how to use std::expected (C++23)](02_Type_System_and_Deduction/Know_when_and_how_to_use_stdexpected_C++23.md)
+11. [Use std::expected monadic operations: transform, and_then, or_else](11_Error_Handling/Use_stdexpected_monadic_operations_transform_and_then_or_else.md)
+12. [Understand Concepts (C++20) as named type constraints](02_Type_System_and_Deduction/Understand_Concepts_C++20_as_named_type_constraints.md)
+13. [Write Type-Erased Wrappers Using Templates](05_Templates_and_Generic_Programming/Write_type-erased_wrappers_using_templates.md)
+14. [Use range adaptors: filter, transform, take, drop, and their composition](14_Ranges_Cpp20/Use_range_adaptors_filter_transform_take_drop_and_their_composition.md)
+15. [Understand the C++ memory model and happens-before relationships](10_Concurrency_and_Parallelism/Understand_the_C++_memory_model_and_happens-before_relationships.md)
+16. [Use ThreadSanitizer and stress tests to find data races](18_Tooling_and_Debugging/Use_ThreadSanitizer_and_stress_tests_to_find_data_races.md)
+17. [Use vcpkg or Conan for C++ dependency management](18_Tooling_and_Debugging/Use_vcpkg_or_Conan_for_C++_dependency_management.md)
+18. [Understand C++20 modules and how they replace header files](15_Modules_and_Build_Cpp20/Understand_C++20_modules_and_how_they_replace_header_files.md)
+
+## Coming from Java or C#
+
+For Java and C# programmers: value semantics and deterministic destruction instead of garbage collection, how templates differ from generics, and the compilation model behind headers and linking.
+
+1. [Understand object lifetime and the four storage durations](03_Memory_and_Ownership/Understand_object_lifetime_and_the_four_storage_durations.md)
+2. [Understand RAII and Apply It to All Resource Types](03_Memory_and_Ownership/Understand_RAII_and_apply_it_to_all_resource_types.md)
+3. [Know the Rules of the Rule of Zero, Rule of Three, and Rule of Five](03_Memory_and_Ownership/Know_the_rules_of_the_Rule_of_Zero_Rule_of_Three_and_Rule_of_Five.md)
+4. [Use std::unique_ptr as the Default Ownership Smart Pointer](03_Memory_and_Ownership/Use_stdunique_ptr_as_the_default_ownership_smart_pointer.md)
+5. [Know When `shared_ptr` Is Appropriate and Understand Its Overhead](03_Memory_and_Ownership/Know_when_shared_ptr_is_appropriate_and_understand_its_overhead.md)
+6. [Understand object slicing and how to prevent it](12_Modern_OOP_Patterns/Understand_object_slicing_and_how_to_prevent_it.md)
+7. [Use override and final explicitly on virtual functions](12_Modern_OOP_Patterns/Use_override_and_final_explicitly_on_virtual_functions.md)
+8. [Use abstract interfaces with pure virtual destructors correctly](12_Modern_OOP_Patterns/Use_abstract_interfaces_with_pure_virtual_destructors_correctly.md)
+9. [Write const-correct code throughout](17_Best_Practices_and_Idioms/Write_const-correct_code_throughout.md)
+10. [Understand Template Instantiation and Its Compile-Time Cost](05_Templates_and_Generic_Programming/Understand_template_instantiation_and_its_compile-time_cost.md)
+11. [Understand Concepts (C++20) as named type constraints](02_Type_System_and_Deduction/Understand_Concepts_C++20_as_named_type_constraints.md)
+12. [Write correct exception-safe code using RAII and strong/basic guarantees](11_Error_Handling/Write_correct_exception-safe_code_using_RAII_and_strongbasic_guarantees.md)
+13. [Understand lambda capture modes: by value, by reference, and init-captures](13_Lambda_and_Functional/Understand_lambda_capture_modes_by_value_by_reference_and_init-captures.md)
+14. [Understand iterator invalidation rules for all standard containers](07_Standard_Library_Containers/Understand_iterator_invalidation_rules_for_all_standard_containers.md)
+15. [Understand the translation phases from preprocessing to linking](45_Compilation_Model_and_Linking/Understand_the_translation_phases_from_preprocessing_to_linking.md)
+16. [Understand the C++ memory model and happens-before relationships](10_Concurrency_and_Parallelism/Understand_the_C++_memory_model_and_happens-before_relationships.md)
+17. [Apply the Dependency Inversion Principle with abstract interfaces and dependency injection](29_OOP_Design/Apply_the_Dependency_Inversion_Principle_with_abstract_interfaces_and_dependency.md)
+
 ## Performance engineering
 
 From measuring to optimizing: profiling, the CPU features that decide speed, memory and allocation behaviour, compiler optimizations, and floating-point trade-offs.
@@ -77,13 +145,58 @@ The memory model first, then the standard synchronization tools, lock-free techn
 5. [Use std::atomic for lock-free operations on simple types](10_Concurrency_and_Parallelism/Use_stdatomic_for_lock-free_operations_on_simple_types.md)
 6. [Use relaxed atomics correctly for counters and statistics](10_Concurrency_and_Parallelism/Use_relaxed_atomics_correctly_for_counters_and_statistics.md)
 7. [Understand the ABA problem in lock-free programming](10_Concurrency_and_Parallelism/Understand_the_ABA_problem_in_lock-free_programming.md)
-8. [Use -fsanitize=thread (ThreadSanitizer) to detect data races systematically](18_Tooling_and_Debugging/Use_-fsanitizethread_ThreadSanitizer_to_detect_data_races_systematically.md)
+8. [Use ThreadSanitizer and stress tests to find data races](18_Tooling_and_Debugging/Use_ThreadSanitizer_and_stress_tests_to_find_data_races.md)
 9. [Understand the coroutine model: promise_type, coroutine_handle, and suspension](16_Coroutines_Cpp20/Understand_the_coroutine_model_promise_type_coroutine_handle_and_suspension.md)
 10. [Understand the sender/receiver model: what a sender is and what a receiver is](19_Std_Execution_and_Senders_Receivers/Understand_the_senderreceiver_model_what_a_sender_is_and_what_a_receiver_is.md)
 11. [Use starts_on, continues_on, and on to control where senders run](19_Std_Execution_and_Senders_Receivers/Use_starts_on_continues_on_and_on_to_control_where_senders_run.md)
 12. [Understand structured concurrency with counting_scope and spawn](19_Std_Execution_and_Senders_Receivers/Understand_structured_concurrency_with_counting_scope_and_spawn.md)
 13. [Write coroutines with std::execution::task (C++26)](19_Std_Execution_and_Senders_Receivers/Write_coroutines_with_stdexecutiontask_C++26.md)
 14. [Use OpenMP for CPU parallel loops and tasks](10_Concurrency_and_Parallelism/Use_OpenMP_for_CPU_parallel_loops_and_tasks.md)
+
+## Embedded developer
+
+For firmware and embedded developers: what C++ costs on small targets, how to work without a heap or exceptions, hardware access and interrupts, building and linking for bare metal, and testing on the host and on the target.
+
+1. [Understand Freestanding vs Hosted C++ Implementations](33_Embedded_and_Constrained_Systems/Understand_freestanding_vs_hosted_C++_implementations.md)
+2. [Use C++ on ARM Cortex-M and RISC-V Microcontrollers](33_Embedded_and_Constrained_Systems/Use_C++_on_ARM_Cortex-M_and_RISC-V_microcontrollers.md)
+3. [Understand C++ exception table overhead and when to use -fno-exceptions](33_Embedded_and_Constrained_Systems/Understand_Cpp_exception_table_overhead_and_when_to_use_fno-exceptions.md)
+4. [Use Static Allocation Strategies Without Heap](33_Embedded_and_Constrained_Systems/Use_static_allocation_strategies_without_heap.md)
+5. [Use std::inplace_vector (C++26) for heap-free containers in embedded](33_Embedded_and_Constrained_Systems/Use_stdstdinplace_vector_Cpp26_for_heap-free_containers_in_embedded.md)
+6. [Design Hardware Register Abstractions with volatile and MMIO](33_Embedded_and_Constrained_Systems/Design_hardware_register_abstractions_with_volatile_and_MMIO.md)
+7. [Know how volatile differs from atomic and when each is appropriate](01_Core_Language_Fundamentals/Know_how_volatile_differs_from_atomic_and_when_each_is_appropriate.md)
+8. [Design Interrupt-Safe C++ Patterns for ISR Contexts](33_Embedded_and_Constrained_Systems/Design_interrupt-safe_C++_patterns_for_ISR_contexts.md)
+9. [Use `std::array` with `constexpr` to Generate Lookup Tables at Compile Time](06_Compile_Time_Programming/Use_stdarray_with_constexpr_to_generate_lookup_tables_at_compile_time.md)
+10. [Implement Fixed-Point Arithmetic Without Floating Point](33_Embedded_and_Constrained_Systems/Implement_fixed-point_arithmetic_without_floating_point.md)
+11. [Analyze Stack Usage and Enforce Static Memory Budgets](33_Embedded_and_Constrained_Systems/Analyze_stack_usage_and_enforce_static_memory_budgets.md)
+12. [Write Bare-Metal Startup Code and Linker Scripts for C++](33_Embedded_and_Constrained_Systems/Write_bare-metal_startup_code_and_linker_scripts_for_C++.md)
+13. [Set up cross-compilation with CMake toolchain files](24_Build_Systems_and_CI/Set_up_cross-compilation_with_CMake_toolchain_files.md)
+14. [Use Bloaty McBloatface to analyze binary size contributors](18_Tooling_and_Debugging/Use_Bloaty_McBloatface_to_analyze_binary_size_contributors.md)
+15. [Test embedded C++ code on host with hardware abstraction layers](30_Testing_Embedded_Systems/Test_embedded_C++_code_on_host_with_hardware_abstraction_layers.md)
+16. [Set up cross-compilation testing with QEMU for ARM targets](30_Testing_Embedded_Systems/Set_up_cross-compilation_testing_with_QEMU_for_ARM_targets.md)
+17. [Know MISRA C++ and AUTOSAR C++ Coding Standards](33_Embedded_and_Constrained_Systems/Know_MISRA_C++_and_AUTOSAR_C++_coding_standards.md)
+
+## Library author
+
+For people who publish C++ libraries: interfaces that are hard to misuse, customization points, error-handling and noexcept boundaries, ABI stability, evolving and deprecating an API, and packaging and documenting the result.
+
+1. [Design minimal, hard-to-misuse C++ APIs following Scott Meyers' principles](40_API_and_Library_Design/Design_minimal_hard-to-misuse_Cpp_APIs_following_Scott_Meyers_principles.md)
+2. [Write Concepts-constrained library interfaces with good diagnostics](40_API_and_Library_Design/Write_Concepts-constrained_library_interfaces_with_good_diagnostics.md)
+3. [Provide customization points via ADL, tag_invoke, or CPO patterns](40_API_and_Library_Design/Provide_customization_points_via_ADL_tag_invoke_or_CPO_patterns.md)
+4. [Know argument-dependent lookup (ADL) and its implications](01_Core_Language_Fundamentals/Know_argument-dependent_lookup_ADL_and_its_implications.md)
+5. [Design exception-safe vs noexcept library boundaries](40_API_and_Library_Design/Design_exception-safe_vs_noexcept_library_boundaries.md)
+6. [Provide noexcept guarantees on move operations for container compatibility](40_API_and_Library_Design/Provide_noexcept_guarantees_on_move_operations_for_container_compatibility.md)
+7. [Design allocator-aware containers and types](40_API_and_Library_Design/Design_allocator-aware_containers_and_types.md)
+8. [Test API usability with compile-fail tests using static_assert and SFINAE](40_API_and_Library_Design/Test_API_usability_with_compile-fail_tests_using_static_assert_and_SFINAE.md)
+9. [Apply Hyrum's Law and understand implicit API contracts](40_API_and_Library_Design/Apply_Hyrums_Law_and_understand_implicit_API_contracts.md)
+10. [Deprecate and remove library APIs safely with `[[deprecated]]` and `= delete`](40_API_and_Library_Design/Deprecate_and_remove_library_APIs_safely_with_deprecated_and_delete.md)
+11. [Understand What Changes Break ABI in C++ Libraries](34_ABI_and_Binary_Compatibility/Understand_what_changes_break_ABI_in_C++_libraries.md)
+12. [Use the Pimpl idiom for ABI stability and compilation firewall](29_OOP_Design/Use_the_Pimpl_idiom_for_ABI_stability_and_compilation_firewall.md)
+13. [Use Inline Namespace Versioning for ABI Evolution](34_ABI_and_Binary_Compatibility/Use_inline_namespace_versioning_for_ABI_evolution.md)
+14. [Control Symbol Visibility for Shared Libraries](34_ABI_and_Binary_Compatibility/Control_symbol_visibility_for_shared_libraries.md)
+15. [Choose between header-only, compiled, and module-based library distribution](40_API_and_Library_Design/Choose_between_header-only_compiled_and_module-based_library_distribution.md)
+16. [Understand and use CMake's install() and export() for library distribution](24_Build_Systems_and_CI/Understand_and_use_CMakes_install_and_export_for_library_distribution.md)
+17. [Use `__cpp_*` Feature Test Macros to Detect Standard Library Features](06_Compile_Time_Programming/Use___cpp__feature_test_macros_to_detect_standard_library_features.md)
+18. [Generate documentation with Doxygen, Standardese, or hdoc](40_API_and_Library_Design/Generate_documentation_with_Doxygen_Standardese_or_hdoc.md)
 
 ## A tour of C++26
 

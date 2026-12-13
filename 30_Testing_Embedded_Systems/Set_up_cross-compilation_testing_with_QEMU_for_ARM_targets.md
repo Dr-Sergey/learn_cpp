@@ -1,6 +1,6 @@
 # Set up cross-compilation testing with QEMU for ARM targets
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---

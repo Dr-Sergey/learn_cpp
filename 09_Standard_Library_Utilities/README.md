@@ -1,12 +1,14 @@
 # Standard Library — Utilities
 
-Utility types and functions: tuple, pair, chrono, formatting, string operations, and more.
+Utility types and functions: tuple, pair, chrono, formatting, string operations, random numbers, reading input and files robustly with iostreams, and more.
 
-**Topics:** 35
+**Topics:** 37
 
 ## Contents
 
+- [Do file I/O correctly: text vs binary mode, error checks, and buffering](Do_file_IO_correctly_text_vs_binary_mode_error_checks_and_buffering.md)
 - [Know std::function and its performance characteristics](Know_stdfunction_and_its_performance_characteristics.md)
+- [Read input robustly with iostreams: stream state, getline, and the eof() loop bug](Read_input_robustly_with_iostreams_stream_state_getline_and_the_eof_loop_bug.md)
 - [Understand std::integer_sequence patterns for index tricks](Understand_stdstdinteger_sequence_patterns_for_index_tricks.md)
 - [Use std::addressof to safely get an object's address despite operator& overloads](Use_stdaddressof_to_safely_get_an_objects_address_despite_operator_overloads.md)
 - [Use std::bit_cast (C++20) for safe type punning](Use_stdbit_cast_C++20_for_safe_type_punning.md)

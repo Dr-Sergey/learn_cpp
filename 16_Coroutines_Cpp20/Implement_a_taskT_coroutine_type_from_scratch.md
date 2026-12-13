@@ -1,4 +1,4 @@
-# Implement a task<T> coroutine type from scratch
+# Implement a `task<T>` coroutine type from scratch
 
 **Category:** Coroutines Cpp20  
 **Standard:** C++20  
@@ -10,7 +10,7 @@
 
 `task<T>` is the fundamental coroutine return type for lazy, single-consumer, asynchronous computations. It starts suspended and only runs when awaited. Understanding how to build one from scratch is probably the most educational thing you can do with C++20 coroutines - it forces you to understand every piece of the machinery.
 
-### task<T> Anatomy
+### `task<T>` Anatomy
 
 The diagram below shows the sequence of events when a caller `co_await`s a `task<int>`. Notice that the initial suspend immediately hands control back to the caller, and it is only the `co_await` call that starts the task running. When the task finishes, it uses symmetric transfer to jump directly back to the caller without going through an intermediate stack frame:
 

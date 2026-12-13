@@ -1,7 +1,7 @@
 # Model recursive data types such as expression trees with std::variant and a box
 
 **Category:** Functional Programming Patterns  
-**Standard:** C++17 (`std::variant`), C++26 (`std::indirect`)  
+**Standard:** C++17, C++26 (`std::variant` C++17; `std::indirect` C++26)  
 **Reference:** <https://en.cppreference.com/w/cpp/utility/variant>  
 
 ---

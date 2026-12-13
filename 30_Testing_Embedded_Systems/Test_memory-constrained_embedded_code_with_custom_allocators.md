@@ -1,6 +1,6 @@
 # Test memory-constrained embedded code with custom allocators
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** C++20  
 
 ---

@@ -1,6 +1,6 @@
 # Test interrupt service routines (ISR) and real-time constraints
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** C++20  
 
 ---

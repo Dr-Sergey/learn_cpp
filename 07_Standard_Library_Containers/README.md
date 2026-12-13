@@ -14,10 +14,10 @@ STL containers (vector, map, set, unordered_map, etc.), their properties, perfor
 - [Know std::inplace_vector (C++26) for fixed-capacity, stack-allocated vectors](Know_stdinplace_vector_C++26_for_fixed-capacity_stack-allocated_vectors.md)
 - [Know the time complexity guarantees of all standard containers](Know_the_time_complexity_guarantees_of_all_standard_containers.md)
 - [Know when to use std::forward_list over std::list](Know_when_to_use_stdforward_list_over_stdlist.md)
+- [Understand `std::vector<bool>`'s non-standard behavior](Understand_stdvectorbools_non-standard_behavior.md)
 - [Understand flat_map and flat_set (C++23) and when they beat std::map](Understand_flat_map_and_flat_set_C++23_and_when_they_beat_stdmap.md)
 - [Understand iterator invalidation rules for all standard containers](Understand_iterator_invalidation_rules_for_all_standard_containers.md)
 - [Understand std::basic_string::resize_and_overwrite (C++23)](Understand_stdstdbasic_string_resize_and_overwrite_Cpp23.md)
-- [Understand std::vector<bool>'s non-standard behavior](Understand_stdvectorbools_non-standard_behavior.md)
 - [Understand unordered_map load factor, rehashing, and bucket management](Understand_unordered_map_load_factor_rehashing_and_bucket_management.md)
 - [Use emplace vs insert for in-place construction in all containers](Use_emplace_vs_insert_for_in-place_construction_in_all_containers.md)
 - [Use heterogeneous lookup in unordered containers (C++20)](Use_heterogeneous_lookup_in_unordered_containers_C++20.md)
@@ -46,5 +46,5 @@ eserve()) to avoid repeated reallocations
 - emplace_back constructs in-place; push_back may copy/move — prefer emplace_back for complex types
 - Iterator invalidation rules differ per container — know them to avoid undefined behavior
 - std::deque is not contiguous in memory despite random access — use std::vector unless you need front insertion
-- 	ry_emplace (C++17) avoids constructing the value if the key already exists
+- `try_emplace` (C++17) avoids constructing the value if the key already exists
 - std::span offers a non-owning view into contiguous containers without template bloat

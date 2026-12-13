@@ -1,7 +1,7 @@
 # Use Inline Namespace Versioning for ABI Evolution
 
 **Category:** ABI and Binary Compatibility  
-**Standard:** C++11 and later  
+**Standard:** C++11  
 **Reference:** https://en.cppreference.com/w/cpp/language/namespace#Inline_namespaces  
 
 ---

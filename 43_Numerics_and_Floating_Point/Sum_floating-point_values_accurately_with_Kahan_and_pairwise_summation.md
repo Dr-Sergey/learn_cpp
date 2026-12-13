@@ -1,7 +1,7 @@
 # Sum floating-point values accurately with Kahan and pairwise summation
 
 **Category:** Numerics and Floating Point  
-**Standard:** C++17 (C++20 for `std::ranges`)  
+**Standard:** C++17, C++20 (C++20 for `std::ranges`)  
 **Reference:** <https://en.wikipedia.org/wiki/Kahan_summation_algorithm>  
 
 ---

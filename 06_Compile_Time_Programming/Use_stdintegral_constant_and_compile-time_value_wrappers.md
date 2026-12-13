@@ -1,7 +1,7 @@
 # Use `std::integral_constant` and Compile-Time Value Wrappers
 
 **Category:** Compile Time Programming  
-**Standard:** C++11 (enhanced in C++14/C++17)  
+**Standard:** C++11, C++14, C++17 (enhanced in C++14 and C++17)  
 **Reference:** <https://en.cppreference.com/w/cpp/types/integral_constant>  
 
 ---
@@ -72,6 +72,7 @@ The primary template says "no, this is not a pointer" by inheriting from `false_
 The most practical thing you can do with `true_type` and `false_type` is tag dispatch - passing them as dummy arguments to select between overloaded implementations at compile time, without any `if` statements or virtual calls. The idea is that the overload resolution itself does the branching for you, and the compiler eliminates the unchosen branch entirely.
 
 ```cpp
+#include <cstring>
 #include <iostream>
 #include <type_traits>
 

@@ -2,12 +2,13 @@
 
 Lambda expressions, captures, generic lambdas, std::function, and functional programming patterns in C++.
 
-**Topics:** 20
+**Topics:** 21
 
 ## Contents
 
 - [Know static lambdas (C++23) and when they enable optimizations](Know_static_lambdas_Cpp23_and_when_they_enable_optimizations.md)
 - [Understand lambda capture modes: by value, by reference, and init-captures](Understand_lambda_capture_modes_by_value_by_reference_and_init-captures.md)
+- [Understand lambda capture of *this vs this (C++17)](Understand_lambda_capture_of_this_vs_this_C++17.md)
 - [Understand lambda captures in coroutines and lifetime pitfalls](Understand_lambda_captures_in_coroutines_and_lifetime_pitfalls.md)
 - [Understand template lambdas (C++20) with explicit template parameter lists](Understand_template_lambdas_C++20_with_explicit_template_parameter_lists.md)
 - [Understand the closure type's special member functions](Understand_the_closure_types_special_member_functions.md)
@@ -38,7 +39,7 @@ Lambda expressions, captures, generic lambdas, std::function, and functional pro
 - C++20 lambdas can be used in unevaluated contexts and have template parameter lists
 - std::invoke calls any callable uniformly — works with functions, lambdas, and member pointers
 - Recursive lambdas need std::function or a Y-combinator pattern — they cannot capture themselves
-- Capture [*this] (C++17) copies the whole object — needed when the lambda outlives 	his
+- Capture [*this] (C++17) copies the whole object — needed when the lambda outlives `this`
 "@
 
 "14_Ranges_Cpp20" = @"
@@ -47,7 +48,7 @@ Lambda expressions, captures, generic lambdas, std::function, and functional pro
 
 - Ranges replace iterator pairs with single range objects — cleaner and less error-prone
 - Views are lazy — std::views::filter | std::views::transform composes without allocation
-- std::ranges::to<Container>() (C++23) materializes a lazy view into a container
+- `std::ranges::to<Container>()` (C++23) materializes a lazy view into a container
 - Range adaptors use the pipe (|) syntax for readable left-to-right composition
 - Sentinel-based ranges allow different types for begin and end — enables null-terminated strings
 - std::views::zip (C++23) combines multiple ranges element-wise into tuples

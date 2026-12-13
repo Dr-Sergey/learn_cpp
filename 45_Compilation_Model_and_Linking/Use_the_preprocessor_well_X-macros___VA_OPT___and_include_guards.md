@@ -1,7 +1,7 @@
 # Use the preprocessor well: X-macros, `__VA_OPT__`, and include guards
 
 **Category:** Compilation Model and Linking  
-**Standard:** C++20 (`__VA_OPT__`); C++17 (`__has_include`)  
+**Standard:** C++17, C++20 (`__has_include` C++17; `__VA_OPT__` C++20)  
 **Reference:** <https://en.cppreference.com/w/cpp/preprocessor/replace>  
 
 ---

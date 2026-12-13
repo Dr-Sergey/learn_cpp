@@ -1,7 +1,7 @@
 # Write custom std::formatter specializations for your own types
 
 **Category:** Text Strings and Unicode  
-**Standard:** C++20 (C++23 for range formatting and `std::print`)  
+**Standard:** C++20, C++23 (C++23 for range formatting and `std::print`)  
 **Reference:** <https://en.cppreference.com/w/cpp/utility/format/formatter>  
 
 ---

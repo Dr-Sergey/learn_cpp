@@ -2,17 +2,15 @@
 
 Compilers, sanitizers, profilers, debuggers, static analysis, and development tools.
 
-**Topics:** 34
+**Topics:** 32
 
 ## Contents
 
-- [Fuzz C++ code with structured inputs and multiple sanitizers](Fuzz_C++_code_with_structured_inputs_and_multiple_sanitizers.md)
-- [Understand and use address-space sanitizer for security auditing](Understand_and_use_address-space_sanitizer_for_security_auditing.md)
+- [Fuzz C++ code with libFuzzer, AFL++, and sanitizers](Fuzz_C++_code_with_libFuzzer_AFL++_and_sanitizers.md)
 - [Use -fsanitize=memory (MemorySanitizer) for uninitialized read detection](Use_-fsanitizememory_MemorySanitizer_for_uninitialized_read_detection.md)
-- [Use -fsanitize=thread (ThreadSanitizer) to detect data races systematically](Use_-fsanitizethread_ThreadSanitizer_to_detect_data_races_systematically.md)
 - [Use -O2 vs -O3 vs -Oz: understand what each optimization level enables](Use_-O2_vs_-O3_vs_-Oz_understand_what_each_optimization_level_enables.md)
 - [Use -Wall, -Wextra, -Wpedantic and treat warnings as errors in CI](Use_-Wall_-Wextra_-Wpedantic_and_treat_warnings_as_errors_in_CI.md)
-- [Use AddressSanitizer, MemorySanitizer, and ThreadSanitizer effectively](Use_AddressSanitizer_MemorySanitizer_and_ThreadSanitizer_effectively.md)
+- [Use AddressSanitizer and LeakSanitizer to find memory errors](Use_AddressSanitizer_and_LeakSanitizer_to_find_memory_errors.md)
 - [Use Bloaty McBloatface to analyze binary size contributors](Use_Bloaty_McBloatface_to_analyze_binary_size_contributors.md)
 - [Use C++ Insights (cppinsights.io) to understand compiler transformations](Use_C++_Insights_cppinsightsio_to_understand_compiler_transformations.md)
 - [Use Catch2, Google Test, or doctest for unit testing C++ code](Use_Catch2_Google_Test_or_doctest_for_unit_testing_C++_code.md)
@@ -34,9 +32,9 @@ Compilers, sanitizers, profilers, debuggers, static analysis, and development to
 - [Use perf flamegraphs for visual CPU profiling](Use_perf_flamegraphs_for_visual_CPU_profiling.md)
 - [Use profile-guided optimization (PGO) for data-driven compiler optimization](Use_profile-guided_optimization_PGO_for_data-driven_compiler_optimization.md)
 - [Use Quick Bench or Google Benchmark for micro-benchmarking](Use_Quick_Bench_or_Google_Benchmark_for_micro-benchmarking.md)
-- [Use Sanitizer coverage and libFuzzer for fuzz testing C++ code](Use_Sanitizer_coverage_and_libFuzzer_for_fuzz_testing_C++_code.md)
 - [Use static analysis with clang-tidy for modernization and readability checks](Use_static_analysis_with_clang-tidy_for_modernization_and_readability_checks.md)
 - [Use the Clang AST dump to understand how the compiler sees your code](Use_the_Clang_AST_dump_to_understand_how_the_compiler_sees_your_code.md)
+- [Use ThreadSanitizer and stress tests to find data races](Use_ThreadSanitizer_and_stress_tests_to_find_data_races.md)
 - [Use Tracy, Orbit, or Superluminal for real-time profiling](Use_Tracy_Orbit_or_Superluminal_for_real-time_profiling.md)
 - [Use Valgrind/Helgrind for memory and thread error detection](Use_ValgrindHelgrind_for_memory_and_thread_error_detection.md)
 - [Use vcpkg or Conan for C++ dependency management](Use_vcpkg_or_Conan_for_C++_dependency_management.md)

@@ -2,52 +2,62 @@
 
 **Category:** Tooling and Debugging  
 **Standard:** Not version-specific  
-**Reference:** <https://github.com/google/benchmark>  
+**Reference:** <https://github.com/google/benchmark/blob/main/docs/user_guide.md>  
 
 ---
 
 ## Topic Overview
 
-If you have ever wondered "is `emplace_back` actually faster than `push_back` for my type?", Google Benchmark is the right tool for getting a real answer. It provides a framework for writing accurate micro-benchmarks - small, focused measurements of individual operations. Quick Bench at quick-bench.com is a browser-based front-end that runs Google Benchmark online, which is great when you just want a fast sanity check without a local setup.
+A micro-benchmark measures one small piece of code: a function, a container operation, a parsing loop. Writing one with `std::chrono` around a loop looks easy and is easy to get wrong. The compiler may delete the measured work, the timer may be too coarse for a single call, and one run says nothing about noise. Google Benchmark handles the mechanics:
 
-The key thing micro-benchmarking gets right that a simple `std::chrono` loop gets wrong is statistical stability. Google Benchmark automatically runs each test for enough iterations to get a meaningful average, reports both wall-clock time and CPU time, and gives you the raw iteration count so you can judge confidence.
+- It picks the number of iterations automatically, running until the measurement is stable.
+- It reports wall-clock time and CPU time per iteration, plus optional throughput counters.
+- It runs repetitions and reports mean, median, standard deviation and coefficient of variation.
+- It writes JSON for comparing runs, and ships `compare.py` to compare them statistically.
 
-Here is what a typical benchmark output looks like:
+[Quick Bench](https://quick-bench.com) runs Google Benchmark in the browser and compares two snippets on the same machine. It is useful for a quick question, and for sharing a measurement together with its code and compiler flags.
 
-```text
-Benchmark output:
------------------------------------------------------------
-Benchmark               Time             CPU   Iterations
------------------------------------------------------------
-BM_push_back          12.3 ns         12.2 ns    56000000
-BM_emplace_back       10.1 ns         10.0 ns    68000000
-                      ^^^^^^          ^^^^^^
-                    wall clock       CPU time
+Getting the library: `vcpkg install benchmark`, `apt install libbenchmark-dev`, or CMake's `FetchContent`:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(benchmark
+    GIT_REPOSITORY https://github.com/google/benchmark.git
+    GIT_TAG        v1.9.5)
+set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(benchmark)
+
+add_executable(bench bench.cpp)
+target_link_libraries(bench PRIVATE benchmark::benchmark_main)   # provides main()
 ```
 
-The framework ran each variant millions of times to arrive at those stable numbers. Notice that wall-clock time and CPU time are reported separately - if they diverge, it often means the OS was competing for resources during the run.
+Always measure an optimized build (`Release` or `-O2`). Q2 shows why an `-O0` measurement is meaningless.
 
 ---
 
 ## Self-Assessment
 
-### Q1: Benchmark `push_back` vs `emplace_back`
+### Q1: Write benchmarks for different kinds of questions
 
-The key thing to understand about this benchmark is the structure: each function receives a `benchmark::State&` loop that the framework drives. Everything inside `for (auto _ : state)` is timed, and anything outside that loop is setup that runs only once. The `benchmark::DoNotOptimize` call at the end is essential - without it, the compiler may decide the vector is never read and silently delete the whole loop.
+Everything inside `for (auto _ : state)` is timed. Setup before the loop runs once per benchmark run and is not timed:
 
+<!-- compile: needs third-party library header `benchmark/benchmark.h` -->
 ```cpp
-// bench.cpp — compile:
-// g++ -O2 -std=c++20 bench.cpp -lbenchmark -lpthread -o bench
 #include <benchmark/benchmark.h>
-#include <vector>
-#include <string>
 
+#include <atomic>
+#include <list>
+#include <numeric>
+#include <string>
+#include <vector>
+
+// 1. A plain benchmark: does emplace_back beat push_back for this element type?
 static void BM_push_back(benchmark::State& state) {
     for (auto _ : state) {
         std::vector<std::string> v;
         v.reserve(1000);
         for (int i = 0; i < 1000; ++i)
-            v.push_back(std::string("hello world"));  // creates temp, then moves
+            v.push_back(std::string("a string long enough to allocate"));
         benchmark::DoNotOptimize(v.data());
     }
 }
@@ -58,149 +68,126 @@ static void BM_emplace_back(benchmark::State& state) {
         std::vector<std::string> v;
         v.reserve(1000);
         for (int i = 0; i < 1000; ++i)
-            v.emplace_back("hello world");  // constructs in-place, no temp
+            v.emplace_back("a string long enough to allocate");
         benchmark::DoNotOptimize(v.data());
     }
 }
 BENCHMARK(BM_emplace_back);
 
-// Parameterized benchmark:
-static void BM_push_back_n(benchmark::State& state) {
-    const int n = state.range(0);
-    for (auto _ : state) {
-        std::vector<std::string> v;
-        v.reserve(n);
-        for (int i = 0; i < n; ++i)
-            v.push_back(std::string("hello"));
-        benchmark::DoNotOptimize(v.data());
-    }
-    state.SetItemsProcessed(state.iterations() * n);
+// 2. A parameterized benchmark: how does the cost grow with n?
+static void BM_sum(benchmark::State& state) {
+    std::vector<int> v(static_cast<std::size_t>(state.range(0)), 1);
+    for (auto _ : state)
+        benchmark::DoNotOptimize(std::accumulate(v.begin(), v.end(), 0LL));
+    state.SetItemsProcessed(state.iterations() * state.range(0));   // adds items/s to the report
+    state.SetComplexityN(state.range(0));
 }
-BENCHMARK(BM_push_back_n)->Range(8, 8 << 10);
+BENCHMARK(BM_sum)->RangeMultiplier(8)->Range(1 << 10, 1 << 22)->Complexity(benchmark::oN);
 
-BENCHMARK_MAIN();
+// 3. A templated benchmark: the same code over several containers.
+template <class Container>
+static void BM_iterate(benchmark::State& state) {
+    Container c(static_cast<std::size_t>(state.range(0)), 1);
+    for (auto _ : state) {
+        long long s = 0;
+        for (int x : c) s += x;
+        benchmark::DoNotOptimize(s);
+    }
+}
+BENCHMARK_TEMPLATE(BM_iterate, std::vector<int>)->Arg(1 << 16);
+BENCHMARK_TEMPLATE(BM_iterate, std::list<int>)->Arg(1 << 16);
+
+// 4. A multi-threaded benchmark: run the body in 1, 2, 4 and 8 threads at once.
+static void BM_shared_counter(benchmark::State& state) {
+    static std::atomic<long> counter{0};
+    for (auto _ : state)
+        counter.fetch_add(1, std::memory_order_relaxed);
+}
+BENCHMARK(BM_shared_counter)->ThreadRange(1, 8);
 ```
 
-Build and run it, and the output will look something like this:
+Expensive setup shared by several benchmarks goes into a *fixture*, a class derived from `benchmark::Fixture` with `SetUp(state)` and `TearDown(state)`, used with `BENCHMARK_DEFINE_F` and `BENCHMARK_REGISTER_F`. When the set of variants is only known at run time (a list of implementations times a list of sizes), register benchmarks from `main` with `benchmark::RegisterBenchmark(name, lambda)`, then call `benchmark::Initialize`, `benchmark::RunSpecifiedBenchmarks` and `benchmark::Shutdown`.
 
-```bash
-# Build and run:
-$ g++ -O2 -std=c++20 bench.cpp -lbenchmark -lpthread -o bench
-$ ./bench
-# ----------------------------------------------------------
-# Benchmark              Time           CPU      Iterations
-# ----------------------------------------------------------
-# BM_push_back        15234 ns       15200 ns         46000
-# BM_emplace_back     12456 ns       12400 ns         56000
-#                     ~~~~~~ emplace_back ~18% faster
-# BM_push_back_n/8       45 ns          45 ns      15000000
-# BM_push_back_n/64     320 ns         319 ns       2100000
-# BM_push_back_n/512   2890 ns        2880 ns        240000
-# BM_push_back_n/4096 24500 ns       24400 ns         28000
-```
+The console report has one row per benchmark: name (with its argument, such as `BM_sum/4096`), `Time` (wall clock per iteration), `CPU` (CPU time per iteration), `Iterations`, and the counters you set. When `Time` and `CPU` differ a lot in a single-threaded benchmark, the thread was waiting (I/O, sleeping, preemption) or the machine was busy.
 
-The parameterized variant is useful for spotting when a performance difference is size-dependent. Here you can see the cost per element stays roughly linear, which is what you would expect.
+### Q2: Keep the compiler from deleting the work you measure
 
-### Q2: `DoNotOptimize` prevents dead code elimination
+The optimizer removes computations whose results are never used, and a benchmark loop that discards its result is exactly that. This program measures the same sum twice with a hand-written `std::chrono` loop. In the first version the result is discarded. In the second it is passed to an *escape* function that generates no instructions but tells the compiler the value is used:
 
-This is the part that trips people up the most when they first write benchmarks. An optimizing compiler is allowed to remove any computation whose result is never observed - and a `for` loop that adds numbers to a local variable that nothing reads afterward is a perfect candidate for deletion. If you omit `DoNotOptimize`, your benchmark may report 0 ns because there is literally nothing left to measure.
-
+<!-- compile: flags -O2 -->
 ```cpp
-#include <benchmark/benchmark.h>
+#include <chrono>
+#include <cstdio>
+#include <numeric>
+#include <vector>
 
-// WITHOUT DoNotOptimize — compiler eliminates the work:
-static void BM_bad(benchmark::State& state) {
-    for (auto _ : state) {
-        int sum = 0;
-        for (int i = 0; i < 1000; ++i)
-            sum += i;          // Compiler sees sum is unused -> eliminates loop!
-        // No DoNotOptimize -> measures NOTHING
-    }
-}
-BENCHMARK(BM_bad);  // reports ~0 ns (useless!)
-
-// WITH DoNotOptimize — compiler must keep the computation:
-static void BM_good(benchmark::State& state) {
-    for (auto _ : state) {
-        int sum = 0;
-        for (int i = 0; i < 1000; ++i)
-            sum += i;
-        benchmark::DoNotOptimize(sum);  // treats 'sum' as observable
-    }
-}
-BENCHMARK(BM_good);  // reports actual loop time
-
-// ClobberMemory forces memory writes to be visible:
-static void BM_container(benchmark::State& state) {
-    std::vector<int> v(1000);
-    for (auto _ : state) {
-        for (auto& x : v) x += 1;
-        benchmark::ClobberMemory();  // writes to v are "observed"
-    }
-}
-BENCHMARK(BM_container);
-
-BENCHMARK_MAIN();
-```
-
-The reason `DoNotOptimize` works is that it uses an inline assembly constraint to tell the compiler "this value has been seen by something outside your control." Here is the simplified implementation:
-
-```cpp
-// Simplified implementation:
+// Tell the optimizer that `value` is used, without generating any instruction.
 template <class T>
-void DoNotOptimize(T& value) {
-    asm volatile("" : "+r"(value));  // value in register, compiler can't eliminate
+void do_not_optimize(const T& value) {
+#if defined(__GNUC__) || defined(__clang__)
+    asm volatile("" : : "r,m"(value) : "memory");
+#else
+    volatile T sink = value;   // fallback for compilers without GNU inline asm
+    (void)sink;
+#endif
 }
-// The asm volatile is a barrier: compiler must compute 'value' but the asm does nothing.
+
+long long sum(const std::vector<int>& v) {
+    return std::accumulate(v.begin(), v.end(), 0LL);
+}
+
+template <class F>
+double ns_per_pass(F pass, int passes) {
+    auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < passes; ++i) pass();
+    std::chrono::duration<double, std::nano> elapsed = std::chrono::steady_clock::now() - start;
+    return elapsed.count() / passes;
+}
+
+int main() {
+    std::vector<int> data(1 << 20, 1);
+    const int passes = 200;
+
+    double unused = ns_per_pass([&] { long long s = sum(data); (void)s; }, passes);
+    double used   = ns_per_pass([&] { do_not_optimize(sum(data)); }, passes);
+
+    std::printf("result discarded:   %10.0f ns per pass\n", unused);
+    std::printf("do_not_optimize:    %10.0f ns per pass\n", used);
+}
 ```
 
-The assembly instruction itself does nothing at runtime. The `volatile` keyword is what prevents the compiler from reasoning past it. Use `DoNotOptimize` for scalar results and `ClobberMemory` when you are writing to a container and want to ensure those writes are not skipped.
+Built with Clang 19 at `-O2`, three runs on one machine printed 0 ns for the discarded result every time, and between 139,260 and 146,269 ns with the escape. The first number is the cost of an empty loop: the compiler deleted the summation. The same program built at `-O0` printed about 1,490,000 ns for *both* versions. It is ten times slower and nothing is deleted, so it measures a program you will never ship.
 
-### Q3: Filter and interpret benchmark output
+Google Benchmark provides the same escape hatches:
 
-Once you have multiple benchmarks, you do not always want to run all of them. Google Benchmark provides filtering and several output formats that make it easy to compare runs over time.
+- `benchmark::DoNotOptimize(value)` forces `value` to be computed and treats it as read by unknown code. Use it on results.
+- `benchmark::ClobberMemory()` is a compiler barrier that makes all pending memory writes count as observed. Use it after writing to a buffer whose contents nothing reads, such as `std::fill` into a vector in the loop body.
+
+Neither is a CPU fence. They constrain the compiler, generate no instructions, and cost nothing at run time.
+
+### Q3: Run, filter, repeat and compare results
 
 ```bash
-# Run only benchmarks matching a regex:
-$ ./bench --benchmark_filter="emplace"
-# Runs only BM_emplace_back
-
-$ ./bench --benchmark_filter="BM_push_back_n/.*"
-# Runs all parameterized variants
-
-# Output columns explained:
-# Benchmark       Time        CPU       Iterations
-# BM_X           15.2 ns     15.1 ns    46000000
-# |              |           |          |
-# name           wall-clock  CPU-only   auto-determined
-#                per iter    per iter   for statistical
-#                                       stability
-
-# Output formats:
-$ ./bench --benchmark_format=json > results.json
-$ ./bench --benchmark_format=csv  > results.csv
-
-# Compare two runs:
-$ ./bench --benchmark_out=baseline.json --benchmark_out_format=json
-# ... make changes
-$ ./bench --benchmark_out=improved.json --benchmark_out_format=json
-$ python3 -m google_benchmark.compare baseline.json improved.json
-# Benchmark              Time       CPU
-# BM_push_back        -0.18%    -0.19%  (18% faster!)
-
-# Statistical analysis (multiple runs):
-$ ./bench --benchmark_repetitions=10 --benchmark_report_aggregates_only=true
-# Shows mean, median, stddev
+./bench --benchmark_filter='BM_sum'                     # regex over benchmark names
+./bench --benchmark_repetitions=10 --benchmark_report_aggregates_only=true
+./bench --benchmark_min_time=0.5s                       # run each benchmark at least 0.5 s
+./bench --benchmark_out=before.json --benchmark_out_format=json
+# ... change the code, rebuild ...
+./bench --benchmark_out=after.json --benchmark_out_format=json
+python3 tools/compare.py benchmarks before.json after.json   # tools/ from the benchmark repository
 ```
 
-The comparison script is particularly valuable in CI workflows - you can catch performance regressions the same way you catch test failures.
+With repetitions, the aggregate rows (`_mean`, `_median`, `_stddev`, `_cv`) say how much the result moves between runs. A coefficient of variation of several percent means a difference of the same size between two versions is noise, not a speedup. `compare.py` prints the relative change of each benchmark as a fraction, so `-0.2000` means 20% less time. Given repetitions, it also runs a Mann-Whitney U test and reports whether the difference is statistically significant.
+
+When the library prints `***WARNING*** CPU scaling is enabled`, the processor changes clock speed during the run, and results move with it. For serious measurements, use the performance power plan or governor, close other programs, and repeat.
 
 ---
 
 ## Notes
 
-- Quick Bench at quick-bench.com runs Google Benchmark online - great for quick tests.
-- Always benchmark with `-O2` or `-O3`; `-O0` results are meaningless for real-world comparisons.
-- Use `benchmark::ClobberMemory()` when your benchmark mutates a container and you need those writes to be treated as observable.
-- `SetItemsProcessed()` and `SetBytesProcessed()` add throughput metrics to the output.
-- Install via: `vcpkg install benchmark` or `apt install libbenchmark-dev`.
+- Benchmark the optimized build you ship. `-O0` numbers are meaningless, and `-O3` versus `-O2` can matter too.
+- Put every result through `DoNotOptimize`, or use it in a way the compiler cannot see through. A benchmark that reports almost 0 ns is measuring an empty loop.
+- Compare variants in the same binary and the same run, so that they share the machine state.
+- Use `SetItemsProcessed` or `SetBytesProcessed`. Items per second compares across sizes better than time per iteration does.
+- Quick Bench is ideal for sharing a measurement together with its code and compiler flags. Don't base decisions on a single shared-machine run.
+- A micro-benchmark answers "which of these is faster in isolation". Whether it matters in the real program is a question for a profiler.

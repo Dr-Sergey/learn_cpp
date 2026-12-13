@@ -1,7 +1,7 @@
 # Write `constexpr` Functions That Work Both at Compile Time and Runtime
 
 **Category:** Compile Time Programming  
-**Standard:** C++11 (expanded in C++14, C++17, C++20)  
+**Standard:** C++11, C++14, C++17, C++20 (expanded in C++14, C++17, C++20)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/constexpr>  
 
 ---

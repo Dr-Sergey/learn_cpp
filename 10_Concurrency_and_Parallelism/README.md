@@ -27,7 +27,9 @@ Threads, mutexes, atomics, memory model, lock-free programming, coroutine-based 
 - [Understand the ABA problem in lock-free programming](Understand_the_ABA_problem_in_lock-free_programming.md)
 - [Understand the C++ memory model and happens-before relationships](Understand_the_C++_memory_model_and_happens-before_relationships.md)
 - [Understand the cooperative cancellation model of std::stop_token](Understand_the_cooperative_cancellation_model_of_stdstop_token.md)
+- [Use `std::atomic<std::shared_ptr<T>>` (C++20) for safe concurrent pointer updates](Use_stdatomicstdshared_ptrT_C++20_for_safe_concurrent_pointer_updates.md)
 - [Use `std::osyncstream` (C++20) for Synchronized Output Without Interleaving](Use_stdosyncstream_C++20_for_synchronized_output_without_interleaving.md)
+- [Use `std::promise<void>` for one-shot thread synchronization signals](Use_stdpromisevoid_for_one-shot_thread_synchronization_signals.md)
 - [Use atomic fetch_max and fetch_min (C++26)](Use_atomic_fetch_max_and_fetch_min_C++26.md)
 - [Use lock-free data structures with correct memory ordering](Use_lock-free_data_structures_with_correct_memory_ordering.md)
 - [Use oneTBB for task-based parallelism](Use_oneTBB_for_task-based_parallelism.md)
@@ -36,7 +38,6 @@ Threads, mutexes, atomics, memory model, lock-free programming, coroutine-based 
 - [Use std::async with a thread pool pattern for task parallelism](Use_stdasync_with_a_thread_pool_pattern_for_task_parallelism.md)
 - [Use std::atomic for lock-free operations on simple types](Use_stdatomic_for_lock-free_operations_on_simple_types.md)
 - [Use std::atomic::wait and notify for efficient waiting (C++20)](Use_stdatomicwait_and_notify_for_efficient_waiting_C++20.md)
-- [Use std::atomic<std::shared_ptr<T>> (C++20) for safe concurrent pointer updates](Use_stdatomicstdshared_ptrT_C++20_for_safe_concurrent_pointer_updates.md)
 - [Use std::atomic_flag as the simplest lock-free primitive](Use_stdatomic_flag_as_the_simplest_lock-free_primitive.md)
 - [Use std::atomic_ref for atomic access to non-atomic objects (C++20)](Use_stdatomic_ref_for_atomic_access_to_non-atomic_objects_C++20.md)
 - [Use std::condition_variable for thread synchronization](Use_stdcondition_variable_for_thread_synchronization.md)
@@ -47,7 +48,6 @@ Threads, mutexes, atomics, memory model, lock-free programming, coroutine-based 
 - [Use std::latch and std::barrier (C++20) for thread synchronization points](Use_stdlatch_and_stdbarrier_C++20_for_thread_synchronization_points.md)
 - [Use std::mutex, std::lock_guard, and std::unique_lock correctly](Use_stdmutex_stdlock_guard_and_stdunique_lock_correctly.md)
 - [Use std::packaged_task for deferred execution with future results](Use_stdpackaged_task_for_deferred_execution_with_future_results.md)
-- [Use std::promise<void> for one-shot thread synchronization signals](Use_stdpromisevoid_for_one-shot_thread_synchronization_signals.md)
 - [Use std::shared_mutex for reader-writer locking](Use_stdshared_mutex_for_reader-writer_locking.md)
 - [Use std::thread correctly and always join or detach](Use_stdthread_correctly_and_always_join_or_detach.md)
 - [Use Taskflow for task-graph parallelism](Use_Taskflow_for_task-graph_parallelism.md)
@@ -65,4 +65,4 @@ Threads, mutexes, atomics, memory model, lock-free programming, coroutine-based 
 - False sharing destroys performance — align shared atomics to cache line boundaries (std::hardware_destructive_interference_size)
 - Lock-free programming requires deep understanding of memory ordering — start with seq_cst
 - std::condition_variable must always be used with a predicate loop to handle spurious wakeups
-- Thread-local storage (	hread_local) avoids sharing and synchronization for per-thread state
+- Thread-local storage (`thread_local`) avoids sharing and synchronization for per-thread state

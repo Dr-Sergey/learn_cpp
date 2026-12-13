@@ -1,6 +1,6 @@
 # Test embedded C++ code on host with hardware abstraction layers
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---

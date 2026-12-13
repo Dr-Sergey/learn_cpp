@@ -1,6 +1,6 @@
 # Set up Google Test and Google Mock in a CMake project
 
-**Category:** Testing in Practice  
+**Category:** Testing and Verification  
 **Standard:** Not version-specific  
 
 ---

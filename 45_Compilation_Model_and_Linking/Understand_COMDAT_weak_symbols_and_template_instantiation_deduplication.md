@@ -1,7 +1,7 @@
 # Understand COMDAT, weak symbols, and template instantiation deduplication
 
 **Category:** Compilation Model and Linking  
-**Standard:** C++98 (C++17 for `inline` variables)  
+**Standard:** C++98, C++17 (C++17 for `inline` variables)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/inline>  
 
 ---

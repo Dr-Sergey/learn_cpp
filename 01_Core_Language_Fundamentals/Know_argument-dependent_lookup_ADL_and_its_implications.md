@@ -1,7 +1,7 @@
 # Know argument-dependent lookup (ADL) and its implications
 
 **Category:** Core Language Fundamentals  
-**Standard:** C++98 (fundamental rule, refined through C++20/23)  
+**Standard:** C++98 (fundamental rule, refined through C++20 and C++23)  
 **Reference:** <https://en.cppreference.com/w/cpp/language/adl>  
 
 ---

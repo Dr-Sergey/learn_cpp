@@ -2,13 +2,11 @@
 
 CMake, package management, CI/CD pipelines, and build configuration best practices.
 
-**Topics:** 19
+**Topics:** 17
 
 ## Contents
 
 - [Debug build non-determinism to achieve reproducible C++ builds](Debug_build_non-determinism_to_achieve_reproducible_C++_builds.md)
-- [Design platform-specific CMakePresets.json configurations](Design_platform-specific_CMakePresetsjson_configurations.md)
-- [Drive day-to-day builds with CMakePresets.json workflow presets](Drive_day-to-day_builds_with_CMakePresetsjson_workflow_presets.md)
 - [Invoke a CMake toolchain file and control find_package in cross builds](Invoke_a_CMake_toolchain_file_and_control_find_package_in_cross_builds.md)
 - [Model Conan 2.0 dependency types: requires, tool_requires, and test_requires](Model_Conan_20_dependency_types_requires_tool_requires_and_test_requires.md)
 - [Set up a complete GitHub Actions CI pipeline for a C++ CMake project](Set_up_a_complete_GitHub_Actions_CI_pipeline_for_a_C++_CMake_project.md)

@@ -1,4 +1,4 @@
-# Understand std::vector<bool>'s non-standard behavior
+# Understand `std::vector<bool>`'s non-standard behavior
 
 **Category:** Standard Library Containers  
 **Standard:** C++11  
@@ -29,7 +29,7 @@ std::vector<bool>:
 
 ### What Breaks
 
-| Normal vector behavior         | vector<bool> behavior               | Problem |
+| Normal vector behavior         | `vector<bool>` behavior               | Problem |
 | --- | --- | --- |
 | `T& ref = v[0];`             | `proxy ref = v[0];`                | Not a real reference |
 | `T* ptr = &v[0];`            | Won't compile - can't take address of a bit | No addressable elements |
@@ -91,7 +91,7 @@ The line `x = false` modifying `vb[0]` is the central gotcha: if you used `auto`
 
 ## Self-Assessment
 
-### Q1: Show that std::vector<bool> is a specialization where operator[] returns a proxy object, not a bool&
+### Q1: Show that `std::vector<bool>` is a specialization where operator[] returns a proxy object, not a bool&
 
 The `static_assert` lines here are the clearest way to see what the type system actually says about the return type:
 
@@ -243,7 +243,7 @@ The safe rule of thumb: never use `auto` or `auto&` to capture an element from `
 - Functions expecting `bool&` can't accept the proxy, forcing awkward workarounds.
 - **Fix:** Always use explicit `bool` type instead of `auto` when accessing `vector<bool>` elements.
 
-### Q3: List three alternatives: vector<char>, vector<uint8_t>, and boost::dynamic_bitset
+### Q3: List three alternatives: `vector<char>`, `vector<uint8_t>`, and boost::dynamic_bitset
 
 Here is a side-by-side comparison of your options. The recommendation table at the end gives you a quick decision guide:
 

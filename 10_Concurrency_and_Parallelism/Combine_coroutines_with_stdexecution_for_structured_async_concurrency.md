@@ -1,7 +1,7 @@
 # Combine Coroutines with `std::execution` for Structured Async Concurrency
 
 **Category:** Concurrency and Parallelism  
-**Standard:** C++20, C++26, C++23 (Coroutines)  
+**Standard:** C++20, C++23, C++26 (Coroutines)  
 **Reference:** [P2300 - std::execution](https://wg21.link/P2300), [cppreference - Coroutines](https://en.cppreference.com/w/cpp/language/coroutines)  
 
 ---

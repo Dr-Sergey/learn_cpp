@@ -1,8 +1,8 @@
 # Best Practices & Idioms
 
-Core Guidelines, naming conventions, const-correctness, API design, and proven C++ idioms.
+Core Guidelines, naming conventions, const-correctness, API design, and proven C++ idioms, plus two reading skills: recognizing deprecated and removed features in older code, and reading the standard and WG21 papers.
 
-**Topics:** 45
+**Topics:** 47
 
 ## Contents
 
@@ -19,6 +19,8 @@ Core Guidelines, naming conventions, const-correctness, API design, and proven C
 - [Prefer algorithms with projections over manual key extraction lambdas](Prefer_algorithms_with_projections_over_manual_key_extraction_lambdas.md)
 - [Prefer free functions over member functions for generic operations](Prefer_free_functions_over_member_functions_for_generic_operations.md)
 - [Profile before optimizing and use data-driven optimization](Profile_before_optimizing_and_use_data-driven_optimization.md)
+- [Read the C++ standard and WG21 papers: standardese, paper numbers, and adoption](Read_the_C++_standard_and_WG21_papers_standardese_paper_numbers_and_adoption.md)
+- [Recognize deprecated and removed features when reading older code](Recognize_deprecated_and_removed_features_when_reading_older_code.md)
 - [Understand and prevent undefined behavior (UB)](Understand_and_prevent_undefined_behavior_UB.md)
 - [Understand the as-if rule and what the compiler is allowed to optimize](Understand_the_as-if_rule_and_what_the_compiler_is_allowed_to_optimize.md)
 - [Understand the costs of header inclusion and how to minimize them](Understand_the_costs_of_header_inclusion_and_how_to_minimize_them.md)

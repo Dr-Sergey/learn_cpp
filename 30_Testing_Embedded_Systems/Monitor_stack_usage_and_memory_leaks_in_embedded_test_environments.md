@@ -1,6 +1,6 @@
 # Monitor stack usage and memory leaks in embedded test environments
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---

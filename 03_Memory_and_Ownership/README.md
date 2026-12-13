@@ -1,8 +1,8 @@
 # Memory & Ownership
 
-Smart pointers (unique_ptr, shared_ptr), RAII, allocators, PMR, memory layout, and ownership semantics.
+Object lifetime and storage duration, smart pointers (unique_ptr, shared_ptr), RAII, allocators, PMR, memory layout, and ownership semantics.
 
-**Topics:** 33
+**Topics:** 34
 
 ## Contents
 
@@ -19,6 +19,7 @@ Smart pointers (unique_ptr, shared_ptr), RAII, allocators, PMR, memory layout, a
 - [Understand `memory_resource` Interface and How to Chain Fallback Allocators](Understand_memory_resource_interface_and_how_to_chain_fallback_allocators.md)
 - [Understand Dangling Pointers vs Dangling References — UB in Both Cases](Understand_dangling_pointers_vs_dangling_references_UB_in_both_cases.md)
 - [Understand How Deleter Types Affect `unique_ptr` Size](Understand_how_deleter_types_affect_unique_ptr_size.md)
+- [Understand object lifetime and the four storage durations](Understand_object_lifetime_and_the_four_storage_durations.md)
 - [Understand Placement `new` and Its Valid Use Cases](Understand_placement_new_and_its_valid_use_cases.md)
 - [Understand RAII and Apply It to All Resource Types](Understand_RAII_and_apply_it_to_all_resource_types.md)
 - [Understand Stack vs Heap Allocation Tradeoffs and Prefer Stack Allocation](Understand_stack_vs_heap_allocation_tradeoffs_and_prefer_stack_allocation.md)

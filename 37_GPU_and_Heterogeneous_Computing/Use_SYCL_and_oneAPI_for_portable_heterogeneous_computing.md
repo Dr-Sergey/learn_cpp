@@ -1,7 +1,7 @@
 # Use SYCL and oneAPI for Portable Heterogeneous Computing
 
 **Category:** GPU and Heterogeneous Computing  
-**Standard:** C++20, C++17  
+**Standard:** C++17, C++20  
 **Reference:** <https://registry.khronos.org/SYCL/specs/sycl-2020/html/sycl-2020.html>  
 
 ---

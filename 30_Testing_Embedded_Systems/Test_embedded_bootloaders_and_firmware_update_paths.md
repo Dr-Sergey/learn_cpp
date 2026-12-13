@@ -1,6 +1,6 @@
 # Test embedded bootloaders and firmware update paths
 
-**Category:** Testing in Practice  
+**Category:** Testing Embedded Systems  
 **Standard:** Not version-specific  
 
 ---
