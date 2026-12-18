@@ -6,13 +6,13 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 | Standard | Topics |
 | --- | --- |
-| [C++26](#c26) | 80 |
-| [C++23](#c23) | 108 |
-| [C++20](#c20) | 286 |
-| [C++17](#c17) | 223 |
-| [C++14](#c14) | 21 |
-| [C++11](#c11) | 212 |
-| [C++98 and C++03](#c98-and-c03) | 14 |
+| [C++26](#c26) | 81 |
+| [C++23](#c23) | 110 |
+| [C++20](#c20) | 288 |
+| [C++17](#c17) | 225 |
+| [C++14](#c14) | 23 |
+| [C++11](#c11) | 214 |
+| [C++98 and C++03](#c98-and-c03) | 15 |
 | [Not in the standard](#not-in-the-standard) | 4 |
 
 ## C++26
@@ -165,6 +165,10 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 ### Numerics & Floating Point
 
 - [Get reproducible random numbers: engines are portable, distributions are not](43_Numerics_and_Floating_Point/Get_reproducible_random_numbers_engines_are_portable_distributions_are_not.md)
+
+### Modernizing Legacy Code
+
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
 
 ## C++23
 
@@ -377,6 +381,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 - [Build a grep-like tool, part 1: parse arguments and report errors with std::expected](47_Projects/Build_a_grep-like_tool_part_1_parse_arguments_and_report_errors_with_stdexpected.md)
 - [Build a JSON library, part 2: parse with recursive descent and precise errors](47_Projects/Build_a_JSON_library_part_2_parse_with_recursive_descent_and_precise_errors.md)
 - [Build a JSON library, part 3: serialize, round-trip numbers, and fuzz the parser](47_Projects/Build_a_JSON_library_part_3_serialize_round-trip_numbers_and_fuzz_the_parser.md)
+
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
 
 ## C++20
 
@@ -801,6 +810,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 - [Build an interpreter, part 2: evaluate statements with scopes and runtime errors](47_Projects/Build_an_interpreter_part_2_evaluate_statements_with_scopes_and_runtime_errors.md)
 - [Build an interpreter, part 3: add functions, closures, and recursion](47_Projects/Build_an_interpreter_part_3_add_functions_closures_and_recursion.md)
 
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+
 ## C++17
 
 ### Core Language Fundamentals
@@ -1140,6 +1154,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 - [Build a grep-like tool, part 2: search files and directories with std::filesystem](47_Projects/Build_a_grep-like_tool_part_2_search_files_and_directories_with_stdfilesystem.md)
 
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+
 ## C++14
 
 ### Core Language Fundamentals
@@ -1204,6 +1223,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 ### API & Library Design
 
 - [Deprecate and remove library APIs safely with `[[deprecated]]` and `= delete`](40_API_and_Library_Design/Deprecate_and_remove_library_APIs_safely_with_deprecated_and_delete.md)
+
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
 
 ## C++11
 
@@ -1512,6 +1536,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 - [Understand what runs before main and after it returns](45_Compilation_Model_and_Linking/Understand_what_runs_before_main_and_after_it_returns.md)
 
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+
 ## C++98 and C++03
 
 ### Core Language Fundamentals
@@ -1542,6 +1571,10 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 - [Understand COMDAT, weak symbols, and template instantiation deduplication](45_Compilation_Model_and_Linking/Understand_COMDAT_weak_symbols_and_template_instantiation_deduplication.md)
 - [Understand the translation phases from preprocessing to linking](45_Compilation_Model_and_Linking/Understand_the_translation_phases_from_preprocessing_to_linking.md)
+
+### Modernizing Legacy Code
+
+- [Modernize a legacy program, part 1: pin its behavior with a golden-master test](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_1_pin_its_behavior_with_a_golden-master_test.md)
 
 ## Not in the standard
 

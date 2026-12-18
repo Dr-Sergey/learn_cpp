@@ -6,7 +6,7 @@
 
 > A structured, deep-dive reference for developers who want to move beyond surface-level C++ and truly understand the language — from raw memory semantics and template metaprogramming to C++26 reflection, coroutines, and GPU computing.
 
-This guide covers **1035 topics** across **47 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
+This guide covers **1039 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
 
 Whether you are preparing for a senior engineering interview, auditing your own knowledge gaps, porting a legacy codebase to modern idioms, or simply curious how the standard library works under the hood — this repository provides a direct path through everything that matters.
 
@@ -96,5 +96,6 @@ is labelled "typical" in the text.
 | 45 | [Compilation Model & Linking](45_Compilation_Model_and_Linking/README.md) | 9 |
 | 46 | [Build It Yourself](46_Build_It_Yourself/README.md) | 15 |
 | 47 | [Projects](47_Projects/README.md) | 15 |
+| 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 4 |
 
-**Total: 1035 topics**
+**Total: 1039 topics**

@@ -1,6 +1,6 @@
 # Topic Index
 
-Every one of the 1035 topics in one list, grouped by category. Use your browser's find-in-page to search it.
+Every one of the 1039 topics in one list, grouped by category. Use your browser's find-in-page to search it.
 
 ## Core Language Fundamentals
 
@@ -1177,3 +1177,10 @@ Every one of the 1035 topics in one list, grouped by category. Use your browser'
 - [Build an interpreter, part 1: tokenize and parse expressions with a Pratt parser](47_Projects/Build_an_interpreter_part_1_tokenize_and_parse_expressions_with_a_Pratt_parser.md)
 - [Build an interpreter, part 2: evaluate statements with scopes and runtime errors](47_Projects/Build_an_interpreter_part_2_evaluate_statements_with_scopes_and_runtime_errors.md)
 - [Build an interpreter, part 3: add functions, closures, and recursion](47_Projects/Build_an_interpreter_part_3_add_functions_closures_and_recursion.md)
+
+## Modernizing Legacy Code
+
+- [Modernize a legacy program, part 1: pin its behavior with a golden-master test](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_1_pin_its_behavior_with_a_golden-master_test.md)
+- [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
+- [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
