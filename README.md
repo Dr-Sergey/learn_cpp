@@ -99,3 +99,9 @@ is labelled "typical" in the text.
 | 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 4 |
 
 **Total: 1039 topics**
+
+## License
+
+Copyright (c) 2026 Drushchits Sergey.
+
+This guide is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (Creative Commons Attribution-NonCommercial 4.0). You may use, copy, share and adapt it for free, as long as you credit **Drushchits Sergey**, link to the license and indicate any changes. Commercial use, including selling it or any part of it, is not permitted. See [LICENSE](LICENSE) for the full terms.
