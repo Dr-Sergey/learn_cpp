@@ -91,10 +91,12 @@ A function defined as `friend` inside a class body, with no out-of-class declara
 This is very common for operators:
 
 ```cpp
+#include <iostream>
+
 namespace geom {
     struct Point {
         double x, y;
-        // Hidden friend - only callable via ADL
+        // Hidden friends - only callable via ADL
         friend bool operator==(const Point& a, const Point& b) {
             return a.x == b.x && a.y == b.y;
         }
@@ -106,13 +108,48 @@ namespace geom {
 
 int main() {
     geom::Point a{1, 2}, b{3, 4};
-    std::cout << a << "\n";   // Found via ADL (argument is geom::Point)
-    bool eq = (a == b);        // Found via ADL
-    // geom::operator==(a, b); // ERROR - hidden friend has no namespace-scope declaration
+    std::cout << a << "\n";                          // Found via ADL (argument is geom::Point)
+    std::cout << std::boolalpha << (a == b) << "\n"; // Found via ADL
+    // geom::operator==(a, b);               // ERROR - hidden friend has no namespace-scope declaration
+    // geom::Point::operator<<(std::cout, a); // ERROR - a friend is not a member of Point
 }
+// Output:
+// (1, 2)
+// false
 ```
 
 The nice part is that the operator is available exactly when a `geom::Point` is involved. It does not pollute normal lookup for unrelated code.
+
+To see the difference, here is the same example without hidden friends. The operators move out of `Point` to namespace scope in `geom`. They no longer need `friend`, because `Point`'s members are public. (A class with private members would keep the `friend` declaration inside the class and add a matching declaration at namespace scope, which also stops it being hidden.)
+
+```cpp
+#include <iostream>
+
+namespace geom {
+    struct Point {
+        double x, y;
+    };
+
+    // Ordinary functions at namespace scope - visible to normal lookup too
+    bool operator==(const Point& a, const Point& b) {
+        return a.x == b.x && a.y == b.y;
+    }
+    std::ostream& operator<<(std::ostream& os, const Point& p) {
+        return os << "(" << p.x << ", " << p.y << ")";
+    }
+}
+
+int main() {
+    geom::Point a{1, 2}, b{3, 4};
+    std::cout << a << "\n";                                        // Still found via ADL
+    std::cout << std::boolalpha << geom::operator==(a, b) << "\n"; // Qualified call now compiles
+}
+// Output:
+// (1, 2)
+// false
+```
+
+Calls like `a == b` and `std::cout << a` work the same way in both versions. What changes is who can see the operators. In the second version, normal lookup finds them for every `==` and `<<` written inside namespace `geom`, or after a `using namespace geom;`, even when no `Point` is involved. The compiler has to consider them, and reject them, each time.
 
 **Benefits of hidden friends:**
 
@@ -392,6 +429,8 @@ int main() {
 Enums also connect ADL to their enclosing namespace. That is why an `operator<<` beside the enum can be found naturally.
 
 ```cpp
+#include <iostream>
+
 namespace color {
     enum class RGB { Red, Green, Blue };
 
