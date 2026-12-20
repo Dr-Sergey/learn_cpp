@@ -6,7 +6,7 @@
 
 > A structured, deep-dive reference for developers who want to move beyond surface-level C++ and truly understand the language — from raw memory semantics and template metaprogramming to C++26 reflection, coroutines, and GPU computing.
 
-This guide covers **1039 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
+This guide covers **1044 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
 
 Whether you are preparing for a senior engineering interview, auditing your own knowledge gaps, porting a legacy codebase to modern idioms, or simply curious how the standard library works under the hood — this repository provides a direct path through everything that matters.
 
@@ -76,7 +76,7 @@ is labelled "typical" in the text.
 | 25 | [Design Patterns - Modern Takes](25_Design_Patterns_Modern_Takes/README.md) | 13 |
 | 26 | [Standard Library — New in C++23/26](26_Standard_Library_New_Cpp23_26/README.md) | 14 |
 | 27 | [Testing & Verification](27_Testing_and_Verification/README.md) | 28 |
-| 28 | [Interoperability](28_Interoperability/README.md) | 21 |
+| 28 | [Interoperability](28_Interoperability/README.md) | 26 |
 | 29 | [OOP Design](29_OOP_Design/README.md) | 24 |
 | 30 | [Testing Embedded Systems](30_Testing_Embedded_Systems/README.md) | 10 |
 | 31 | [Project Architecture](31_Project_Architecture/README.md) | 41 |
@@ -98,7 +98,7 @@ is labelled "typical" in the text.
 | 47 | [Projects](47_Projects/README.md) | 15 |
 | 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 4 |
 
-**Total: 1039 topics**
+**Total: 1044 topics**
 
 ## License
 

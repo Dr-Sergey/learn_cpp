@@ -1,6 +1,6 @@
 # Topic Index
 
-Every one of the 1039 topics in one list, grouped by category. Use your browser's find-in-page to search it.
+Every one of the 1044 topics in one list, grouped by category. Use your browser's find-in-page to search it.
 
 ## Core Language Fundamentals
 
@@ -813,16 +813,21 @@ Every one of the 1039 topics in one list, grouped by category. Use your browser'
 
 ## Interoperability
 
+- [Build and distribute binary wheels for a C++ extension with cibuildwheel](28_Interoperability/Build_and_distribute_binary_wheels_for_a_C++_extension_with_cibuildwheel.md)
 - [Call C++ from Swift with Swift's direct C++ interoperability](28_Interoperability/Call_C++_from_Swift_with_Swifts_direct_C++_interoperability.md)
 - [Call native C++ from C# with P/Invoke and C++/CLI](28_Interoperability/Call_native_C++_from_Csharp_with_PInvoke_and_C++CLI.md)
 - [Compile C++ to WebAssembly with Emscripten](28_Interoperability/Compile_C++_to_WebAssembly_with_Emscripten.md)
 - [Compile C++ to WebAssembly with Emscripten (Part 2: Bindings and Memory)](28_Interoperability/Compile_C++_to_WebAssembly_with_Emscripten_2.md)
 - [Compile C++ to WebAssembly with Emscripten (Part 3: I/O, Debugging, and Optimization)](28_Interoperability/Compile_C++_to_WebAssembly_with_Emscripten_3.md)
+- [Control object lifetime in pybind11 with return value policies, keep_alive and holders](28_Interoperability/Control_object_lifetime_in_pybind11_with_return_value_policies_keep_alive_and_holders.md)
+- [Debug crashes and memory errors in C++ extensions loaded by Python](28_Interoperability/Debug_crashes_and_memory_errors_in_C++_extensions_loaded_by_Python.md)
 - [Embed Lua in a C++ application with sol2](28_Interoperability/Embed_Lua_in_a_C++_application_with_sol2.md)
 - [Embed the Python interpreter in a C++ application](28_Interoperability/Embed_the_Python_interpreter_in_a_C++_application.md)
+- [Generate `.pyi` type stubs for C++ extension modules](28_Interoperability/Generate_pyi_type_stubs_for_C++_extension_modules.md)
 - [Handle calling convention differences between C++ and external languages](28_Interoperability/Handle_calling_convention_differences_between_C++_and_external_languages.md)
 - [Interoperate with Rust via a C ABI using the cxx crate (Ownership and Error Handling)](28_Interoperability/Interoperate_with_Rust_via_a_C_ABI_using_the_cxx_crate.md)
 - [Link C and C++ objects and match calling conventions on Windows](28_Interoperability/Link_C_and_C++_objects_and_match_calling_conventions_on_Windows.md)
+- [Release the GIL in pybind11 extensions and prepare them for free-threaded Python](28_Interoperability/Release_the_GIL_in_pybind11_extensions_and_prepare_them_for_free-threaded_Python.md)
 - [Set up a pybind11 build with CMake and scikit-build](28_Interoperability/Set_up_a_pybind11_build_with_CMake_and_scikit-build.md)
 - [Understand C interop: extern C, name mangling, and calling conventions](28_Interoperability/Understand_C_interop_extern_C_name_mangling_and_calling_conventions.md)
 - [Use COM (Component Object Model) on Windows from modern C++](28_Interoperability/Use_COM_Component_Object_Model_on_Windows_from_modern_C++.md)

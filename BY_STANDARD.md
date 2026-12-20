@@ -2,7 +2,7 @@
 
 Each topic's metadata names the standard revisions it relies on. This page lists the topics under every revision they name, newest first, so it doubles as a "what's new" tour: read the C++20 section to see what C++20 changed. A topic that spans several revisions appears under each of them.
 
-Topics marked *Not version-specific* (tooling, architecture, techniques that work in any modern C++) are not listed: 276 of them. Use [INDEX.md](INDEX.md) to find those.
+Topics marked *Not version-specific* (tooling, architecture, techniques that work in any modern C++) are not listed: 279 of them. Use [INDEX.md](INDEX.md) to find those.
 
 | Standard | Topics |
 | --- | --- |
@@ -10,7 +10,7 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 | [C++23](#c23) | 110 |
 | [C++20](#c20) | 288 |
 | [C++17](#c17) | 225 |
-| [C++14](#c14) | 23 |
+| [C++14](#c14) | 25 |
 | [C++11](#c11) | 214 |
 | [C++98 and C++03](#c98-and-c03) | 15 |
 | [Not in the standard](#not-in-the-standard) | 4 |
@@ -1202,6 +1202,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 ### Best Practices & Idioms
 
 - [Use std::exchange for implementing move semantics cleanly](17_Best_Practices_and_Idioms/Use_stdexchange_for_implementing_move_semantics_cleanly.md)
+
+### Interoperability
+
+- [Control object lifetime in pybind11 with return value policies, keep_alive and holders](28_Interoperability/Control_object_lifetime_in_pybind11_with_return_value_policies_keep_alive_and_holders.md)
+- [Release the GIL in pybind11 extensions and prepare them for free-threaded Python](28_Interoperability/Release_the_GIL_in_pybind11_extensions_and_prepare_them_for_free-threaded_Python.md)
 
 ### AI-Assisted C++ Development
 
