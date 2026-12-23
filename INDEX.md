@@ -1,6 +1,6 @@
 # Topic Index
 
-Every one of the 1044 topics in one list, grouped by category. Use your browser's find-in-page to search it.
+Every one of the 1055 topics in one list, grouped by category. Use your browser's find-in-page to search it.
 
 ## Core Language Fundamentals
 
@@ -1185,7 +1185,18 @@ Every one of the 1044 topics in one list, grouped by category. Use your browser'
 
 ## Modernizing Legacy Code
 
+- [Break dependencies in legacy code with link, preprocessor, object and template seams](48_Modernizing_Legacy_Code/Break_dependencies_in_legacy_code_with_link_preprocessor_object_and_template_seams.md)
+- [Find raw pointer arithmetic with `-Wunsafe-buffer-usage` and move it to `std::span`](48_Modernizing_Legacy_Code/Find_raw_pointer_arithmetic_with_-Wunsafe-buffer-usage_and_move_it_to_stdspan.md)
+- [Get a legacy build free of warnings gradually: record a baseline, allow no new ones](48_Modernizing_Legacy_Code/Get_a_legacy_build_free_of_warnings_gradually_record_a_baseline_allow_no_new_ones.md)
+- [Migrate Boost and home-grown types to `std` where the semantics differ](48_Modernizing_Legacy_Code/Migrate_Boost_and_home-grown_types_to_std_where_the_semantics_differ.md)
+- [Migrate error codes and out-parameters to `std::expected` while old callers keep compiling](48_Modernizing_Legacy_Code/Migrate_error_codes_and_out-parameters_to_stdexpected_while_old_callers_keep_compiling.md)
 - [Modernize a legacy program, part 1: pin its behavior with a golden-master test](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_1_pin_its_behavior_with_a_golden-master_test.md)
 - [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
 - [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Move a hand-written Makefile or `.vcxproj` build to target-based CMake](48_Modernizing_Legacy_Code/Move_a_hand-written_Makefile_or_vcxproj_build_to_target-based_CMake.md)
+- [Move from `printf` and stream manipulators to `std::format` and `std::print`](48_Modernizing_Legacy_Code/Move_from_printf_and_stream_manipulators_to_stdformat_and_stdprint.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace C-style casts and find the ones that act as `reinterpret_cast`](48_Modernizing_Legacy_Code/Replace_C-style_casts_and_find_the_ones_that_act_as_reinterpret_cast.md)
+- [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
+- [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
+- [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)

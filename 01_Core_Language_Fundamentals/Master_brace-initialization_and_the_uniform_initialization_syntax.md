@@ -75,13 +75,20 @@ Widget w3;     // Also a variable (default initialization)
 The nested form is even trickier without braces:
 
 ```cpp
-struct Timer { Timer(int) {} };
+struct Timer { Timer(int ms = 0) {} };
 struct Widget { Widget(Timer) {} };
 
-Widget w(Timer(10));  // Is this a variable or function declaration?
-                      // Parsed as: Widget w(Timer (*)(int)) - function declaration!
+int delay = 10;
 
-Widget w{Timer{10}};  // Unambiguous: creates Widget from Timer{10}
+Widget w1(Timer());       // Is this a variable or function declaration?
+                          // Parsed as: Widget w1(Timer (*)()) - function declaration!
+Widget w2(Timer(delay));  // Also a function: "delay" is read as the parameter's name,
+                          // as in Widget w2(Timer delay)
+Widget w3(Timer(10));     // A variable: 10 can't be a parameter name, so this can't
+                          // be read as a declaration of a function
+
+Widget w4{Timer{}};       // Unambiguous: creates Widget from Timer{}
+Widget w5{Timer{delay}};  // Unambiguous: creates Widget from Timer{delay}
 ```
 
 ### Caveat: initializer_list Preference
@@ -100,9 +107,10 @@ struct Widget {
 };
 
 Widget w1(10, 5.0);    // "int,double ctor" - parentheses: normal overload resolution
-Widget w2{10, 5.0};    // "init_list ctor" - braces: prefers initializer_list!
-                        // 5.0 would be narrowed to int, so this may ERROR on some compilers
-Widget w3{10, 5};      // "init_list ctor" - braces: {10, 5} -> initializer_list<int>{10, 5}
+Widget w2{10, 5};      // "init_list ctor" - braces: {10, 5} -> initializer_list<int>{10, 5}
+// Widget w3{10, 5.0}; // ERROR: narrowing conversion from double to int
+                       // Braces still pick initializer_list, even though it can't accept 5.0
+                       // and the (int, double) constructor matches exactly!
 ```
 
 **`std::vector` is the classic example where this bites people:**
@@ -191,9 +199,10 @@ Here's the parse trap spelled out clearly, followed by three ways to escape it:
 
 ```cpp
 #include <iostream>
+#include <type_traits>
 
 struct Timer {
-    explicit Timer(int ms) : ms_(ms) {}
+    explicit Timer(int ms = 10) : ms_(ms) {}
     int ms_;
 };
 
@@ -204,30 +213,36 @@ struct Widget {
 
 int main() {
     // MOST VEXING PARSE:
-    Widget w(Timer(10));
-    // You intended: create a Widget by passing Timer(10)
-    // Compiler sees: declare a function 'w' that takes a Timer(*)() parameter
-    //   i.e., Widget w(Timer (*)(int));
+    Widget w(Timer());
+    // You intended: create a Widget by passing a default-constructed Timer
+    // Compiler sees: declare a function 'w' that takes a Timer (*)() parameter
+    //   i.e., Widget w(Timer (*)());
     // This compiles as a function declaration!
+    static_assert(std::is_function_v<decltype(w)>);
 
     // FIX 1: Use braces
-    Widget w1{Timer{10}};  // Unambiguous variable definition
+    Widget w1{Timer{}};    // Unambiguous variable definition
 
     // FIX 2: Use extra parentheses (C++03 style)
-    Widget w2((Timer(10))); // Extra parens force expression, not declaration
+    Widget w2((Timer()));  // Extra parens force expression, not declaration
 
     // FIX 3: Use a named variable
-    Timer t{10};
-    Widget w3{t};           // Named variable is unambiguous
+    Timer t;
+    Widget w3{t};          // Named variable is unambiguous
 
     std::cout << w1.t_.ms_ << "\n"; // 10
 }
 ```
 
 **Why does this happen?** C++ grammar rule: *anything that can be parsed as a declaration will
-be parsed as a declaration.* Since `Timer(10)` can be parsed as a parameter declaration
-(a parameter of type `Timer` with no name), the whole line becomes a function declaration.
+be parsed as a declaration.* Since `Timer()` can be parsed as a parameter declaration
+(an unnamed parameter of type "function returning `Timer`", which the compiler adjusts to a
+function pointer), the whole line becomes a function declaration.
 Braces `{}` cannot appear in function parameter lists, so they eliminate the ambiguity.
+
+An argument inside the inner parentheses doesn't always save you. `Widget w(Timer(10));` is a
+variable, because `10` can't be a parameter name. `Widget w(Timer(delay));` is a function
+declaration again, because `delay` can.
 
 ### Q3: Show a case where narrowing conversion is silently allowed with () but rejected with {}
 

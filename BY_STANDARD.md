@@ -2,16 +2,16 @@
 
 Each topic's metadata names the standard revisions it relies on. This page lists the topics under every revision they name, newest first, so it doubles as a "what's new" tour: read the C++20 section to see what C++20 changed. A topic that spans several revisions appears under each of them.
 
-Topics marked *Not version-specific* (tooling, architecture, techniques that work in any modern C++) are not listed: 279 of them. Use [INDEX.md](INDEX.md) to find those.
+Topics marked *Not version-specific* (tooling, architecture, techniques that work in any modern C++) are not listed: 281 of them. Use [INDEX.md](INDEX.md) to find those.
 
 | Standard | Topics |
 | --- | --- |
 | [C++26](#c26) | 81 |
-| [C++23](#c23) | 110 |
-| [C++20](#c20) | 288 |
-| [C++17](#c17) | 225 |
-| [C++14](#c14) | 25 |
-| [C++11](#c11) | 214 |
+| [C++23](#c23) | 113 |
+| [C++20](#c20) | 295 |
+| [C++17](#c17) | 227 |
+| [C++14](#c14) | 26 |
+| [C++11](#c11) | 220 |
 | [C++98 and C++03](#c98-and-c03) | 15 |
 | [Not in the standard](#not-in-the-standard) | 4 |
 
@@ -384,8 +384,11 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 ### Modernizing Legacy Code
 
+- [Migrate error codes and out-parameters to `std::expected` while old callers keep compiling](48_Modernizing_Legacy_Code/Migrate_error_codes_and_out-parameters_to_stdexpected_while_old_callers_keep_compiling.md)
 - [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Move from `printf` and stream manipulators to `std::format` and `std::print`](48_Modernizing_Legacy_Code/Move_from_printf_and_stream_manipulators_to_stdformat_and_stdprint.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
 
 ## C++20
 
@@ -812,8 +815,15 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 ### Modernizing Legacy Code
 
+- [Break dependencies in legacy code with link, preprocessor, object and template seams](48_Modernizing_Legacy_Code/Break_dependencies_in_legacy_code_with_link_preprocessor_object_and_template_seams.md)
+- [Find raw pointer arithmetic with `-Wunsafe-buffer-usage` and move it to `std::span`](48_Modernizing_Legacy_Code/Find_raw_pointer_arithmetic_with_-Wunsafe-buffer-usage_and_move_it_to_stdspan.md)
+- [Migrate Boost and home-grown types to `std` where the semantics differ](48_Modernizing_Legacy_Code/Migrate_Boost_and_home-grown_types_to_std_where_the_semantics_differ.md)
 - [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+- [Move from `printf` and stream manipulators to `std::format` and `std::print`](48_Modernizing_Legacy_Code/Move_from_printf_and_stream_manipulators_to_stdformat_and_stdprint.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace C-style casts and find the ones that act as `reinterpret_cast`](48_Modernizing_Legacy_Code/Replace_C-style_casts_and_find_the_ones_that_act_as_reinterpret_cast.md)
+- [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
+- [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)
 
 ## C++17
 
@@ -1156,8 +1166,10 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 ### Modernizing Legacy Code
 
+- [Migrate Boost and home-grown types to `std` where the semantics differ](48_Modernizing_Legacy_Code/Migrate_Boost_and_home-grown_types_to_std_where_the_semantics_differ.md)
 - [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
 
 ## C++14
 
@@ -1233,6 +1245,7 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 - [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
 
 ## C++11
 
@@ -1543,8 +1556,14 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 
 ### Modernizing Legacy Code
 
+- [Break dependencies in legacy code with link, preprocessor, object and template seams](48_Modernizing_Legacy_Code/Break_dependencies_in_legacy_code_with_link_preprocessor_object_and_template_seams.md)
+- [Migrate Boost and home-grown types to `std` where the semantics differ](48_Modernizing_Legacy_Code/Migrate_Boost_and_home-grown_types_to_std_where_the_semantics_differ.md)
 - [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+- [Replace C-style casts and find the ones that act as `reinterpret_cast`](48_Modernizing_Legacy_Code/Replace_C-style_casts_and_find_the_ones_that_act_as_reinterpret_cast.md)
+- [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
+- [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
+- [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)
 
 ## C++98 and C++03
 

@@ -198,6 +198,32 @@ For people who publish C++ libraries: interfaces that are hard to misuse, custom
 17. [Use `__cpp_*` Feature Test Macros to Detect Standard Library Features](06_Compile_Time_Programming/Use___cpp__feature_test_macros_to_detect_standard_library_features.md)
 18. [Generate documentation with Doxygen, Standardese, or hdoc](40_API_and_Library_Design/Generate_documentation_with_Doxygen_Standardese_or_hdoc.md)
 
+## Modernizing a legacy codebase
+
+For anyone responsible for old code that has to keep working. The order is the order of the work: pin the behavior with tests, get the build under control, raise the standard, and only then replace the old idioms, one kind at a time. A three-part project does all of it with one small program. Its first part opens the path, and the other two follow once you know the single steps.
+
+1. [Modernize a legacy program, part 1: pin its behavior with a golden-master test](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_1_pin_its_behavior_with_a_golden-master_test.md)
+2. [Break dependencies in legacy code with link, preprocessor, object and template seams](48_Modernizing_Legacy_Code/Break_dependencies_in_legacy_code_with_link_preprocessor_object_and_template_seams.md)
+3. [Use Approval Tests for characterization testing of legacy code](27_Testing_and_Verification/Use_Approval_Tests_for_characterization_testing_of_legacy_code.md)
+4. [Move a hand-written Makefile or `.vcxproj` build to target-based CMake](48_Modernizing_Legacy_Code/Move_a_hand-written_Makefile_or_vcxproj_build_to_target-based_CMake.md)
+5. [Get a legacy build free of warnings gradually: record a baseline, allow no new ones](48_Modernizing_Legacy_Code/Get_a_legacy_build_free_of_warnings_gradually_record_a_baseline_allow_no_new_ones.md)
+6. [Use AddressSanitizer and LeakSanitizer to find memory errors](18_Tooling_and_Debugging/Use_AddressSanitizer_and_LeakSanitizer_to_find_memory_errors.md)
+7. [Recognize deprecated and removed features when reading older code](17_Best_Practices_and_Idioms/Recognize_deprecated_and_removed_features_when_reading_older_code.md)
+8. [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
+9. [Use static analysis with clang-tidy for modernization and readability checks](18_Tooling_and_Debugging/Use_static_analysis_with_clang-tidy_for_modernization_and_readability_checks.md)
+10. [Replace C-style casts and find the ones that act as `reinterpret_cast`](48_Modernizing_Legacy_Code/Replace_C-style_casts_and_find_the_ones_that_act_as_reinterpret_cast.md)
+11. [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
+12. [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
+13. [Find raw pointer arithmetic with `-Wunsafe-buffer-usage` and move it to `std::span`](48_Modernizing_Legacy_Code/Find_raw_pointer_arithmetic_with_-Wunsafe-buffer-usage_and_move_it_to_stdspan.md)
+14. [Migrate error codes and out-parameters to `std::expected` while old callers keep compiling](48_Modernizing_Legacy_Code/Migrate_error_codes_and_out-parameters_to_stdexpected_while_old_callers_keep_compiling.md)
+15. [Move from `printf` and stream manipulators to `std::format` and `std::print`](48_Modernizing_Legacy_Code/Move_from_printf_and_stream_manipulators_to_stdformat_and_stdprint.md)
+16. [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)
+17. [Migrate Boost and home-grown types to `std` where the semantics differ](48_Modernizing_Legacy_Code/Migrate_Boost_and_home-grown_types_to_std_where_the_semantics_differ.md)
+18. [Modernize a legacy program, part 2: replace raw ownership, macros and fixed-size strings](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_2_replace_raw_ownership_macros_and_fixed-size_strings.md)
+19. [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
+20. [Plan Incremental Migration from Headers to Modules](15_Modules_and_Build_Cpp20/Plan_incremental_migration_from_headers_to_modules.md)
+21. [Apply the Strangler Fig pattern when modernizing legacy C++ code](31_Project_Architecture/Apply_the_Strangler_Fig_pattern_when_modernizing_legacy_C++_code.md)
+
 ## A tour of C++26
 
 The features that define C++26: reflection, contracts, std::execution, new library types and a set of smaller language improvements.

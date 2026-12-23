@@ -2,7 +2,7 @@
 
 **Category:** Modern OOP Patterns  
 **Standard:** C++20  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Ri-segregate>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rh-mi-interface>  
 
 ---
 

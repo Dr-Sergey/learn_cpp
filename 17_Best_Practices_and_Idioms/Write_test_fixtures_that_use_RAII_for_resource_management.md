@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** C++17  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rt-raii>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii>  
 
 ---
 

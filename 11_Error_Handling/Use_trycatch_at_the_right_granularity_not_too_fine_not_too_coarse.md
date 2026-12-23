@@ -2,7 +2,7 @@
 
 **Category:** Error Handling  
 **Standard:** Not version-specific  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Re-catch>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#re-catch>  
 
 ---
 

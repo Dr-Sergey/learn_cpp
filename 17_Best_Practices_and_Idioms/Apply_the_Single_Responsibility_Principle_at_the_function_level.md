@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** C++17  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rf-single>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rf-logical>  
 
 ---
 

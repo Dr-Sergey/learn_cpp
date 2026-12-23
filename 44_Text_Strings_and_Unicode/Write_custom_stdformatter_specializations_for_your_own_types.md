@@ -141,7 +141,7 @@ int main() {
 // r=5.000 theta=0.927
 ```
 
-The format string is checked when it is a compile-time constant. If you build format strings at run time, use `std::vformat` (or C++26 `std::runtime_format`), and the same `parse` then throws `std::format_error` at run time instead.
+The format string is checked when it is a compile-time constant. If you build format strings at run time, use `std::vformat` (or C++26 `std::dynamic_format`, [which older libraries call `std::runtime_format`](../26_Standard_Library_New_Cpp23_26/Understand_compile-time_format_checking_with_stdbasic_format_string.md)), and the same `parse` then throws `std::format_error` at run time instead.
 
 ### Q3: Format containers of your type and check that a type is formattable
 

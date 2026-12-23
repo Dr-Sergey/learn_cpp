@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** C++11  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Re-noexcept>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#re-noexcept>  
 
 ---
 

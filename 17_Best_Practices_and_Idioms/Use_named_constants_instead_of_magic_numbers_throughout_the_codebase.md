@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** C++20  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Res-magic>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-magic>  
 
 ---
 

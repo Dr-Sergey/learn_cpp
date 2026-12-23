@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** Not version-specific  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#nl-naming-and-layout-rules>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-naming>  
 
 ---
 

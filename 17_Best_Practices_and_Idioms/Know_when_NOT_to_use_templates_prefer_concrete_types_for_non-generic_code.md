@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** C++20  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rt-concepts>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rt-concepts>  
 
 ---
 

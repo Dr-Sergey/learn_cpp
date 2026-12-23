@@ -40,7 +40,7 @@ std::format("{:.2f}", 3.14)
 +---------------------------------------+
 ```
 
-The key thing to internalize: the `consteval` constructor means the format string must be a compile-time constant - either a string literal or a `constexpr` variable. For format strings that come from user input or config files, you must use `std::vformat` or `std::runtime_format` (C++26), which defer the validation to runtime and can throw `std::format_error` instead of giving you a compile error.
+The key thing to internalize: the `consteval` constructor means the format string must be a compile-time constant - either a string literal or a `constexpr` variable. For format strings that come from user input or config files, you must use `std::vformat` or `std::dynamic_format` (C++26), which defer the validation to runtime and can throw `std::format_error` instead of giving you a compile error.
 
 ---
 
@@ -198,7 +198,7 @@ The trick is in the function signature: `std::format_string<Args...>` is deduced
 
 ---
 
-### Q3: How do you handle runtime format strings and what is `std::runtime_format` (C++26)
+### Q3: How do you handle runtime format strings and what is `std::dynamic_format` (C++26)
 
 Sometimes the format string is not known until runtime - it comes from a user, a config file, a database. In that case you cannot use `std::format_string` because there is no compile-time constant to check. The solution is `std::vformat`, which checks the string at runtime and throws `std::format_error` on failure.
 
@@ -225,10 +225,10 @@ void log_dynamic(std::string_view fmt_str, int value, double rate) {
     }
 }
 
-// C++26: std::runtime_format - explicit opt-in to runtime checking
+// C++26: std::dynamic_format - explicit opt-in to runtime checking
 // void log_runtime_cpp26(std::string runtime_fmt, int x) {
 //     // Makes it clear this is intentionally a runtime format string
-//     std::print(std::runtime_format(runtime_fmt), x);
+//     std::print(std::dynamic_format(runtime_fmt), x);
 // }
 
 // Compile-time vs runtime decision pattern
@@ -287,7 +287,9 @@ int main() {
 }
 ```
 
-The reason `std::runtime_format` (C++26) is useful is that it gives you a way to explicitly pass a runtime string to `std::format` itself, rather than having to drop down to `std::vformat` with the more verbose `make_format_args` dance. It signals your intent clearly: yes, this is intentionally a runtime string, and yes, you know the trade-off.
+The reason `std::dynamic_format` (C++26) is useful is that it gives you a way to explicitly pass a runtime string to `std::format` itself, rather than having to drop down to `std::vformat` with the more verbose `make_format_args` dance. It signals your intent clearly: yes, this is intentionally a runtime string, and yes, you know the trade-off.
+
+Check which name your library has. The function was called `std::runtime_format` until March 2026, so GCC 14 and 15 and libc++ 18 to 22 have only the old name. GCC 16 and libc++ 23 have only the new one. As of December 2026, Microsoft's library has neither, so `std::vformat` is the portable choice.
 
 ---
 
@@ -296,7 +298,7 @@ The reason `std::runtime_format` (C++26) is useful is that it gives you a way to
 - `std::format_string<Args...>` (alias for `basic_format_string<char, type_identity_t<Args>...>`) uses a `consteval` constructor - the format string must be a constant expression.
 - Compile-time checking covers: argument count, type compatibility with specifiers, brace matching, and positional argument validity.
 - For runtime format strings (user input, config), use `std::vformat` which throws `std::format_error` on invalid formats.
-- C++26 adds `std::runtime_format(str)` as an explicit wrapper to pass runtime strings to `std::format`/`std::print` without using `vformat` directly.
+- C++26 adds `std::dynamic_format(str)` as an explicit wrapper to pass runtime strings to `std::format`/`std::print` without using `vformat` directly. Older libraries call it `std::runtime_format`.
 - To create custom APIs with compile-time format checking, accept `std::format_string<Args...>` and forward to `std::format`.
 - The `consteval` constructor interacts with template argument deduction - the format string literal's character array decays into `format_string` during overload resolution.
 - Do not try to store a `format_string` object - it is designed for immediate consumption, not persistence.

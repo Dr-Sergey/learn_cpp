@@ -186,10 +186,10 @@ int main() {
     // You CANNOT do this (compile error):
     // auto bad = std::format(user_input, 42); // NOT consteval!
 
-    // C++26 runtime_format: still safe
+    // C++26 dynamic_format: still safe
     // For dynamic format strings (from config files, etc.):
     // auto result = std::vformat(runtime_fmt, std::make_format_args(args...));
-    // Even runtime_format:
+    // Even dynamic_format:
     //   - Validates placeholder count matches argument count at runtime
     //   - Throws std::format_error on mismatch (not UB)
     //   - No %n equivalent (cannot write to memory)
@@ -206,7 +206,7 @@ int main() {
 }
 ```
 
-`std::format_string<Args...>` is a `consteval` type whose constructor validates the format string against the argument types at compile time. This is enforced by the language - there's no way to bypass it. Even with C++26's `runtime_format`, the type-erased argument store (`make_format_args`) prevents stack reading, and there's no `%n` equivalent.
+`std::format_string<Args...>` is a `consteval` type whose constructor validates the format string against the argument types at compile time. This is enforced by the language - there's no way to bypass it. Even with C++26's `dynamic_format` ([`runtime_format` in older libraries](../26_Standard_Library_New_Cpp23_26/Understand_compile-time_format_checking_with_stdbasic_format_string.md)), the type-erased argument store (`make_format_args`) prevents stack reading, and there's no `%n` equivalent.
 
 The reason this trips people up is that it feels like `std::format` is just a safer `printf`. It's actually something more fundamental: the whole idea of "format string as user data" is not representable in the type system. The compile error is the proof.
 

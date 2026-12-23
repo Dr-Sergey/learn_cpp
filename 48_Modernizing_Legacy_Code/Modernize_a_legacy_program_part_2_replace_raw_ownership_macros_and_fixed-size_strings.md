@@ -2,7 +2,7 @@
 
 **Category:** Modernizing Legacy Code  
 **Standard:** C++11, C++14  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-resource>  
 
 ---
 

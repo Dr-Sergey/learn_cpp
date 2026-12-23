@@ -2,7 +2,7 @@
 
 **Category:** Best Practices and Idioms  
 **Standard:** Not version-specific  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rh-copy>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rh-kind>  
 
 ---
 
@@ -33,11 +33,11 @@ Here is a concrete look at the kinds of changes that cause trouble:
 
 | Change in Base | Problem in Derived |
 | --- | --- |
-| Add method `foo(int)` | Hides derived's `foo(string)` (name hiding) |
+| Add method `foo(int)` | Derived's `foo(string)` hides it, so `derived.foo(42)` can't reach it (name hiding) |
 | Change virtual method semantics | Derived override now violates new contract |
 | Add data member | Changes `sizeof(Base)`, breaks ABI |
 | Reorder virtual methods | Breaks vtable layout |
-| Add default parameter | Derived inherits old default at call site |
+| Add a default argument to a virtual method | Derived's override doesn't inherit it: `base_ref.f()` compiles, `derived.f()` doesn't |
 
 ---
 
@@ -45,7 +45,7 @@ Here is a concrete look at the kinds of changes that cause trouble:
 
 ### Q1: Show how adding a non-virtual method to a base class breaks derived classes
 
-Name hiding is the most common surprise. When the base gains a new overload of a name the derived class already uses, the derived class's version gets hidden - callers can no longer reach it through an unqualified call.
+Name hiding is the most common surprise. When the base gains a new overload of a name the derived class already uses, the derived class's version hides it - callers can't reach the new function through an unqualified call on a derived object.
 
 ```cpp
 #include <iostream>
@@ -65,7 +65,7 @@ public:
     }
 };
 
-// Version 2: Base author adds foo(int) -- BREAKS Derived!
+// Version 2: Base author adds foo(int) -- Derived's foo hides it!
 class BaseV2 {
 public:
     virtual ~BaseV2() = default;
@@ -79,8 +79,8 @@ class DerivedV2 : public BaseV2 {
 public:
     void foo(const std::string& s) {
         // This HIDES Base::foo(int)!
-        // But if someone calls derived.foo(42), it may
-        // silently convert 42 to string or fail to compile
+        // derived.foo(42) finds only this version, and fails
+        // to compile, because 42 is not a string
         std::cout << "Derived::foo(string): " << s << '\n';
     }
 };
@@ -92,7 +92,7 @@ int main() {
     d.BaseV2::foo(42); // Must qualify to reach Base version
 
     // The derived class author didn't change anything,
-    // but adding foo(int) to Base changed behavior!
+    // but the class now hides a part of its base's interface!
     std::cout << "Base method hidden by derived!\n";
 }
 // Expected output:
@@ -101,7 +101,9 @@ int main() {
 // Base method hidden by derived!
 ```
 
-The `DerivedV2` author changed nothing - yet their class now has broken name lookup. That is the fragile base class problem in its purest form.
+The `DerivedV2` author changed nothing - yet their class now hides a part of its base's interface. Old calls such as `d.foo("hello")` still work, and at least the compiler reports `d.foo(42)`. It is worse when the argument converts. If the derived class had a `foo(double)`, `d.foo(42)` would compile and call that one, while the same call through a `BaseV2&` would call the new `foo(int)`. The same object then answers the same call in two ways, and neither Clang nor GCC warns about it, even with `-Wall -Wextra`. That is the fragile base class problem in its purest form.
+
+If both versions should be available, add `using BaseV2::foo;` to the derived class. See [the topic on name hiding](../01_Core_Language_Fundamentals/Understand_name_hiding_and_why_using_declarations_are_sometimes_needed.md) for the details.
 
 ### Q2: Show how the NVI (Non-Virtual Interface) pattern reduces the fragile base class problem
 
@@ -186,7 +188,9 @@ The deepest mitigation is to avoid public inheritance for implementation sharing
 ```cpp
 #include <functional>
 #include <iostream>
+#include <memory>
 #include <string>
+#include <utility>
 
 // Instead of inheritance, compose behaviors
 struct DrawBehavior {
@@ -249,7 +253,7 @@ As a bonus, composition lets you swap the behavior at runtime - something a stat
 
 ## Notes
 
-- Mark base classes as `final` if they shouldn't be inherited from.
+- Mark classes as `final` if they shouldn't be inherited from.
 - Use `override` on every virtual override to catch base class changes at compile time.
-- NVI is the C++ Core Guidelines' recommended approach (C.133).
+- The C++ Core Guidelines have no rule for NVI. The rules that help against fragile base classes are C.129 (distinguish between interface and implementation inheritance), I.25 (prefer abstract classes without data as interfaces) and C.133 (avoid `protected` data).
 - The fragile base class problem is a key reason modern C++ favors composition and templates over deep inheritance hierarchies.

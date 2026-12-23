@@ -2,7 +2,7 @@
 
 **Category:** Modern OOP Patterns  
 **Standard:** C++11, C++20, C++23  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-builder>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#ri-nargs>  
 
 ---
 

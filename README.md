@@ -6,7 +6,7 @@
 
 > A structured, deep-dive reference for developers who want to move beyond surface-level C++ and truly understand the language — from raw memory semantics and template metaprogramming to C++26 reflection, coroutines, and GPU computing.
 
-This guide covers **1044 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
+This guide covers **1055 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
 
 Whether you are preparing for a senior engineering interview, auditing your own knowledge gaps, porting a legacy codebase to modern idioms, or simply curious how the standard library works under the hood — this repository provides a direct path through everything that matters.
 
@@ -27,7 +27,7 @@ Met an unfamiliar term? [**GLOSSARY.md**](GLOSSARY.md) defines more than 160 of 
 
 Want to see what a revision of the standard added? [**BY_STANDARD.md**](BY_STANDARD.md) lists the topics under each C++ revision they rely on, from C++26 back to C++98.
 
-Prefer a guided route? [**READING_PATHS.md**](READING_PATHS.md) offers curated sequences for readers who have finished a first C++ course, interview preparation, programmers coming from C, Rust, Java or C#, performance engineering, concurrency, embedded development, library authors, and a tour of C++26.
+Prefer a guided route? [**READING_PATHS.md**](READING_PATHS.md) offers curated sequences for readers who have finished a first C++ course, interview preparation, programmers coming from C, Rust, Java or C#, performance engineering, concurrency, embedded development, library authors, modernizing a legacy codebase, and a tour of C++26.
 
 Every self-contained code example compiles with Clang in C++23 mode, and each one with a `main` is
 also built and run, with its output checked against the output the text claims. Where a snippet is
@@ -96,9 +96,9 @@ is labelled "typical" in the text.
 | 45 | [Compilation Model & Linking](45_Compilation_Model_and_Linking/README.md) | 9 |
 | 46 | [Build It Yourself](46_Build_It_Yourself/README.md) | 15 |
 | 47 | [Projects](47_Projects/README.md) | 15 |
-| 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 4 |
+| 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 15 |
 
-**Total: 1044 topics**
+**Total: 1055 topics**
 
 ## License
 

@@ -2,7 +2,7 @@
 
 **Category:** Error Handling  
 **Standard:** C++26  
-**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#i-in-and-out-parameters>  
+**Reference:** <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#ri-pre>  
 
 ---
 
