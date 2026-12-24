@@ -27,7 +27,7 @@ For readers who have finished an introductory course or book: the rules and habi
 
 ## Senior interview preparation
 
-The questions that come up in senior C++ interviews: value categories and ownership, object layout, exception safety, undefined behaviour, the memory model, and implementing standard components yourself.
+The questions that come up in senior C++ interviews: value categories and ownership, object layout, exception safety, undefined behaviour, the memory model, implementing standard components yourself, and the graph algorithms behind many coding questions.
 
 1. [Understand the Five Value Categories: lvalue, rvalue, xvalue, prvalue, glvalue](04_Move_Semantics_and_Value_Categories/Understand_the_five_value_categories_lvalue_rvalue_xvalue_prvalue_glvalue.md)
 2. [Understand std::move and Why It Does Not Actually Move Anything](04_Move_Semantics_and_Value_Categories/Understand_stdmove_and_why_it_does_not_actually_move_anything.md)
@@ -46,6 +46,10 @@ The questions that come up in senior C++ interviews: value categories and owners
 15. [Implement unique_ptr and shared_ptr with a control block and weak count](46_Build_It_Yourself/Implement_unique_ptr_and_shared_ptr_with_a_control_block_and_weak_count.md)
 16. [Implement std::function with small-buffer optimization](46_Build_It_Yourself/Implement_stdfunction_with_small-buffer_optimization.md)
 17. [Implement an LRU cache with O(1) operations](46_Build_It_Yourself/Implement_an_LRU_cache_with_O1_operations.md)
+18. [Search graphs with iterative BFS and DFS](49_Algorithms_and_Data_Structures/Search_graphs_with_iterative_BFS_and_DFS.md)
+19. [Order dependencies with topological sort and report cycles](49_Algorithms_and_Data_Structures/Order_dependencies_with_topological_sort_and_report_cycles.md)
+20. [Find shortest paths with Dijkstra and A*](49_Algorithms_and_Data_Structures/Find_shortest_paths_with_Dijkstra_and_A-star.md)
+21. [Group elements with union-find](49_Algorithms_and_Data_Structures/Group_elements_with_union-find.md)
 
 ## Modern C++ for C programmers
 
@@ -245,5 +249,6 @@ The features that define C++26: reflection, contracts, std::execution, new libra
 15. [Use trivial unions and constexpr placement new (C++26)](06_Compile_Time_Programming/Use_trivial_unions_and_constexpr_placement_new_C++26.md)
 16. [Know the [[indeterminate]] attribute (C++26) for uninitialized variables](01_Core_Language_Fundamentals/Know_the_indeterminate_attribute_Cpp26_for_uninitialized_variables.md)
 17. [Enable hardened standard library modes for bounds checking](23_Safety_and_Security/Enable_hardened_standard_library_modes_for_bounds_checking.md)
+18. [See what C++29 has adopted so far](26_Standard_Library_New_Cpp23_26/See_what_C++29_has_adopted_so_far.md)
 
 For a complete list of topics, see [INDEX.md](INDEX.md).

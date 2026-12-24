@@ -1,11 +1,12 @@
 # Standard Library — New in C++23/26
 
-C++23 and C++26 added a lot of genuinely useful library features - not just language tweaks, but new containers, new formatting power, new concurrency tools, and new ways to write safer abstractions. This folder covers the ones worth knowing.
+C++23 and C++26 added a lot of genuinely useful library features - not just language tweaks, but new containers, new formatting power, new concurrency tools, and new ways to write safer abstractions. This folder covers the ones worth knowing. One page looks further ahead, to the first features adopted for C++29.
 
-**Topics:** 14
+**Topics:** 15
 
 ## Contents
 
+- [See what C++29 has adopted so far](See_what_C++29_has_adopted_so_far.md)
 - [Understand Compile-Time Format Checking with `std::basic_format_string`](Understand_compile-time_format_checking_with_stdbasic_format_string.md)
 - [Understand std::hazard_pointer for lock-free memory reclamation](Understand_stdhazard_pointer_for_lock-free_memory_reclamation.md)
 - [Use `std::copyable_function` (C++26) as a `std::function` Replacement](Use_stdcopyable_function_C++26_as_a_std_function_replacement.md)

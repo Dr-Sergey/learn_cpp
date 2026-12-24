@@ -1,6 +1,6 @@
 # Topic Index
 
-Every one of the 1055 topics in one list, grouped by category. Use your browser's find-in-page to search it.
+Every one of the 1068 topics in one list, grouped by category. Use your browser's find-in-page to search it.
 
 ## Core Language Fundamentals
 
@@ -765,6 +765,7 @@ Every one of the 1055 topics in one list, grouped by category. Use your browser'
 
 ## Standard Library — New in C++23/26
 
+- [See what C++29 has adopted so far](26_Standard_Library_New_Cpp23_26/See_what_C++29_has_adopted_so_far.md)
 - [Understand Compile-Time Format Checking with `std::basic_format_string`](26_Standard_Library_New_Cpp23_26/Understand_compile-time_format_checking_with_stdbasic_format_string.md)
 - [Understand std::hazard_pointer for lock-free memory reclamation](26_Standard_Library_New_Cpp23_26/Understand_stdhazard_pointer_for_lock-free_memory_reclamation.md)
 - [Use `std::copyable_function` (C++26) as a `std::function` Replacement](26_Standard_Library_New_Cpp23_26/Use_stdcopyable_function_C++26_as_a_std_function_replacement.md)
@@ -1200,3 +1201,18 @@ Every one of the 1055 topics in one list, grouped by category. Use your browser'
 - [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
 - [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
 - [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)
+
+## Algorithms and Data Structures
+
+- [Answer range queries with Fenwick and segment trees](49_Algorithms_and_Data_Structures/Answer_range_queries_with_Fenwick_and_segment_trees.md)
+- [Estimate with Bloom filters and HyperLogLog](49_Algorithms_and_Data_Structures/Estimate_with_Bloom_filters_and_HyperLogLog.md)
+- [Find neighbors with a k-d tree or a spatial grid](49_Algorithms_and_Data_Structures/Find_neighbors_with_a_k-d_tree_or_a_spatial_grid.md)
+- [Find shortest paths with Dijkstra and A*](49_Algorithms_and_Data_Structures/Find_shortest_paths_with_Dijkstra_and_A-star.md)
+- [Find where radix sort beats `std::sort`](49_Algorithms_and_Data_Structures/Find_where_radix_sort_beats_stdsort.md)
+- [Group elements with union-find](49_Algorithms_and_Data_Structures/Group_elements_with_union-find.md)
+- [Implement a B+ tree sized to cache lines](49_Algorithms_and_Data_Structures/Implement_a_B+_tree_sized_to_cache_lines.md)
+- [Order dependencies with topological sort and report cycles](49_Algorithms_and_Data_Structures/Order_dependencies_with_topological_sort_and_report_cycles.md)
+- [Search by prefix with a trie](49_Algorithms_and_Data_Structures/Search_by_prefix_with_a_trie.md)
+- [Search graphs with iterative BFS and DFS](49_Algorithms_and_Data_Structures/Search_graphs_with_iterative_BFS_and_DFS.md)
+- [Sort files larger than memory](49_Algorithms_and_Data_Structures/Sort_files_larger_than_memory.md)
+- [Store graphs as adjacency lists or compressed sparse rows](49_Algorithms_and_Data_Structures/Store_graphs_as_adjacency_lists_or_compressed_sparse_rows.md)

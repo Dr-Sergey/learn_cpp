@@ -34,7 +34,7 @@ Because `pre` and `post` sit on the declaration, they are part of the interface.
 Three rules trip people up at first:
 
 - **Parameters used in `post` must be `const`.** A postcondition is checked after the body ran. If the body could modify a by-value parameter, the postcondition would test the new value rather than the one the caller passed. So any non-reference parameter that a postcondition mentions must be declared `const` (that is why `x` above is `const int`).
-- **No contracts on virtual functions yet.** C++26 makes `pre` and `post` on a virtual function ill-formed. Contracts for virtual functions are being designed separately. Until then, put the contract on a non-virtual public function that calls a private virtual one (the NVI pattern, shown in Q3).
+- **No contracts on virtual functions in C++26.** `pre` and `post` on a virtual function are ill-formed. Put the contract on a non-virtual public function that calls a private virtual one (the NVI pattern, shown in Q3). C++29 lifts this restriction.
 - **Contracts are not assumptions.** An ignored contract tells the optimizer nothing. This is deliberate: unlike `[[assume(expr)]]`, a contract can never introduce undefined behaviour just because it was switched off.
 
 ### Evaluation semantics
@@ -51,6 +51,30 @@ Each time a contract assertion is reached, it is evaluated with one of four *sem
 `quick_enforce` exists for hardened production builds. It gives you the safety of `enforce` with the smallest possible code at each check.
 
 The predicate may be evaluated more than once, or (under `ignore`) not at all, so it should not have side effects your program depends on.
+
+### Checks that no build option can switch off
+
+The build picks the semantic, not the source code. For a few conditions that is the wrong place to decide: if continuing after a violation would corrupt data or open a security hole, the check must stay on in every build. In November 2026 the committee added a label for such checks to C++26 (P4451):
+
+<!-- compile: needs C++26 contracts with the `enforced` label (GCC 17, in development) -->
+```cpp
+#include <contracts>                  // declares the label; `import std;` works too
+#include <cstddef>
+#include <span>
+
+namespace controls = std::contracts::controls;
+
+void erase_bytes(std::span<std::byte> memory, std::size_t first, std::size_t last)
+    pre<controls::enforced>(first <= last && last <= memory.size())   // always checked
+    pre(!memory.empty());                                             // follows the build option
+```
+
+The label works on `pre`, `post` and `contract_assert`. A labelled assertion is always evaluated with `enforce` or `quick_enforce`, even if the build ignores or observes all others.
+
+- **The label has to be found by ordinary name lookup.** Include `<contracts>`, then write `std::contracts::controls::enforced` in full, through a namespace alias as above, or as plain `enforced` after a using-directive.
+- **"Enforced" means that control never continues past the check.** A violation handler can still leave it by throwing an exception.
+- **The check may run twice.** By default, GCC checks preconditions inside the function. The option `-fcontracts-client-check=pre` adds a check at the call. An enforced condition is then evaluated in both places, so keep it cheap.
+- **It is for bugs, not for bad input.** A violated contract says that the program is wrong. If a condition can fail in a correct program, test it with `if` and report an error.
 
 ---
 
@@ -147,7 +171,8 @@ Unlike `assert()`, the handler is one central place to route violations to your 
 | Build modes | On or off (`NDEBUG`) | `ignore`, `observe`, `enforce`, `quick_enforce` |
 | "Log but continue" | Not available | `observe` |
 | Optimizer effect when off | None | None (contracts are never assumptions) |
-| Virtual functions | Works anywhere | Not allowed on virtual functions in C++26 |
+| A check that no build can disable | Not available | The `enforced` label |
+| Virtual functions | Works anywhere | `pre` and `post` are not allowed on them in C++26 |
 | Customizable failure | No | Replaceable violation handler |
 
 For virtual functions, use the non-virtual interface pattern. The public function carries the contract, so every override is checked through it:
@@ -166,6 +191,8 @@ private:
     virtual double do_area() const = 0;
 };
 ```
+
+C++29 will allow `pre` and `post` on virtual functions directly (P3097, adopted in June 2026). They are not inherited: an override without assertions has none of its own. Instead, a virtual call checks two sets of assertions, those of the function that the caller named and those of the override that runs. The order is: preconditions of the named function, preconditions of the override, the body, postconditions of the override, postconditions of the named function. Neither GCC 17 nor Clang 24, both in development, implements this yet.
 
 Until your compiler supports contracts, a macro can give you the observe/enforce split today. You lose the declaration-level visibility and `post` syntax, but keep the runtime behaviour:
 
@@ -206,7 +233,8 @@ int main() {
 
 ## Notes
 
-- GCC 16 implements C++26 contracts. Clang and MSVC support is still in progress, so check before relying on them in portable code.
+- GCC 16 implements C++26 contracts without the `enforced` label. The label comes with GCC 17, which defines `__cpp_contracts` as 202611L. Clang and MSVC don't support contracts yet (December 2026), so check before relying on them in portable code.
+- C++26 is not published yet. Its first approval ballot failed in 2026, mostly because of contracts. The committee kept the feature, added the `enforced` label in November, and plans a second ballot.
 - Contracts went through earlier designs (P0542, removed from C++20 shortly before publication). The C++26 design, P2900, is a deliberately small "minimum viable product" that later papers extend.
 - `[[assume(expr)]]` (C++23) is the opposite tool: it is never checked, and a false assumption is undefined behaviour. Contracts are checked or ignored, never assumed.
 - Keep predicates cheap and free of side effects. They may be evaluated more than once, or not at all.

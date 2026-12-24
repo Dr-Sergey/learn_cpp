@@ -7,13 +7,13 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 | Standard | Topics |
 | --- | --- |
 | [C++26](#c26) | 81 |
-| [C++23](#c23) | 113 |
-| [C++20](#c20) | 295 |
-| [C++17](#c17) | 227 |
+| [C++23](#c23) | 114 |
+| [C++20](#c20) | 305 |
+| [C++17](#c17) | 228 |
 | [C++14](#c14) | 26 |
 | [C++11](#c11) | 220 |
 | [C++98 and C++03](#c98-and-c03) | 15 |
-| [Not in the standard](#not-in-the-standard) | 4 |
+| [Not in the standard](#not-in-the-standard) | 5 |
 
 ## C++26
 
@@ -389,6 +389,10 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 - [Move from `printf` and stream manipulators to `std::format` and `std::print`](48_Modernizing_Legacy_Code/Move_from_printf_and_stream_manipulators_to_stdformat_and_stdprint.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
 - [Replace owning raw pointers with `std::unique_ptr` without a big-bang rewrite](48_Modernizing_Legacy_Code/Replace_owning_raw_pointers_with_stdunique_ptr_without_a_big-bang_rewrite.md)
+
+### Algorithms and Data Structures
+
+- [Order dependencies with topological sort and report cycles](49_Algorithms_and_Data_Structures/Order_dependencies_with_topological_sort_and_report_cycles.md)
 
 ## C++20
 
@@ -825,6 +829,19 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 - [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
 - [Replace platform threads, `volatile` flags and hand-rolled double-checked locking](48_Modernizing_Legacy_Code/Replace_platform_threads_volatile_flags_and_hand-rolled_double-checked_locking.md)
 
+### Algorithms and Data Structures
+
+- [Answer range queries with Fenwick and segment trees](49_Algorithms_and_Data_Structures/Answer_range_queries_with_Fenwick_and_segment_trees.md)
+- [Estimate with Bloom filters and HyperLogLog](49_Algorithms_and_Data_Structures/Estimate_with_Bloom_filters_and_HyperLogLog.md)
+- [Find neighbors with a k-d tree or a spatial grid](49_Algorithms_and_Data_Structures/Find_neighbors_with_a_k-d_tree_or_a_spatial_grid.md)
+- [Find shortest paths with Dijkstra and A*](49_Algorithms_and_Data_Structures/Find_shortest_paths_with_Dijkstra_and_A-star.md)
+- [Find where radix sort beats `std::sort`](49_Algorithms_and_Data_Structures/Find_where_radix_sort_beats_stdsort.md)
+- [Implement a B+ tree sized to cache lines](49_Algorithms_and_Data_Structures/Implement_a_B+_tree_sized_to_cache_lines.md)
+- [Search by prefix with a trie](49_Algorithms_and_Data_Structures/Search_by_prefix_with_a_trie.md)
+- [Search graphs with iterative BFS and DFS](49_Algorithms_and_Data_Structures/Search_graphs_with_iterative_BFS_and_DFS.md)
+- [Sort files larger than memory](49_Algorithms_and_Data_Structures/Sort_files_larger_than_memory.md)
+- [Store graphs as adjacency lists or compressed sparse rows](49_Algorithms_and_Data_Structures/Store_graphs_as_adjacency_lists_or_compressed_sparse_rows.md)
+
 ## C++17
 
 ### Core Language Fundamentals
@@ -1170,6 +1187,10 @@ Topics marked *Not version-specific* (tooling, architecture, techniques that wor
 - [Modernize a legacy program, part 3: raise the standard, then fix bugs on purpose](48_Modernizing_Legacy_Code/Modernize_a_legacy_program_part_3_raise_the_standard_then_fix_bugs_on_purpose.md)
 - [Raise the `-std` level one step at a time and keep mixed-standard builds linkable](48_Modernizing_Legacy_Code/Raise_the_-std_level_one_step_at_a_time_and_keep_mixed-standard_builds_linkable.md)
 - [Replace macros with `constexpr`, templates and `enum class`, and know which ones must stay](48_Modernizing_Legacy_Code/Replace_macros_with_constexpr_templates_and_enum_class_and_know_which_ones_must_stay.md)
+
+### Algorithms and Data Structures
+
+- [Group elements with union-find](49_Algorithms_and_Data_Structures/Group_elements_with_union-find.md)
 
 ## C++14
 
@@ -1619,3 +1640,7 @@ Technical specifications, proposals and library extensions that are not part of 
 ### Networking & I/O
 
 - [Use std::net (Networking TS) when available for portable async networking](22_Networking_and_IO/Use_stdnet_Networking_TS_when_available_for_portable_async_networking.md) (Networking TS)
+
+### Standard Library — New in C++23/26
+
+- [See what C++29 has adopted so far](26_Standard_Library_New_Cpp23_26/See_what_C++29_has_adopted_so_far.md) (C++29 working draft)

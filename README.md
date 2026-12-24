@@ -6,7 +6,7 @@
 
 > A structured, deep-dive reference for developers who want to move beyond surface-level C++ and truly understand the language — from raw memory semantics and template metaprogramming to C++26 reflection, coroutines, and GPU computing.
 
-This guide covers **1055 topics** across **48 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
+This guide covers **1068 topics** across **49 categories**, spanning every major revision from C++11 through C++26. Each topic is a standalone Markdown file built around a single focused question, giving you the clarity of a textbook with the precision of a reference manual.
 
 Whether you are preparing for a senior engineering interview, auditing your own knowledge gaps, porting a legacy codebase to modern idioms, or simply curious how the standard library works under the hood — this repository provides a direct path through everything that matters.
 
@@ -74,7 +74,7 @@ is labelled "typical" in the text.
 | 23 | [Safety & Security](23_Safety_and_Security/README.md) | 20 |
 | 24 | [Build Systems & CI](24_Build_Systems_and_CI/README.md) | 17 |
 | 25 | [Design Patterns - Modern Takes](25_Design_Patterns_Modern_Takes/README.md) | 13 |
-| 26 | [Standard Library — New in C++23/26](26_Standard_Library_New_Cpp23_26/README.md) | 14 |
+| 26 | [Standard Library — New in C++23/26](26_Standard_Library_New_Cpp23_26/README.md) | 15 |
 | 27 | [Testing & Verification](27_Testing_and_Verification/README.md) | 28 |
 | 28 | [Interoperability](28_Interoperability/README.md) | 26 |
 | 29 | [OOP Design](29_OOP_Design/README.md) | 24 |
@@ -97,8 +97,9 @@ is labelled "typical" in the text.
 | 46 | [Build It Yourself](46_Build_It_Yourself/README.md) | 15 |
 | 47 | [Projects](47_Projects/README.md) | 15 |
 | 48 | [Modernizing Legacy Code](48_Modernizing_Legacy_Code/README.md) | 15 |
+| 49 | [Algorithms and Data Structures](49_Algorithms_and_Data_Structures/README.md) | 12 |
 
-**Total: 1055 topics**
+**Total: 1068 topics**
 
 ## License
 

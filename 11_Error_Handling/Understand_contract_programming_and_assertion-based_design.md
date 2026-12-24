@@ -48,7 +48,7 @@ There are several ways to express contracts in C++ today, and they differ in whe
 | `assert(expr)` | Yes (with `NDEBUG`) | File/line only | C / C++ |
 | `static_assert(expr, msg)` | Compile-time only | Custom message | C++11 |
 | Custom `ASSERT` macro | Configurable | Custom message + expression | User-defined |
-| Contracts (`pre`/`post`) | Configurable | Annotation-based | C++26 (proposed) |
+| Contracts (`pre`/`post`) | Configurable | Annotation-based | C++26 |
 | `[[assume(expr)]]` | Hint to optimizer only | No runtime check | C++23 |
 
 The big gap in plain `assert()` is that it disappears entirely in release builds (when `NDEBUG` is defined). If you need contract checking in production, you need a custom macro.

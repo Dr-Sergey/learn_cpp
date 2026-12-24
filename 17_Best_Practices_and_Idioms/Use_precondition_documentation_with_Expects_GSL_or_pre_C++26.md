@@ -185,7 +185,7 @@ The `default`/`audit`/`axiom` levels you may see in older material came from the
 **Benefits over `assert`/`Expects`:**
 
 1. Standardized syntax (not a macro).
-2. One build option switches every check between `ignore`, `observe` and `enforce`, with no source changes.
+2. One build option switches the checks between `ignore`, `observe` and `enforce`, with no source changes. Only a check labelled `enforced` stays on in every build.
 3. Contract violation handler is customizable without modifying the function.
 4. Static analysis tools can reason about contracts across call boundaries.
 
